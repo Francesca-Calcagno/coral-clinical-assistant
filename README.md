@@ -5,7 +5,7 @@ Due componenti in un unico repo:
 1. **MCP server mock** (`server.py`) - simula dati ospedalieri realistici basati su paziente + evento.
 2. **Backend FastAPI** (`app/`) - espone `/query`, riceve domande in linguaggio naturale, le instrada via Claude Haiku + tool use al MCP server, e restituisce una risposta conversazionale.
 
-Il mock non usa ancora RAG o normalizzazione semantica avanzata. In questa fase serve a far lavorare i tool su una struttura dati piu vicina a quella fornita dal professore.
+Il mock non usa ancora RAG. La pipeline include pero un layer leggero di normalizzazione semantica e validazione prima dell'esecuzione dei tool MCP.
 
 ## Nuova struttura dati
 
@@ -59,12 +59,34 @@ Nel mock attuale ogni record contiene un paziente e un evento, ma i tool sono gi
 Domanda medico
     -> (1) FastAPI POST /query
     -> (2) parsing LLM        -> Claude Haiku sceglie tool e parametri
-    -> (3) validazione        -> tool esiste? campi obbligatori?
-    -> (4) normalizzazione    -> "ortopedia" -> "3601"
-    -> (5) tool execution     -> chiamata MCP via stdio
+    -> (3) normalizzazione    -> alias manuali + mapping semantico LLM
+    -> (4) validation         -> verifica valori contro reference data
+    -> (5) MCP execution      -> chiamata MCP via stdio solo se i dati sono validi
     -> (6) output             -> Claude Haiku formula la risposta in italiano
 Risposta JSON al frontend
 ```
+
+Parsing, normalization, validation e MCP execution sono passaggi distinti:
+
+- **Parsing**: il modello interpreta la domanda e sceglie uno dei tool MCP disponibili.
+- **Manual alias normalization**: `app/normalizer.py` applica mapping deterministici veloci, ad esempio `"ortopedia"` -> `"3601"`.
+- **Semantic normalization**: se il dizionario manuale non basta, Claude prova a ricondurre frasi come `"reparto cuore"`, `"unita cardiaca"` o `"pazienti cardiopatici"` a una UO canonica presente nei reference data.
+- **Validation**: `app/validator.py` controlla che UO, eventi, DRG, stati ADT e range clinici siano coerenti con `data/reference_data.json`.
+- **MCP execution**: il tool MCP viene chiamato solo dopo normalizzazione e validazione positive.
+
+Se un valore resta ambiguo o non supera la validation, la pipeline non chiama MCP e restituisce un errore chiaro al modello, che puo chiedere chiarimento al medico.
+
+## Reference data
+
+`data/reference_data.json` contiene i valori ufficiali usati da normalizzazione e validation:
+
+- `valid_uo_codes`, `valid_uo_descriptions`, `valid_uo_ids`
+- `valid_adt_statuses`
+- `valid_drg_codes`
+- `valid_event_types`
+- `valid_event_ids`, `valid_event_codes`
+- `valid_patient_ids`
+- `valid_ranges` per eventuali parametri clinici legacy
 
 ## Requisiti
 
@@ -191,6 +213,7 @@ sisca-be/
 ├── server.py              # MCP server FastMCP
 ├── data/
 │   ├── patients.json      # mock paziente + evento
+│   ├── reference_data.json # valori canonici per normalization/validation
 │   └── departments.json   # reparti legacy
 ├── app/
 │   ├── main.py            # FastAPI app + lifespan
@@ -198,7 +221,9 @@ sisca-be/
 │   ├── pipeline.py        # loop agentico
 │   ├── agent.py           # conversione tool / risultato modello
 │   ├── evaluator.py       # confidenza e qualita
-│   ├── normalizer.py      # alias IT -> UO/status
+│   ├── normalizer.py      # alias manuali + semantic normalization
+│   ├── reference.py       # loader reference data
+│   ├── validator.py       # validation pre-MCP
 │   └── schemas.py         # Pydantic models
 ├── tests/
 ├── pyproject.toml
@@ -242,5 +267,8 @@ sisca-be/
 - **Modello**: Claude `claude-haiku-4-5-20251001` con native tool use.
 - **Prompt caching**: system prompt e lista tool sono cached con TTL ephemeral.
 - **Loop agentico**: massimo 10 iterazioni per query.
-- **Normalizzazione**: `department` resta accettato come alias utente, ma viene mappato verso UO. Esempio: `"ortopedia"`, `"reparto ortopedia"` e `"trauma arto inferiore"` -> `"3601"`.
+- **Manual alias normalization**: `department` resta accettato come alias concettuale usato dal medico, ma viene mappato verso UO. Esempio: `"ortopedia"`, `"reparto ortopedia"` e `"trauma arto inferiore"` -> `"3601"`.
+- **Semantic normalization**: quando gli alias manuali non bastano, la pipeline usa Claude per provare un mapping canonico verso `uoCode`, `uoDescription`, `uoId` o stati ADT ammessi.
+- **Validation layer**: prima della chiamata MCP, `app/validator.py` verifica gli argomenti contro `data/reference_data.json`. Se un valore non e valido, MCP non viene chiamato.
+- **Reference data**: i valori ufficiali sono centralizzati in `data/reference_data.json`, separati dal mock clinico `data/patients.json`.
 - **Migrazione al MCP reale**: cambia la connessione in `app/mcp_client.py`; il resto del backend resta separato dal trasporto.

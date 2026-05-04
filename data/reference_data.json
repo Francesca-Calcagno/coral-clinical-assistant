@@ -1,0 +1,97 @@
+{
+  "valid_uos": [
+    {
+      "uoCode": "0801",
+      "uoDescription": "Reparto Cardiologia",
+      "uoId": "UO-CARD-01",
+      "semantic_hints": ["cuore", "cardiaco", "cardiologia", "cardiopatico", "infarto", "scompenso"]
+    },
+    {
+      "uoCode": "3201",
+      "uoDescription": "Reparto Neurologia",
+      "uoId": "UO-NEUR-01",
+      "semantic_hints": ["neurologia", "cervello", "ictus", "tia", "emicrania", "cefalea"]
+    },
+    {
+      "uoCode": "6401",
+      "uoDescription": "Reparto Oncologia",
+      "uoId": "UO-ONCO-01",
+      "semantic_hints": ["oncologia", "tumore", "neoplasia", "chemioterapia", "linfoma"]
+    },
+    {
+      "uoCode": "3901",
+      "uoDescription": "Reparto Pediatria",
+      "uoId": "UO-PED-01",
+      "semantic_hints": ["pediatria", "bambini", "pediatrico", "bronchiolite"]
+    },
+    {
+      "uoCode": "3601",
+      "uoDescription": "Reparto Ortopedia",
+      "uoId": "UO-ORTO-01",
+      "semantic_hints": ["ortopedia", "trauma", "frattura", "arto inferiore", "traumatologia"]
+    }
+  ],
+  "valid_uo_codes": ["0801", "3201", "6401", "3901", "3601"],
+  "valid_uo_descriptions": [
+    "Reparto Cardiologia",
+    "Reparto Neurologia",
+    "Reparto Oncologia",
+    "Reparto Pediatria",
+    "Reparto Ortopedia"
+  ],
+  "valid_uo_ids": [
+    "UO-CARD-01",
+    "UO-NEUR-01",
+    "UO-ONCO-01",
+    "UO-PED-01",
+    "UO-ORTO-01"
+  ],
+  "valid_adt_statuses": ["ricoverato", "osservazione", "dimesso", "trasferito"],
+  "valid_drg_codes": ["247", "014", "082", "098", "127", "218", "019", "403"],
+  "valid_event_types": ["Ricovero"],
+  "valid_event_ids": [
+    "EVT-2026-0001",
+    "EVT-2026-0002",
+    "EVT-2026-0003",
+    "EVT-2026-0004",
+    "EVT-2026-0005",
+    "EVT-2026-0006",
+    "EVT-2026-0007",
+    "EVT-2026-0008"
+  ],
+  "valid_event_codes": [
+    "GSO_2026000001",
+    "GSO_2026000002",
+    "GSO_2026000003",
+    "GSO_2026000004",
+    "GSO_2026000005",
+    "GSO_2026000006",
+    "GSO_2026000007",
+    "GSO_2026000008"
+  ],
+  "valid_patient_ids": [
+    "P001",
+    "P002",
+    "P003",
+    "P004",
+    "P005",
+    "P006",
+    "P007",
+    "P008",
+    "PAT-001",
+    "PAT-002",
+    "PAT-003",
+    "PAT-004",
+    "PAT-005",
+    "PAT-006",
+    "PAT-007",
+    "PAT-008"
+  ],
+  "valid_ranges": {
+    "heart_rate": {"min": 30, "max": 220},
+    "temperature": {"min": 32.0, "max": 43.0},
+    "oxygen_saturation": {"min": 50, "max": 100},
+    "blood_pressure_systolic": {"min": 50, "max": 260},
+    "blood_pressure_diastolic": {"min": 30, "max": 160}
+  }
+}

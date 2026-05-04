@@ -9,7 +9,8 @@ import anthropic
 from .agent import mcp_result_to_text, mcp_tools_to_anthropic
 from .evaluator import build_quality_checks, compute_confidence
 from .mcp_client import MCPClient
-from .normalizer import normalize_arguments
+from .normalizer import semantic_normalize_arguments
+from .validator import validate_arguments
 
 MODEL = "claude-haiku-4-5-20251001"
 MAX_ITERATIONS = 10
@@ -25,6 +26,7 @@ Regole:
 - Quando il medico chiede di un paziente per nome, prima usa `search_patients_by_name`, poi usa `patient_id`, `eventId` o `eventCode` restituiti dagli altri tool.
 - Per eventi usa `get_event_summary`, `get_patient_events`, `get_diagnosis_info` e `get_drg_info`.
 - Per reparti/unita operative usa `get_patients_by_uo`; i vecchi riferimenti a department sono alias di uoDescription/uoCode/uoId.
+- Prima dell'esecuzione MCP gli argomenti passano da normalizzazione semantica e validation: se un valore resta ambiguo, chiedi chiarimento.
 - I tool legacy di aggiornamento vitali, note, ricovero e dimissione possono risultare non disponibili con il dataset realistico.
 - Riporta i dati che il medico chiede senza preamboli inutili tipo "Ecco le informazioni richieste:"."""
 
@@ -118,8 +120,21 @@ async def run_query(
                 tool_calls_log.append(log_entry)
                 continue
 
-            normalized = normalize_arguments(block.name, block.input)
+            normalized = await semantic_normalize_arguments(client, block.name, block.input)
             log_entry["arguments"] = normalized
+
+            validation = validate_arguments(block.name, normalized)
+            if not validation.ok:
+                err = f"Validation error: {validation.message}"
+                tool_results.append({
+                    "type": "tool_result",
+                    "tool_use_id": block.id,
+                    "content": err,
+                    "is_error": True,
+                })
+                log_entry["error"] = err
+                tool_calls_log.append(log_entry)
+                continue
 
             try:
                 mcp_result = await mcp.call_tool(block.name, normalized)
