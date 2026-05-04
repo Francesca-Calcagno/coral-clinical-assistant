@@ -1,8 +1,9 @@
 """
 SISCA mock MCP server.
 
-Espone un sistema ospedaliero finto: pazienti, reparti, vitali e note cliniche.
-Trasporto: stdio. Pensato per essere consumato da un backend client MCP in fase di sviluppo.
+Espone un dataset ospedaliero finto ma piu realistico: ogni record contiene
+un paziente anagrafico (`content.patient`) e un evento ospedaliero (`content.event`).
+Trasporto: stdio. Pensato per essere consumato da un backend client MCP in sviluppo.
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ from typing import Any
 
 from mcp.server.fastmcp import FastMCP
 
+
 DATA_DIR = Path(__file__).parent / "data"
 PATIENTS_FILE = DATA_DIR / "patients.json"
 DEPARTMENTS_FILE = DATA_DIR / "departments.json"
@@ -22,6 +24,10 @@ VALID_STATUSES = {"stable", "critical", "observation", "recovering", "discharged
 
 mcp = FastMCP("sisca-hospital")
 
+
+# ---------------------------------------------------------------------------
+# Funzioni di utilita
+# ---------------------------------------------------------------------------
 
 def _load(path: Path) -> Any:
     with path.open(encoding="utf-8") as f:
@@ -37,21 +43,114 @@ def _now_iso() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
-def _find_patient(patients: list[dict], patient_id: str) -> dict:
-    for p in patients:
-        if p["id"] == patient_id:
-            return p
-    raise ValueError(f"Patient '{patient_id}' not found")
+def _content(record: dict) -> dict:
+    return record.get("content", {})
+
+
+def _event(record: dict) -> dict:
+    return _content(record).get("event", {})
+
+
+def _patient(record: dict) -> dict:
+    return _content(record).get("patient", {})
+
+
+def _full_name(patient: dict) -> str:
+    return " ".join(part for part in [patient.get("name"), patient.get("surname")] if part)
+
+
+def _diagnosis_primary(event: dict) -> str | None:
+    diagnosis = event.get("diagnosis")
+    if isinstance(diagnosis, dict):
+        return diagnosis.get("primary") or diagnosis.get("description")
+    if isinstance(diagnosis, str):
+        return diagnosis
+    return None
+
+
+def _record_identifiers(record: dict) -> set[str]:
+    event = _event(record)
+    patient = _patient(record)
+    return {
+        str(value)
+        for value in [
+            patient.get("internalId"),
+            event.get("patientId"),
+            patient.get("id"),
+            event.get("eventId"),
+            event.get("eventCode"),
+        ]
+        if value
+    }
+
+
+def _find_patient(records: list[dict], patient_id: str) -> dict:
+    """Trova un record usando ID paziente legacy o nuovi ID paziente/evento."""
+    for record in records:
+        if patient_id in _record_identifiers(record):
+            return record
+    raise ValueError(f"Patient or event '{patient_id}' not found")
+
+
+def _find_event(records: list[dict], event_id: str) -> dict:
+    for record in records:
+        event = _event(record)
+        if event_id in {event.get("eventId"), event.get("eventCode")}:
+            return record
+    raise ValueError(f"Event '{event_id}' not found")
+
+
+def _compact_record(record: dict) -> dict:
+    event = _event(record)
+    patient = _patient(record)
+    return {
+        "patient_id": patient.get("internalId") or event.get("patientId") or patient.get("id"),
+        "internalId": patient.get("internalId"),
+        "name": patient.get("name"),
+        "surname": patient.get("surname"),
+        "eventId": event.get("eventId"),
+        "eventCode": event.get("eventCode"),
+        "uoDescription": event.get("uoDescription"),
+        "uoCode": event.get("uoCode"),
+        "uoId": event.get("uoId"),
+        "dateStart": event.get("dateStart"),
+        "dateEnd": event.get("dateEnd"),
+        "diagnosis_primary": _diagnosis_primary(event),
+        "allergy": patient.get("allergy"),
+    }
+
+
+def _uo_matches(event: dict, uo: str) -> bool:
+    query = uo.strip().lower()
+    if not query:
+        return False
+    values = [
+        event.get("uoDescription"),
+        event.get("uoCode"),
+        event.get("uoId"),
+    ]
+    return any(query in str(value).lower() for value in values if value)
+
+
+def _legacy_unavailable(tool_name: str) -> dict:
+    return {
+        "available": False,
+        "tool": tool_name,
+        "message": (
+            "Tool legacy non disponibile con il dataset event+patient: "
+            "il mock non contiene piu i campi vital_signs/status/clinical_notes in formato precedente."
+        ),
+    }
 
 
 # ---------------------------------------------------------------------------
-# Resources — read-only snapshots of the dataset (URI based)
+# Resources - snapshot read-only del dataset
 # ---------------------------------------------------------------------------
 
 @mcp.resource(
     "file:///patients.json",
     name="patients",
-    description="Elenco completo dei pazienti ricoverati (JSON).",
+    description="Elenco completo dei record paziente+evento (JSON).",
     mime_type="application/json",
 )
 def patients_resource() -> str:
@@ -61,7 +160,7 @@ def patients_resource() -> str:
 @mcp.resource(
     "file:///departments.json",
     name="departments",
-    description="Elenco dei reparti ospedalieri con posti letto disponibili.",
+    description="Elenco legacy dei reparti ospedalieri.",
     mime_type="application/json",
 )
 def departments_resource() -> str:
@@ -71,80 +170,180 @@ def departments_resource() -> str:
 @mcp.resource(
     "patient://{patient_id}",
     name="patient-detail",
-    description="Cartella clinica completa di un singolo paziente per ID (es. P001).",
+    description="Record completo per ID paziente o evento (es. P001, PAT-001, GSO_2026000001).",
     mime_type="application/json",
 )
 def patient_resource(patient_id: str) -> str:
-    patient = _find_patient(_load(PATIENTS_FILE), patient_id)
-    return json.dumps(patient, indent=2, ensure_ascii=False)
+    record = _find_patient(_load(PATIENTS_FILE), patient_id)
+    return json.dumps(record, indent=2, ensure_ascii=False)
 
 
 @mcp.resource(
-    "notes://{patient_id}",
-    name="clinical-notes",
-    description="Note cliniche di un paziente in ordine cronologico.",
+    "event://{event_id}",
+    name="event-detail",
+    description="Dettaglio evento per eventId o eventCode.",
     mime_type="application/json",
 )
-def notes_resource(patient_id: str) -> str:
-    patient = _find_patient(_load(PATIENTS_FILE), patient_id)
-    return json.dumps(patient.get("clinical_notes", []), indent=2, ensure_ascii=False)
+def event_resource(event_id: str) -> str:
+    record = _find_event(_load(PATIENTS_FILE), event_id)
+    return json.dumps(_event(record), indent=2, ensure_ascii=False)
 
 
 # ---------------------------------------------------------------------------
-# Tools — actions the LLM/backend can invoke
+# Tools - actions invocabili da LLM/backend
 # ---------------------------------------------------------------------------
 
 @mcp.tool()
 def list_patients() -> list[dict]:
-    """Ritorna un elenco compatto (id, nome, reparto, stato) di tutti i pazienti."""
-
-    patients = []
-
-    for p in _load(PATIENTS_FILE):
-        patients.append({
-            "id": p["id"],
-            "name": p["name"],
-            "department": p["department"],
-            "status": p["status"],
-            "room": p["room"],
-        })
-
-    return patients
+    """Ritorna una vista compatta dei record paziente+evento."""
+    return [_compact_record(record) for record in _load(PATIENTS_FILE)]
 
 
 @mcp.tool()
 def get_patient(patient_id: str) -> dict:
-    """Ritorna la cartella clinica completa per ID paziente (es. 'P001')."""
+    """Ritorna il record completo usando patient.internalId, event.patientId o patient.id."""
     return _find_patient(_load(PATIENTS_FILE), patient_id)
 
 
 @mcp.tool()
 def search_patients_by_name(name: str) -> list[dict]:
-    """Cerca pazienti per nome (match case-insensitive parziale, es. 'rossi')."""
+    """Cerca in patient.name, patient.surname e nome completo."""
     query = name.strip().lower()
     if not query:
         return []
-    return [p for p in _load(PATIENTS_FILE) if query in p["name"].lower()]
+
+    matches = []
+    for record in _load(PATIENTS_FILE):
+        patient = _patient(record)
+        searchable = " ".join([
+            str(patient.get("name", "")),
+            str(patient.get("surname", "")),
+            _full_name(patient),
+        ]).lower()
+        if query in searchable:
+            matches.append(_compact_record(record))
+    return matches
+
+
+@mcp.tool()
+def get_patients_by_uo(uo: str) -> list[dict]:
+    """Lista i pazienti filtrando per uoDescription, uoCode o uoId."""
+    return [
+        _compact_record(record)
+        for record in _load(PATIENTS_FILE)
+        if _uo_matches(_event(record), uo)
+    ]
 
 
 @mcp.tool()
 def get_patients_by_department(department: str) -> list[dict]:
-    """Lista i pazienti di un reparto. `department` è il codice (es. 'cardiology')."""
-    return [p for p in _load(PATIENTS_FILE) if p["department"] == department]
+    """Alias legacy: filtra per unita operativa invece che per department."""
+    return get_patients_by_uo(department)
+
+
+@mcp.tool()
+def get_event_summary(event_id: str) -> dict:
+    """Riepilogo leggibile di un evento ospedaliero per eventId o eventCode."""
+    record = _find_event(_load(PATIENTS_FILE), event_id)
+    event = _event(record)
+    patient = _patient(record)
+    return {
+        "eventId": event.get("eventId"),
+        "eventCode": event.get("eventCode"),
+        "eventType": event.get("eventType"),
+        "patient": {
+            "id": patient.get("id"),
+            "internalId": patient.get("internalId"),
+            "name": patient.get("name"),
+            "surname": patient.get("surname"),
+            "birthDate": patient.get("birthDate"),
+            "allergy": patient.get("allergy"),
+        },
+        "uoDescription": event.get("uoDescription"),
+        "uoCode": event.get("uoCode"),
+        "uoId": event.get("uoId"),
+        "dateStart": event.get("dateStart"),
+        "dateEnd": event.get("dateEnd"),
+        "eventReason": event.get("eventReason"),
+        "diagnosis_primary": _diagnosis_primary(event),
+        "drg": event.get("drg"),
+        "adt": event.get("adt"),
+    }
+
+
+@mcp.tool()
+def get_patient_events(patient_id: str) -> list[dict]:
+    """Ritorna gli eventi collegati a un paziente. Nel mock attuale: uno per record."""
+    events = []
+    for record in _load(PATIENTS_FILE):
+        event = _event(record)
+        patient = _patient(record)
+        patient_ids = {
+            value
+            for value in [patient.get("internalId"), event.get("patientId"), patient.get("id")]
+            if value
+        }
+        if patient_id in patient_ids:
+            events.append({
+                "eventId": event.get("eventId"),
+                "eventCode": event.get("eventCode"),
+                "eventType": event.get("eventType"),
+                "dateStart": event.get("dateStart"),
+                "dateEnd": event.get("dateEnd"),
+                "uoDescription": event.get("uoDescription"),
+                "eventReason": event.get("eventReason"),
+                "diagnosis_primary": _diagnosis_primary(event),
+            })
+    if not events:
+        raise ValueError(f"No events found for patient '{patient_id}'")
+    return events
+
+
+@mcp.tool()
+def get_diagnosis_info(event_id: str) -> dict:
+    """Ritorna le informazioni di diagnosi per eventId o eventCode."""
+    record = _find_event(_load(PATIENTS_FILE), event_id)
+    event = _event(record)
+    return {
+        "eventId": event.get("eventId"),
+        "eventCode": event.get("eventCode"),
+        "diagnosis": event.get("diagnosis"),
+    }
+
+
+@mcp.tool()
+def get_drg_info(event_id: str) -> dict:
+    """Ritorna le informazioni DRG per eventId o eventCode."""
+    record = _find_event(_load(PATIENTS_FILE), event_id)
+    event = _event(record)
+    return {
+        "eventId": event.get("eventId"),
+        "eventCode": event.get("eventCode"),
+        "drg": event.get("drg"),
+    }
 
 
 @mcp.tool()
 def get_patient_status(patient_id: str) -> dict:
-    """Stato corrente del paziente: status clinico, reparto, diagnosi, ultimi vitali."""
-    p = _find_patient(_load(PATIENTS_FILE), patient_id)
+    """Compatibilita legacy: restituisce stato ADT e dati evento disponibili."""
+    record = _find_patient(_load(PATIENTS_FILE), patient_id)
+    event = _event(record)
+    patient = _patient(record)
     return {
-        "id": p["id"],
-        "name": p["name"],
-        "status": p["status"],
-        "department": p["department"],
-        "room": p["room"],
-        "diagnosis": p["diagnosis"],
-        "vital_signs": p["vital_signs"],
+        "patient_id": patient.get("internalId") or event.get("patientId") or patient.get("id"),
+        "name": patient.get("name"),
+        "surname": patient.get("surname"),
+        "adt_status": event.get("adt", {}).get("status"),
+        "uoDescription": event.get("uoDescription"),
+        "uoCode": event.get("uoCode"),
+        "uoId": event.get("uoId"),
+        "room": event.get("adt", {}).get("room"),
+        "bed": event.get("adt", {}).get("bed"),
+        "diagnosis_primary": _diagnosis_primary(event),
+        "dateStart": event.get("dateStart"),
+        "dateEnd": event.get("dateEnd"),
+        "vital_signs": None,
+        "note": "Il nuovo mock non contiene parametri vitali strutturati.",
     }
 
 
@@ -156,44 +355,51 @@ def update_vital_signs(
     temperature: float | None = None,
     oxygen_saturation: int | None = None,
 ) -> dict:
-    """Aggiorna uno o più parametri vitali. I campi non passati restano invariati."""
+    """Tool legacy: non aggiorna dati se vital_signs non e presente nel record."""
     patients = _load(PATIENTS_FILE)
-    p = _find_patient(patients, patient_id)
-    v = p["vital_signs"]
+    record = _find_patient(patients, patient_id)
+    if "vital_signs" not in record:
+        return _legacy_unavailable("update_vital_signs")
+
+    vitals = record["vital_signs"]
     if heart_rate is not None:
-        v["heart_rate"] = heart_rate
+        vitals["heart_rate"] = heart_rate
     if blood_pressure is not None:
-        v["blood_pressure"] = blood_pressure
+        vitals["blood_pressure"] = blood_pressure
     if temperature is not None:
-        v["temperature"] = temperature
+        vitals["temperature"] = temperature
     if oxygen_saturation is not None:
-        v["oxygen_saturation"] = oxygen_saturation
-    v["recorded_at"] = _now_iso()
+        vitals["oxygen_saturation"] = oxygen_saturation
+    vitals["recorded_at"] = _now_iso()
     _save(PATIENTS_FILE, patients)
-    return v
+    return vitals
 
 
 @mcp.tool()
 def set_patient_status(patient_id: str, status: str) -> dict:
-    """Imposta lo status clinico. Valori ammessi: stable, critical, observation, recovering, discharged."""
+    """Tool legacy: aggiorna status solo se il vecchio campo status esiste."""
     if status not in VALID_STATUSES:
         raise ValueError(f"Invalid status '{status}'. Must be one of {sorted(VALID_STATUSES)}")
     patients = _load(PATIENTS_FILE)
-    p = _find_patient(patients, patient_id)
-    p["status"] = status
+    record = _find_patient(patients, patient_id)
+    if "status" not in record:
+        return _legacy_unavailable("set_patient_status")
+    record["status"] = status
     _save(PATIENTS_FILE, patients)
-    return {"id": p["id"], "status": p["status"]}
+    return {"patient_id": patient_id, "status": status}
 
 
 @mcp.tool()
 def add_clinical_note(patient_id: str, author: str, text: str) -> dict:
-    """Aggiunge una nota clinica (timestamp generato dal server) e la ritorna."""
+    """Tool legacy: aggiunge note solo se clinical_notes esiste nel record."""
     if not text.strip():
         raise ValueError("Note text cannot be empty")
     patients = _load(PATIENTS_FILE)
-    p = _find_patient(patients, patient_id)
+    record = _find_patient(patients, patient_id)
+    if "clinical_notes" not in record:
+        return _legacy_unavailable("add_clinical_note")
     note = {"date": _now_iso(), "author": author, "text": text}
-    p.setdefault("clinical_notes", []).append(note)
+    record.setdefault("clinical_notes", []).append(note)
     _save(PATIENTS_FILE, patients)
     return note
 
@@ -208,81 +414,35 @@ def admit_patient(
     diagnosis: str,
     allergies: list[str] | None = None,
 ) -> dict:
-    """Ricovera un nuovo paziente. Genera automaticamente l'ID (P###). `birth_date` in formato YYYY-MM-DD."""
-    departments = {d["code"] for d in _load(DEPARTMENTS_FILE)}
-    if department not in departments:
-        raise ValueError(f"Unknown department '{department}'. Known: {sorted(departments)}")
-
-    patients = _load(PATIENTS_FILE)
-    next_num = max((int(p["id"][1:]) for p in patients), default=0) + 1
-    new_id = f"P{next_num:03d}"
-
-    record = {
-        "id": new_id,
-        "name": name,
-        "birth_date": birth_date,
-        "gender": gender,
-        "department": department,
-        "room": room,
-        "admission_date": datetime.now(timezone.utc).date().isoformat(),
-        "status": "observation",
-        "diagnosis": diagnosis,
-        "allergies": allergies or [],
-        "vital_signs": {
-            "heart_rate": None,
-            "blood_pressure": None,
-            "temperature": None,
-            "oxygen_saturation": None,
-            "recorded_at": None,
-        },
-        "clinical_notes": [],
-    }
-    patients.append(record)
-    _save(PATIENTS_FILE, patients)
-    return record
+    """Tool legacy non disponibile: il nuovo mock richiede record event+patient completi."""
+    return _legacy_unavailable("admit_patient")
 
 
 @mcp.tool()
 def discharge_patient(patient_id: str, summary: str) -> dict:
-    """Dimette il paziente: imposta status='discharged' e registra una sintesi di dimissione."""
-    patients = _load(PATIENTS_FILE)
-    p = _find_patient(patients, patient_id)
-    p["status"] = "discharged"
-    p["discharge_date"] = datetime.now(timezone.utc).date().isoformat()
-    p["discharge_summary"] = summary
-    _save(PATIENTS_FILE, patients)
-    return {
-        "id": p["id"],
-        "name": p["name"],
-        "status": p["status"],
-        "discharge_date": p["discharge_date"],
-    }
+    """Tool legacy non disponibile: dimissioni non gestite sul nuovo mock realistico."""
+    return _legacy_unavailable("discharge_patient")
 
 
 @mcp.tool()
 def list_departments() -> list[dict]:
-    """Elenco reparti con posti letto disponibili e primario."""
+    """Elenco legacy dei reparti. Per i nuovi dati preferire le unita operative."""
     return _load(DEPARTMENTS_FILE)
 
 
 @mcp.tool()
 def get_department_occupancy(department: str) -> dict:
-    """Occupazione del reparto: pazienti attivi, posti totali e disponibili."""
-    departments = {d["code"]: d for d in _load(DEPARTMENTS_FILE)}
-    if department not in departments:
-        raise ValueError(f"Unknown department '{department}'")
-    d = departments[department]
+    """Alias legacy: calcola occupazione approssimata per unita operativa."""
     active = [
-        p for p in _load(PATIENTS_FILE)
-        if p["department"] == department and p["status"] != "discharged"
+        _compact_record(record)
+        for record in _load(PATIENTS_FILE)
+        if _uo_matches(_event(record), department) and _event(record).get("dateEnd") is None
     ]
     return {
         "department": department,
-        "name": d["name"],
-        "beds_total": d["beds_total"],
-        "beds_available": d["beds_available"],
+        "note": "Alias legacy basato su uoDescription/uoCode/uoId.",
         "active_patients": len(active),
-        "patient_ids": [p["id"] for p in active],
+        "patient_ids": [p["patient_id"] for p in active],
     }
 
 

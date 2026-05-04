@@ -7,7 +7,7 @@ class TestSchemas(unittest.TestCase):
     def test_query_response_has_quality_fields(self):
         response = QueryResponse(
             answer="Ok",
-            tool_calls=[ToolCall(name="get_patients_by_department", arguments={})],
+            tool_calls=[ToolCall(name="get_patients_by_uo", arguments={})],
             iterations=1,
             model="claude-haiku-4-5-20251001",
             confidence=0.85,

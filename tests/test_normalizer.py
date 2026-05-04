@@ -6,7 +6,11 @@ from app.normalizer import normalize_arguments
 class TestNormalizer(unittest.TestCase):
     def test_translate_department_alias(self):
         normalized = normalize_arguments("get_patients_by_department", {"department": "cardiologia"})
-        self.assertEqual(normalized["department"], "cardiology")
+        self.assertEqual(normalized["department"], "0801")
+
+    def test_translate_uo_alias(self):
+        normalized = normalize_arguments("get_patients_by_uo", {"uo": "trauma arto inferiore"})
+        self.assertEqual(normalized["uo"], "3601")
 
     def test_translate_status_alias(self):
         normalized = normalize_arguments("set_patient_status", {"status": "dimesso"})

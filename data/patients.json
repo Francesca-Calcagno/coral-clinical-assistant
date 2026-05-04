@@ -1,198 +1,446 @@
 [
   {
-    "id": "P001",
-    "name": "Mario Rossi",
-    "birth_date": "1958-03-15",
-    "gender": "M",
-    "department": "cardiology",
-    "room": "204",
-    "admission_date": "2026-04-20",
-    "status": "stable",
-    "diagnosis": "Infarto miocardico acuto",
-    "allergies": ["penicillin"],
-    "vital_signs": {
-      "heart_rate": 72,
-      "blood_pressure": "130/85",
-      "temperature": 36.8,
-      "oxygen_saturation": 98,
-      "recorded_at": "2026-04-27T08:30:00"
-    },
-    "clinical_notes": [
-      {
-        "date": "2026-04-27T09:00:00",
-        "author": "Dr. Bianchi",
-        "text": "Paziente stabile, ECG nella norma. Continuare terapia in atto."
+    "success": true,
+    "content": {
+      "event": {
+        "diagnosis": {
+          "primary": "Infarto miocardico acuto",
+          "primaryCode": "I21.9",
+          "secondary": ["Ipertensione essenziale"],
+          "secondaryCodes": ["I10"]
+        },
+        "surgeries": {
+          "items": [
+            {
+              "code": "00.66",
+              "description": "Angioplastica coronarica transluminale percutanea",
+              "date": "2026-04-21"
+            }
+          ]
+        },
+        "drg": {
+          "code": "247",
+          "description": "Stent coronarico con infarto miocardico acuto",
+          "weight": 1.72
+        },
+        "sdo": {
+          "number": "SDO-2026-0001",
+          "status": "archived"
+        },
+        "adt": {
+          "status": "ricoverato",
+          "room": "204",
+          "bed": "A",
+          "admissionType": "ordinario"
+        },
+        "patientId": "P001",
+        "eventType": "Ricovero",
+        "eventCode": "GSO_2026000001",
+        "eventId": "EVT-2026-0001",
+        "dateStart": "2026-04-20T09:15:00",
+        "dateArchived": "2026-04-27T10:00:00",
+        "uoDescription": "Reparto Cardiologia",
+        "eventReason": "Dolore toracico e sospetto infarto miocardico acuto",
+        "uoCode": "0801",
+        "uoId": "UO-CARD-01",
+        "regionalCode": "120",
+        "namePresidio": "Presidio Ospedaliero SISCA",
+        "dateEnd": null
+      },
+      "patient": {
+        "id": "PAT-001",
+        "internalId": "P001",
+        "name": "Mario",
+        "surname": "Rossi",
+        "fiscalCode": "RSSMRA58C15H501X",
+        "birthDate": "1958-03-15",
+        "allergy": "Penicillina"
       }
-    ]
+    },
+    "code": 200
   },
   {
-    "id": "P002",
-    "name": "Lucia Ferrari",
-    "birth_date": "1972-11-02",
-    "gender": "F",
-    "department": "neurology",
-    "room": "311",
-    "admission_date": "2026-04-22",
-    "status": "observation",
-    "diagnosis": "Sospetto TIA",
-    "allergies": [],
-    "vital_signs": {
-      "heart_rate": 80,
-      "blood_pressure": "145/92",
-      "temperature": 36.5,
-      "oxygen_saturation": 97,
-      "recorded_at": "2026-04-27T07:45:00"
-    },
-    "clinical_notes": [
-      {
-        "date": "2026-04-26T18:00:00",
-        "author": "Dr.ssa Conti",
-        "text": "RMN encefalo programmata per domani."
+    "success": true,
+    "content": {
+      "event": {
+        "diagnosis": {
+          "primary": "Sospetto TIA",
+          "primaryCode": "G45.9",
+          "secondary": [],
+          "secondaryCodes": []
+        },
+        "surgeries": {
+          "items": []
+        },
+        "drg": {
+          "code": "014",
+          "description": "Malattie cerebrovascolari specifiche escluse TIA",
+          "weight": 0.91
+        },
+        "sdo": {
+          "number": "SDO-2026-0002",
+          "status": "open"
+        },
+        "adt": {
+          "status": "osservazione",
+          "room": "311",
+          "bed": "B",
+          "admissionType": "urgente"
+        },
+        "patientId": "P002",
+        "eventType": "Ricovero",
+        "eventCode": "GSO_2026000002",
+        "eventId": "EVT-2026-0002",
+        "dateStart": "2026-04-22T14:30:00",
+        "dateArchived": null,
+        "uoDescription": "Reparto Neurologia",
+        "eventReason": "Deficit neurologico transitorio in valutazione",
+        "uoCode": "3201",
+        "uoId": "UO-NEUR-01",
+        "regionalCode": "120",
+        "namePresidio": "Presidio Ospedaliero SISCA",
+        "dateEnd": null
+      },
+      "patient": {
+        "id": "PAT-002",
+        "internalId": "P002",
+        "name": "Lucia",
+        "surname": "Ferrari",
+        "fiscalCode": "FRRLCU72S42H501Y",
+        "birthDate": "1972-11-02",
+        "allergy": ""
       }
-    ]
+    },
+    "code": 200
   },
   {
-    "id": "P003",
-    "name": "Giovanni Esposito",
-    "birth_date": "1965-07-21",
-    "gender": "M",
-    "department": "oncology",
-    "room": "402",
-    "admission_date": "2026-04-15",
-    "status": "critical",
-    "diagnosis": "Carcinoma polmonare stadio IV",
-    "allergies": ["latex"],
-    "vital_signs": {
-      "heart_rate": 105,
-      "blood_pressure": "100/60",
-      "temperature": 38.4,
-      "oxygen_saturation": 91,
-      "recorded_at": "2026-04-27T08:00:00"
-    },
-    "clinical_notes": [
-      {
-        "date": "2026-04-27T08:15:00",
-        "author": "Dr. Marini",
-        "text": "Episodio febbrile, avviata copertura antibiotica empirica."
+    "success": true,
+    "content": {
+      "event": {
+        "diagnosis": {
+          "primary": "Carcinoma polmonare stadio IV",
+          "primaryCode": "C34.9",
+          "secondary": ["Febbre in paziente oncologico"],
+          "secondaryCodes": ["R50.9"]
+        },
+        "surgeries": {
+          "items": []
+        },
+        "drg": {
+          "code": "082",
+          "description": "Neoplasie dell'apparato respiratorio",
+          "weight": 1.35
+        },
+        "sdo": {
+          "number": "SDO-2026-0003",
+          "status": "open"
+        },
+        "adt": {
+          "status": "ricoverato",
+          "room": "402",
+          "bed": "A",
+          "admissionType": "ordinario"
+        },
+        "patientId": "P003",
+        "eventType": "Ricovero",
+        "eventCode": "GSO_2026000003",
+        "eventId": "EVT-2026-0003",
+        "dateStart": "2026-04-15T11:00:00",
+        "dateArchived": null,
+        "uoDescription": "Reparto Oncologia",
+        "eventReason": "Complicanza febbrile durante trattamento oncologico",
+        "uoCode": "6401",
+        "uoId": "UO-ONCO-01",
+        "regionalCode": "120",
+        "namePresidio": "Presidio Ospedaliero SISCA",
+        "dateEnd": null
+      },
+      "patient": {
+        "id": "PAT-003",
+        "internalId": "P003",
+        "name": "Giovanni",
+        "surname": "Esposito",
+        "fiscalCode": "SPSGNN65L21F839Z",
+        "birthDate": "1965-07-21",
+        "allergy": "Lattice"
       }
-    ]
+    },
+    "code": 200
   },
   {
-    "id": "P004",
-    "name": "Sara Bianchi",
-    "birth_date": "2018-05-30",
-    "gender": "F",
-    "department": "pediatrics",
-    "room": "108",
-    "admission_date": "2026-04-26",
-    "status": "stable",
-    "diagnosis": "Bronchiolite",
-    "allergies": [],
-    "vital_signs": {
-      "heart_rate": 110,
-      "blood_pressure": "95/60",
-      "temperature": 37.2,
-      "oxygen_saturation": 96,
-      "recorded_at": "2026-04-27T08:20:00"
-    },
-    "clinical_notes": [
-      {
-        "date": "2026-04-26T22:00:00",
-        "author": "Dr.ssa Greco",
-        "text": "Aerosol ogni 6 ore, monitoraggio saturazione."
+    "success": true,
+    "content": {
+      "event": {
+        "diagnosis": {
+          "primary": "Bronchiolite",
+          "primaryCode": "J21.9",
+          "secondary": [],
+          "secondaryCodes": []
+        },
+        "surgeries": {
+          "items": []
+        },
+        "drg": {
+          "code": "098",
+          "description": "Bronchite e asma, età pediatrica",
+          "weight": 0.72
+        },
+        "sdo": {
+          "number": "SDO-2026-0004",
+          "status": "open"
+        },
+        "adt": {
+          "status": "ricoverato",
+          "room": "108",
+          "bed": "C",
+          "admissionType": "urgente"
+        },
+        "patientId": "P004",
+        "eventType": "Ricovero",
+        "eventCode": "GSO_2026000004",
+        "eventId": "EVT-2026-0004",
+        "dateStart": "2026-04-26T20:45:00",
+        "dateArchived": null,
+        "uoDescription": "Reparto Pediatria",
+        "eventReason": "Bronchiolite con necessità di monitoraggio respiratorio",
+        "uoCode": "3901",
+        "uoId": "UO-PED-01",
+        "regionalCode": "120",
+        "namePresidio": "Presidio Ospedaliero SISCA",
+        "dateEnd": null
+      },
+      "patient": {
+        "id": "PAT-004",
+        "internalId": "P004",
+        "name": "Sara",
+        "surname": "Bianchi",
+        "fiscalCode": "BNCSRA18E70H501K",
+        "birthDate": "2018-05-30",
+        "allergy": ""
       }
-    ]
+    },
+    "code": 200
   },
   {
-    "id": "P005",
-    "name": "Carla Romano",
-    "birth_date": "1949-01-10",
-    "gender": "F",
-    "department": "cardiology",
-    "room": "207",
-    "admission_date": "2026-04-24",
-    "status": "recovering",
-    "diagnosis": "Scompenso cardiaco congestizio",
-    "allergies": ["aspirin"],
-    "vital_signs": {
-      "heart_rate": 68,
-      "blood_pressure": "120/78",
-      "temperature": 36.6,
-      "oxygen_saturation": 99,
-      "recorded_at": "2026-04-27T08:35:00"
-    },
-    "clinical_notes": []
-  },
-  {
-    "id": "P006",
-    "name": "Luca Moretti",
-    "birth_date": "1990-09-12",
-    "gender": "M",
-    "department": "emergency",
-    "room": "ER-3",
-    "admission_date": "2026-04-27",
-    "status": "observation",
-    "diagnosis": "Trauma cranico minore",
-    "allergies": [],
-    "vital_signs": {
-      "heart_rate": 78,
-      "blood_pressure": "128/82",
-      "temperature": 36.9,
-      "oxygen_saturation": 99,
-      "recorded_at": "2026-04-27T07:10:00"
-    },
-    "clinical_notes": [
-      {
-        "date": "2026-04-27T07:30:00",
-        "author": "Dr. Lombardi",
-        "text": "TC cranio negativa. Osservazione 24h."
+    "success": true,
+    "content": {
+      "event": {
+        "diagnosis": {
+          "primary": "Scompenso cardiaco congestizio",
+          "primaryCode": "I50.0",
+          "secondary": [],
+          "secondaryCodes": []
+        },
+        "surgeries": {
+          "items": []
+        },
+        "drg": {
+          "code": "127",
+          "description": "Insufficienza cardiaca e shock",
+          "weight": 1.09
+        },
+        "sdo": {
+          "number": "SDO-2026-0005",
+          "status": "open"
+        },
+        "adt": {
+          "status": "ricoverato",
+          "room": "207",
+          "bed": "A",
+          "admissionType": "ordinario"
+        },
+        "patientId": "P005",
+        "eventType": "Ricovero",
+        "eventCode": "GSO_2026000005",
+        "eventId": "EVT-2026-0005",
+        "dateStart": "2026-04-24T08:10:00",
+        "dateArchived": null,
+        "uoDescription": "Reparto Cardiologia",
+        "eventReason": "Dispnea e peggioramento dello scompenso cardiaco",
+        "uoCode": "0801",
+        "uoId": "UO-CARD-01",
+        "regionalCode": "120",
+        "namePresidio": "Presidio Ospedaliero SISCA",
+        "dateEnd": null
+      },
+      "patient": {
+        "id": "PAT-005",
+        "internalId": "P005",
+        "name": "Carla",
+        "surname": "Romano",
+        "fiscalCode": "RMNCRL49A50H501W",
+        "birthDate": "1949-01-10",
+        "allergy": "Aspirina"
       }
-    ]
+    },
+    "code": 200
   },
   {
-    "id": "P007",
-    "name": "Anna De Luca",
-    "birth_date": "1981-06-04",
-    "gender": "F",
-    "department": "neurology",
-    "room": "315",
-    "admission_date": "2026-04-21",
-    "status": "stable",
-    "diagnosis": "Emicrania cronica refrattaria",
-    "allergies": ["sulfa"],
-    "vital_signs": {
-      "heart_rate": 74,
-      "blood_pressure": "118/76",
-      "temperature": 36.7,
-      "oxygen_saturation": 98,
-      "recorded_at": "2026-04-27T08:00:00"
-    },
-    "clinical_notes": []
-  },
-  {
-    "id": "P008",
-    "name": "Paolo Costa",
-    "birth_date": "1955-12-28",
-    "gender": "M",
-    "department": "oncology",
-    "room": "405",
-    "admission_date": "2026-04-19",
-    "status": "stable",
-    "diagnosis": "Linfoma non-Hodgkin in chemioterapia",
-    "allergies": [],
-    "vital_signs": {
-      "heart_rate": 82,
-      "blood_pressure": "125/80",
-      "temperature": 36.8,
-      "oxygen_saturation": 97,
-      "recorded_at": "2026-04-27T08:25:00"
-    },
-    "clinical_notes": [
-      {
-        "date": "2026-04-25T10:00:00",
-        "author": "Dr. Marini",
-        "text": "Ciclo 3 di R-CHOP completato, buona tolleranza."
+    "success": true,
+    "content": {
+      "event": {
+        "diagnosis": {
+          "primary": "Trauma arto inferiore",
+          "primaryCode": "S89.9",
+          "secondary": [],
+          "secondaryCodes": []
+        },
+        "surgeries": {
+          "items": [
+            {
+              "code": "79.36",
+              "description": "Riduzione aperta di frattura con fissazione interna",
+              "date": "2026-04-28"
+            }
+          ]
+        },
+        "drg": {
+          "code": "218",
+          "description": "Interventi su arto inferiore eccetto anca",
+          "weight": 1.41
+        },
+        "sdo": {
+          "number": "SDO-2026-0006",
+          "status": "open"
+        },
+        "adt": {
+          "status": "ricoverato",
+          "room": "360",
+          "bed": "D",
+          "admissionType": "urgente"
+        },
+        "patientId": "P006",
+        "eventType": "Ricovero",
+        "eventCode": "GSO_2026000006",
+        "eventId": "EVT-2026-0006",
+        "dateStart": "2026-04-27T07:00:00",
+        "dateArchived": null,
+        "uoDescription": "Reparto Ortopedia",
+        "eventReason": "Trauma arto inferiore dopo caduta accidentale",
+        "uoCode": "3601",
+        "uoId": "UO-ORTO-01",
+        "regionalCode": "120",
+        "namePresidio": "Presidio Ospedaliero SISCA",
+        "dateEnd": null
+      },
+      "patient": {
+        "id": "PAT-006",
+        "internalId": "P006",
+        "name": "Luca",
+        "surname": "Moretti",
+        "fiscalCode": "MRTLCA90P12H501Q",
+        "birthDate": "1990-09-12",
+        "allergy": ""
       }
-    ]
+    },
+    "code": 200
+  },
+  {
+    "success": true,
+    "content": {
+      "event": {
+        "diagnosis": {
+          "primary": "Emicrania cronica refrattaria",
+          "primaryCode": "G43.7",
+          "secondary": [],
+          "secondaryCodes": []
+        },
+        "surgeries": {
+          "items": []
+        },
+        "drg": {
+          "code": "019",
+          "description": "Malattie dei nervi cranici e periferici senza complicanze",
+          "weight": 0.64
+        },
+        "sdo": {
+          "number": "SDO-2026-0007",
+          "status": "open"
+        },
+        "adt": {
+          "status": "ricoverato",
+          "room": "315",
+          "bed": "A",
+          "admissionType": "ordinario"
+        },
+        "patientId": "P007",
+        "eventType": "Ricovero",
+        "eventCode": "GSO_2026000007",
+        "eventId": "EVT-2026-0007",
+        "dateStart": "2026-04-21T10:20:00",
+        "dateArchived": null,
+        "uoDescription": "Reparto Neurologia",
+        "eventReason": "Cefalea cronica non responsiva alla terapia domiciliare",
+        "uoCode": "3201",
+        "uoId": "UO-NEUR-01",
+        "regionalCode": "120",
+        "namePresidio": "Presidio Ospedaliero SISCA",
+        "dateEnd": null
+      },
+      "patient": {
+        "id": "PAT-007",
+        "internalId": "P007",
+        "name": "Anna",
+        "surname": "De Luca",
+        "fiscalCode": "DLCNNA81H44H501R",
+        "birthDate": "1981-06-04",
+        "allergy": "Sulfamidici"
+      }
+    },
+    "code": 200
+  },
+  {
+    "success": true,
+    "content": {
+      "event": {
+        "diagnosis": {
+          "primary": "Linfoma non-Hodgkin in chemioterapia",
+          "primaryCode": "C85.9",
+          "secondary": [],
+          "secondaryCodes": []
+        },
+        "surgeries": {
+          "items": []
+        },
+        "drg": {
+          "code": "403",
+          "description": "Linfoma e leucemia non acuta senza complicanze",
+          "weight": 1.18
+        },
+        "sdo": {
+          "number": "SDO-2026-0008",
+          "status": "open"
+        },
+        "adt": {
+          "status": "ricoverato",
+          "room": "405",
+          "bed": "B",
+          "admissionType": "programmato"
+        },
+        "patientId": "P008",
+        "eventType": "Ricovero",
+        "eventCode": "GSO_2026000008",
+        "eventId": "EVT-2026-0008",
+        "dateStart": "2026-04-19T09:30:00",
+        "dateArchived": null,
+        "uoDescription": "Reparto Oncologia",
+        "eventReason": "Ciclo chemioterapico programmato",
+        "uoCode": "6401",
+        "uoId": "UO-ONCO-01",
+        "regionalCode": "120",
+        "namePresidio": "Presidio Ospedaliero SISCA",
+        "dateEnd": null
+      },
+      "patient": {
+        "id": "PAT-008",
+        "internalId": "P008",
+        "name": "Paolo",
+        "surname": "Costa",
+        "fiscalCode": "CSTPLA55T28H501S",
+        "birthDate": "1955-12-28",
+        "allergy": ""
+      }
+    },
+    "code": 200
   }
 ]

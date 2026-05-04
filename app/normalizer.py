@@ -2,24 +2,34 @@
 
 from typing import Any
 
-DEPARTMENT_ALIASES = {
-    "cardiologia": "cardiology",
-    "cardiologico": "cardiology",
-    "cardio": "cardiology",
-    "neurologia": "neurology",
-    "neurologico": "neurology",
-    "neuro": "neurology",
-    "oncologia": "oncology",
-    "oncologico": "oncology",
-    "onco": "oncology",
-    "pediatria": "pediatrics",
-    "pediatrico": "pediatrics",
-    "pediatrica": "pediatrics",
-    "pronto soccorso": "emergency",
-    "ps": "emergency",
-    "emergenza": "emergency",
-    "urgenze": "emergency",
+
+# `department` resta supportato come alias utente, ma nel nuovo dataset il filtro
+# reale e sull'unita operativa: uoDescription/uoCode/uoId.
+UO_ALIASES = {
+    "cardiologia": "0801",
+    "reparto cardiologia": "0801",
+    "cardio": "0801",
+    "neurologia": "3201",
+    "reparto neurologia": "3201",
+    "neuro": "3201",
+    "oncologia": "6401",
+    "reparto oncologia": "6401",
+    "onco": "6401",
+    "pediatria": "3901",
+    "reparto pediatria": "3901",
+    "pediatrico": "3901",
+    "pediatrica": "3901",
+    "ortopedia": "3601",
+    "reparto ortopedia": "3601",
+    "trauma arto inferiore": "3601",
+    "traumatologia": "3601",
+    "pronto soccorso": "Pronto Soccorso",
+    "ps": "Pronto Soccorso",
+    "emergenza": "Pronto Soccorso",
+    "urgenze": "Pronto Soccorso",
 }
+
+DEPARTMENT_ALIASES = UO_ALIASES
 
 STATUS_ALIASES = {
     "stabile": "stable",
@@ -41,10 +51,18 @@ def _coerce(value: Any, mapping: dict[str, str]) -> Any:
 
 
 def normalize_arguments(tool_name: str, arguments: dict[str, Any]) -> dict[str, Any]:
-    """Applica i mapping IT→EN ai campi noti senza alterare gli altri."""
+    """Applica mapping IT -> valori canonici senza alterare campi sconosciuti."""
     out = dict(arguments)
+
+    if "uo" in out:
+        out["uo"] = _coerce(out["uo"], UO_ALIASES)
     if "department" in out:
         out["department"] = _coerce(out["department"], DEPARTMENT_ALIASES)
+    if "uoDescription" in out:
+        out["uoDescription"] = _coerce(out["uoDescription"], UO_ALIASES)
+    if "uoCode" in out:
+        out["uoCode"] = _coerce(out["uoCode"], UO_ALIASES)
     if "status" in out:
         out["status"] = _coerce(out["status"], STATUS_ALIASES)
+
     return out
