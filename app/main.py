@@ -2,27 +2,32 @@
 
 from __future__ import annotations
 
+import asyncio
+import json
 import os
-from contextlib import asynccontextmanager
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager, suppress
 
 import anthropic
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from sse_starlette.sse import EventSourceResponse
 
 from .mcp_client import MCPClient
 from .pipeline import run_query
 from .schemas import QueryRequest, QueryResponse, ToolCall
 
-load_dotenv()
+load_dotenv() # carica le variabili d'ambiente da .env, incluso ANTHROPIC_API_KEY
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
+@asynccontextmanager # gestisce la durata dell'app: connette MCP all'avvio, disconnette alla chiusura
+async def lifespan(app: FastAPI): # verifica che ANTHROPIC_API_KEY sia presente, altrimenti solleva un errore
     if not os.getenv("ANTHROPIC_API_KEY"):
         raise RuntimeError("ANTHROPIC_API_KEY env var is required")
 
-    mcp = MCPClient()
+    mcp = MCPClient()# crea istanza MCPClient, connette al server MCP, e la salva nello stato dell'app per l'uso nelle route
+    #l client MCP è l’oggetto che permette a FastAPI di comunicare con server.py.
     await mcp.connect()
     app.state.mcp = mcp
     app.state.anthropic = anthropic.AsyncAnthropic()
@@ -37,17 +42,18 @@ app = FastAPI(
     description="Backend conversazionale per medici, integrato con MCP server SISCA.",
     version="0.1.0",
     lifespan=lifespan,
-)
+) #crea l'app FastAPI, specificando il lifespan per gestire la connessione MCP, e definisce le route per /health e /query.
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
-)
+)# CORS è una regola di sicurezza del browser che controlla se un frontend, ospitato su un dominio o porta diversa, può chiamare il backend.
+#IN QUESTO caso serve a permettere al frontend di comunicare con FastAPI anche se girano su indirizzi diversi
+#in sviluppo puoi usare "*", in produzione meglio specificare solo il frontend autorizzato
 
-
-@app.get("/health")
+@app.get("/health")# route di health check, utile per monitoraggio e debugging, che restituisce lo stato dell'app e info sugli strumenti MCP disponibili
 async def health() -> dict:
     mcp: MCPClient = app.state.mcp
     return {
@@ -78,3 +84,71 @@ async def query(req: QueryRequest) -> QueryResponse:
         confidence=confidence,
         quality_checks=quality_checks,
     )
+
+
+@app.get("/query/stream")
+async def query_stream(question: str) -> EventSourceResponse:
+    async def event_generator() -> AsyncIterator[dict[str, str]]:
+        queue: asyncio.Queue[dict[str, str] | None] = asyncio.Queue()
+
+        async def emit_pipeline_event(
+            event: str,
+            message: str,
+            metadata: dict[str, object] | None = None,
+        ) -> None:
+            payload = {"message": message}
+            if metadata:
+                payload["metadata"] = metadata
+            await queue.put({"event": event, "data": json.dumps(payload, ensure_ascii=False)})
+
+        async def run_pipeline() -> None:
+            try:
+                answer, _tool_calls, iterations, model, confidence, quality_checks = await run_query(
+                    app.state.anthropic,
+                    app.state.mcp,
+                    question,
+                    emit_event=emit_pipeline_event,
+                )
+            except anthropic.APIError as e:
+                await queue.put({
+                    "event": "error",
+                    "data": json.dumps({"message": f"Errore Anthropic: {e}"}, ensure_ascii=False),
+                })
+                await queue.put({"event": "done", "data": "true"})
+                await queue.put(None)
+                return
+            except Exception as e:
+                await queue.put({
+                    "event": "error",
+                    "data": json.dumps({"message": f"Errore durante l'esecuzione della query: {e}"}, ensure_ascii=False),
+                })
+                await queue.put({"event": "done", "data": "true"})
+                await queue.put(None)
+                return
+
+            metadata = {
+                "iterations": iterations,
+                "model": model,
+                "confidence": confidence,
+                "quality_checks": quality_checks,
+            }
+
+            await queue.put({"event": "answer", "data": answer})
+            await queue.put({"event": "metadata", "data": json.dumps(metadata, ensure_ascii=False)})
+            await queue.put({"event": "done", "data": "true"})
+            await queue.put(None)
+
+        task = asyncio.create_task(run_pipeline())
+        try:
+            while True:
+                event = await queue.get()
+                if event is None:
+                    break
+                yield event
+        finally:
+            if not task.done():
+                task.cancel()
+                with suppress(asyncio.CancelledError):
+                    await task
+
+    return EventSourceResponse(event_generator())

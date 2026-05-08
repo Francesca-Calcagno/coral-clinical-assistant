@@ -133,6 +133,7 @@ Endpoint disponibili:
 | Metodo | Path | Cosa fa |
 |---|---|---|
 | `POST` | `/query` | Body: `{"question": "..."}` -> risposta naturale + log tool calls |
+| `GET` | `/query/stream` | Query parameter `question` -> eventi SSE con stati, risposta finale e metadata |
 | `GET` | `/health` | Status + lista dei tool MCP caricati |
 | `GET` | `/docs` | Swagger UI auto-generata |
 
@@ -143,6 +144,31 @@ curl -X POST http://localhost:8000/query \
   -H "Content-Type: application/json" \
   -d '{"question": "Qual è il riepilogo dell evento di Mario Rossi?"}'
 ```
+
+### Streaming SSE
+
+`GET /query/stream` esegue la stessa pipeline di `POST /query`, ma restituisce eventi
+progressivi Server-Sent Events invece di aspettare la risposta JSON completa. Gli status
+sono emessi dai passaggi reali della pipeline: interpretazione domanda, verifica
+identificazione paziente, normalizzazione termini clinici, validazione parametri,
+consultazione dati MCP e preparazione della risposta clinica.
+
+Esempio URL da browser:
+
+```text
+http://localhost:8000/query/stream?question=Come%20sta%20Mario%20Rossi
+```
+
+Esempio con curl:
+
+```bash
+curl -N "http://localhost:8000/query/stream?question=Come%20sta%20Mario%20Rossi"
+```
+
+Differenza tra gli endpoint:
+
+- `POST /query`: pensato per integrazioni REST classiche; restituisce un singolo JSON finale con risposta, tool calls e metriche.
+- `GET /query/stream`: pensato per frontend interattivi; invia eventi `status` reali della pipeline, poi `answer`, `metadata` e `done` appena disponibili. In caso di errore invia un evento `error` senza far crashare lo stream. I messaggi per il medico sono nel campo `message`; dettagli tecnici come tool e iterazione sono in `metadata`.
 
 Altri esempi di domande:
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 import anthropic
@@ -10,11 +11,13 @@ from .agent import mcp_result_to_text, mcp_tools_to_anthropic
 from .evaluator import build_quality_checks, compute_confidence
 from .mcp_client import MCPClient
 from .normalizer import semantic_normalize_arguments
+from .patient_identity import context_for_model, resolve_patient_reference, validate_tool_patient_identity
 from .validator import validate_arguments
 
 MODEL = "claude-haiku-4-5-20251001"
 MAX_ITERATIONS = 10
 MAX_TOKENS = 4096
+PipelineEventEmitter = Callable[[str, str, dict[str, Any] | None], Awaitable[None]]
 
 SYSTEM_PROMPT = """Sei un assistente clinico per il sistema ospedaliero SISCA.
 Aiuti i medici a recuperare informazioni su pazienti ed eventi ospedalieri usando gli strumenti disponibili.
@@ -23,6 +26,8 @@ Regole:
 - Rispondi sempre in italiano, in modo conciso e professionale.
 - Usa gli strumenti per accedere a dati reali: non inventare mai informazioni cliniche.
 - Il mock usa record composti da `content.patient` e `content.event`.
+- Non identificare mai un paziente usando solo il nome proprio: chiedi cognome o identificativo aggiuntivo.
+- Se il backend fornisce un'identificazione paziente deterministica, usa quegli identificativi come fonte preferenziale.
 - Quando il medico chiede di un paziente per nome, prima usa `search_patients_by_name`, poi usa `patient_id`, `eventId` o `eventCode` restituiti dagli altri tool.
 - Per eventi usa `get_event_summary`, `get_patient_events`, `get_diagnosis_info` e `get_drg_info`.
 - Per reparti/unita operative usa `get_patients_by_uo`; i vecchi riferimenti a department sono alias di uoDescription/uoCode/uoId.
@@ -55,6 +60,7 @@ async def run_query(
     client: anthropic.AsyncAnthropic,
     mcp: MCPClient,
     question: str,
+    emit_event: PipelineEventEmitter | None = None,
 ) -> tuple[str, list[dict], int, str, float, list[str]]:
     """
     Esegue il loop agentico: il modello sceglie i tool MCP da invocare finché non
@@ -62,14 +68,51 @@ async def run_query(
 
     Returns: (answer, tool_calls_log, iterations, model_id, confidence, quality_checks)
     """
+    async def emit(event: str, message: str, metadata: dict[str, Any] | None = None) -> None:
+        if emit_event is not None:
+            await emit_event(event, message, metadata)
+
+    await emit("status", "Sto interpretando la domanda...")
+    await emit("status", "Sto verificando l'identificazione del paziente...")
+    identity = resolve_patient_reference(question)
+    if identity.needs_clarification:
+        await emit(
+            "status",
+            "Identificazione paziente insufficiente: richiesta integrazione dati.",
+            {"reason": "patient_identity_insufficient"},
+        )
+        answer = identity.message or "Serve un identificativo paziente piu preciso."
+        return (
+            answer,
+            [],
+            0,
+            MODEL,
+            0.0,
+            ["Identificazione paziente insufficiente: nessun tool clinico chiamato."],
+        )
+
     tools = mcp_tools_to_anthropic(mcp.tools)
     tool_names = {t["name"] for t in tools}
 
-    messages: list[dict] = [{"role": "user", "content": question}]
+    user_content = question
+    identity_context = context_for_model(identity)
+    if identity_context:
+        await emit(
+            "status",
+            "Identificazione paziente verificata.",
+            {
+                "identifier": identity.identifier,
+                "identifier_type": identity.identifier_type,
+            },
+        )
+        user_content = f"{identity_context}\n\nDomanda originale: {question}"
+
+    messages: list[dict] = [{"role": "user", "content": user_content}]
     tool_calls_log: list[dict] = []
     last_model = MODEL
 
     for iteration in range(1, MAX_ITERATIONS + 1):
+        await emit("status", "Sto preparando la richiesta al modello clinico...", {"iteration": iteration})
         response = await client.messages.create(
             model=MODEL,
             max_tokens=MAX_TOKENS,
@@ -86,6 +129,7 @@ async def run_query(
         last_model = response.model
 
         if response.stop_reason != "tool_use":
+            await emit("status", "Sto preparando la risposta clinica...", {"iteration": iteration})
             text = "".join(b.text for b in response.content if b.type == "text")
             has_tool_errors = any(call.get("error") for call in tool_calls_log)
             confidence = compute_confidence(text or "(nessuna risposta dal modello)", tool_calls_log, iteration, has_tool_errors)
@@ -110,6 +154,7 @@ async def run_query(
 
             if block.name not in tool_names:
                 err = f"Tool '{block.name}' non disponibile"
+                await emit("warning", "Uno strumento richiesto non e disponibile.", {"tool": block.name})
                 tool_results.append({
                     "type": "tool_result",
                     "tool_use_id": block.id,
@@ -120,12 +165,32 @@ async def run_query(
                 tool_calls_log.append(log_entry)
                 continue
 
+            patient_identity_error = validate_tool_patient_identity(block.name, dict(block.input))
+            if patient_identity_error:
+                await emit(
+                    "warning",
+                    "Identificazione paziente insufficiente: richiesta integrazione dati.",
+                    {"tool": block.name},
+                )
+                tool_results.append({
+                    "type": "tool_result",
+                    "tool_use_id": block.id,
+                    "content": patient_identity_error,
+                    "is_error": True,
+                })
+                log_entry["error"] = patient_identity_error
+                tool_calls_log.append(log_entry)
+                continue
+
+            await emit("status", "Sto normalizzando i termini clinici...", {"tool": block.name})
             normalized = await semantic_normalize_arguments(client, block.name, block.input)
             log_entry["arguments"] = normalized
 
+            await emit("status", "Sto validando i parametri...", {"tool": block.name})
             validation = validate_arguments(block.name, normalized)
             if not validation.ok:
                 err = f"Validation error: {validation.message}"
+                await emit("warning", "Alcuni parametri non sono validi o richiedono chiarimento.", {"tool": block.name})
                 tool_results.append({
                     "type": "tool_result",
                     "tool_use_id": block.id,
@@ -137,6 +202,7 @@ async def run_query(
                 continue
 
             try:
+                await emit("status", "Sto consultando i dati clinici disponibili...", {"tool": block.name})
                 mcp_result = await mcp.call_tool(block.name, normalized)
                 text, is_error = mcp_result_to_text(mcp_result)
                 tool_results.append({
