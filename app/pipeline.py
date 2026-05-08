@@ -36,25 +36,6 @@ Regole:
 - Riporta i dati che il medico chiede senza preamboli inutili tipo "Ecco le informazioni richieste:"."""
 
 
-def mcp_tools_to_anthropic(mcp_tools: list[Any]) -> list[dict]:
-    """Converte i tool MCP nel formato Anthropic (lo schema JSON è già compatibile)."""
-    return [
-        {
-            "name": t.name,
-            "description": t.description or "",
-            "input_schema": t.inputSchema,
-        }
-        for t in mcp_tools
-    ]
-
-
-def mcp_result_to_text(result: Any) -> tuple[str, bool]:
-    parts: list[str] = []
-    for block in result.content:
-        text = getattr(block, "text", None)
-        parts.append(text if text is not None else str(block))
-    return "\n".join(parts), bool(getattr(result, "isError", False))
-
 
 async def run_query(
     client: anthropic.AsyncAnthropic,

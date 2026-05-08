@@ -7,6 +7,11 @@ Due componenti in un unico repo:
 
 Il mock non usa ancora RAG. La pipeline include pero un layer leggero di normalizzazione semantica e validazione prima dell'esecuzione dei tool MCP.
 
+Il repo e predisposto per un futuro modulo RAG in `app/rag/`, pensato per
+lettere di dimissione e documenti clinici testuali lunghi. Il RAG non e ancora
+attivo nella pipeline: `POST /query` e `GET /query/stream` continuano a usare
+Claude + MCP sui dati strutturati event + patient.
+
 ## Nuova struttura dati
 
 `data/patients.json` ora contiene una lista di record nel formato:
@@ -87,6 +92,28 @@ Se un valore resta ambiguo o non supera la validation, la pipeline non chiama MC
 - `valid_event_ids`, `valid_event_codes`
 - `valid_patient_ids`
 - `valid_ranges` per eventuali parametri clinici legacy
+
+## Predisposizione RAG
+
+Il modulo `app/rag/` contiene uno scheletro leggero per il futuro recupero di
+contesto da documenti clinici testuali:
+
+- `loader.py`: carica file `.txt` e `.md`.
+- `chunker.py`: divide i documenti in chunk deterministici.
+- `retriever.py`: recupera chunk con matching keyword-based.
+- `context.py`: costruisce un blocco di contesto testuale dai chunk recuperati.
+
+Per ora non sono usati embeddings, vector database o dipendenze pesanti. Quando
+arriveranno le lettere di dimissione per reparto, andranno inserite in
+`documents/discharge_letters/` e il retriever potra essere evoluto.
+
+Separazione prevista:
+
+- MCP: dati strutturati di paziente, evento, diagnosi, DRG, ADT e UO.
+- RAG: documenti testuali lunghi come lettere di dimissione, referti narrativi e note cliniche estese.
+
+Il RAG non e ancora integrato in `run_query`, quindi gli endpoint esistenti non
+cambiano comportamento.
 
 ## Requisiti
 
@@ -237,6 +264,8 @@ I test coprono:
 ```text
 sisca-be/
 ├── server.py              # MCP server FastMCP
+├── documents/
+│   └── discharge_letters/ # future lettere di dimissione per reparto
 ├── data/
 │   ├── patients.json      # mock paziente + evento
 │   ├── reference_data.json # valori canonici per normalization/validation
@@ -248,6 +277,7 @@ sisca-be/
 │   ├── agent.py           # conversione tool / risultato modello
 │   ├── evaluator.py       # confidenza e qualita
 │   ├── normalizer.py      # alias manuali + semantic normalization
+│   ├── rag/               # scheletro futuro RAG documentale
 │   ├── reference.py       # loader reference data
 │   ├── validator.py       # validation pre-MCP
 │   └── schemas.py         # Pydantic models
