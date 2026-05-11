@@ -10,10 +10,11 @@ from contextlib import asynccontextmanager, suppress
 
 import anthropic
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sse_starlette.sse import EventSourceResponse
 
+from .auth import AuthContext, get_auth_context
 from .mcp_client import MCPClient
 from .pipeline import run_query
 from .schemas import QueryRequest, QueryResponse, ToolCall
@@ -64,12 +65,14 @@ async def health() -> dict:
 
 
 @app.post("/query", response_model=QueryResponse)
-async def query(req: QueryRequest) -> QueryResponse:
+async def query(req: QueryRequest, auth_context: AuthContext = Depends(get_auth_context)) -> QueryResponse:
     try:
         answer, tool_calls, iterations, model, confidence, quality_checks = await run_query(
             app.state.anthropic,
             app.state.mcp,
             req.question,
+            doctor_id=auth_context.doctor_id,
+            conversation_id=req.conversation_id,
         )
     except anthropic.APIError as e:
         raise HTTPException(status_code=502, detail=f"Anthropic API error: {e}")
@@ -87,7 +90,11 @@ async def query(req: QueryRequest) -> QueryResponse:
 
 
 @app.get("/query/stream")
-async def query_stream(question: str) -> EventSourceResponse:
+async def query_stream(
+    question: str,
+    conversation_id: str = "default",
+    auth_context: AuthContext = Depends(get_auth_context),
+) -> EventSourceResponse:
     async def event_generator() -> AsyncIterator[dict[str, str]]:
         queue: asyncio.Queue[dict[str, str] | None] = asyncio.Queue()
 
@@ -107,6 +114,8 @@ async def query_stream(question: str) -> EventSourceResponse:
                     app.state.anthropic,
                     app.state.mcp,
                     question,
+                    doctor_id=auth_context.doctor_id,
+                    conversation_id=conversation_id,
                     emit_event=emit_pipeline_event,
                 )
             except anthropic.APIError as e:

@@ -18,6 +18,9 @@ MODEL = "claude-haiku-4-5-20251001"
 MAX_ITERATIONS = 10
 MAX_TOKENS = 4096
 PipelineEventEmitter = Callable[[str, str, dict[str, Any] | None], Awaitable[None]]
+MemoryKey = tuple[str, str]
+
+CONVERSATION_MEMORY: dict[MemoryKey, list[dict[str, Any]]] = {}
 
 SYSTEM_PROMPT = """Sei un assistente clinico per il sistema ospedaliero SISCA.
 Aiuti i medici a recuperare informazioni su pazienti ed eventi ospedalieri usando gli strumenti disponibili.
@@ -52,6 +55,8 @@ async def run_query(
     client: anthropic.AsyncAnthropic,
     mcp: MCPClient,
     question: str,
+    doctor_id: str | None = None,
+    conversation_id: str = "default",
     emit_event: PipelineEventEmitter | None = None,
 ) -> tuple[str, list[dict], int, str, float, list[str]]:
     """
@@ -65,6 +70,9 @@ async def run_query(
             await emit_event(event, message, metadata)
 
     await emit("status", "Sto interpretando la domanda...")
+    memory_key = _memory_key(doctor_id, conversation_id)
+    history = [dict(message) for message in CONVERSATION_MEMORY.get(memory_key, [])]
+
     await emit("status", "Sto verificando l'identificazione del paziente...")
     identity = resolve_patient_reference(question)
     if identity.needs_clarification:
@@ -74,6 +82,7 @@ async def run_query(
             {"reason": "patient_identity_insufficient"},
         )
         answer = identity.message or "Serve un identificativo paziente piu preciso."
+        _save_memory(memory_key, history + [{"role": "user", "content": question}], answer)
         return (
             answer,
             [],
@@ -99,7 +108,8 @@ async def run_query(
         )
         user_content = f"{identity_context}\n\nDomanda originale: {question}"
 
-    messages: list[dict] = [{"role": "user", "content": user_content}]
+    messages: list[dict[str, Any]] = history
+    messages.append({"role": "user", "content": user_content})
     tool_calls_log: list[dict] = []
     last_model = MODEL
 
@@ -126,6 +136,7 @@ async def run_query(
             has_tool_errors = any(call.get("error") for call in tool_calls_log)
             confidence = compute_confidence(text or "(nessuna risposta dal modello)", tool_calls_log, iteration, has_tool_errors)
             quality_checks = build_quality_checks(text or "(nessuna risposta dal modello)", tool_calls_log, iteration, has_tool_errors)
+            _save_memory(memory_key, messages, text or "(nessuna risposta dal modello)")
             return (
                 text or "(nessuna risposta dal modello)",
                 tool_calls_log,
@@ -135,7 +146,7 @@ async def run_query(
                 quality_checks,
             )
 
-        messages.append({"role": "assistant", "content": response.content})
+        messages.append({"role": "assistant", "content": _serialize_content_blocks(response.content)})
 
         tool_results = []
         for block in response.content:
@@ -221,3 +232,33 @@ async def run_query(
         messages.append({"role": "user", "content": tool_results})
 
     raise RuntimeError(f"Max iterations ({MAX_ITERATIONS}) reached without final answer")
+
+
+def clear_conversation_memory() -> None:
+    CONVERSATION_MEMORY.clear()
+
+
+def _memory_key(doctor_id: str | None, conversation_id: str) -> MemoryKey:
+    return (doctor_id or "__anonymous__", conversation_id or "default")
+
+
+def _save_memory(memory_key: MemoryKey, messages: list[dict[str, Any]], answer: str) -> None:
+    updated = [dict(message) for message in messages]
+    updated.append({"role": "assistant", "content": answer})
+    CONVERSATION_MEMORY[memory_key] = updated
+
+
+def _serialize_content_blocks(content: Any) -> list[dict[str, Any]]:
+    serialized = []
+    for block in content:
+        block_type = getattr(block, "type", None)
+        if block_type == "text":
+            serialized.append({"type": "text", "text": getattr(block, "text", "")})
+        elif block_type == "tool_use":
+            serialized.append({
+                "type": "tool_use",
+                "id": getattr(block, "id", ""),
+                "name": getattr(block, "name", ""),
+                "input": getattr(block, "input", {}),
+            })
+    return serialized

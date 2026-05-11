@@ -120,6 +120,7 @@ cambiano comportamento.
 - Python **>=3.10**
 - `pip` o `uv`
 - Una `ANTHROPIC_API_KEY`
+- Configurazione JWT: `JWT_SECRET` per token HMAC oppure `JWT_PUBLIC_KEY` per token firmati con chiave pubblica, piu `JWT_ALGORITHM`
 
 ## Setup
 
@@ -131,7 +132,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 
 cp .env.example .env
-# modifica .env e inserisci la tua ANTHROPIC_API_KEY
+# modifica .env e inserisci ANTHROPIC_API_KEY e configurazione JWT
 ```
 
 Su PowerShell, l'attivazione dell'ambiente e:
@@ -159,8 +160,8 @@ Endpoint disponibili:
 
 | Metodo | Path | Cosa fa |
 |---|---|---|
-| `POST` | `/query` | Body: `{"question": "..."}` -> risposta naturale + log tool calls |
-| `GET` | `/query/stream` | Query parameter `question` -> eventi SSE con stati, risposta finale e metadata |
+| `POST` | `/query` | Richiede JWT. Body: `{"question": "...", "conversation_id": "..."}` -> risposta naturale + log tool calls |
+| `GET` | `/query/stream` | Richiede JWT. Query parameter `question` e `conversation_id` opzionale -> eventi SSE con stati, risposta finale e metadata |
 | `GET` | `/health` | Status + lista dei tool MCP caricati |
 | `GET` | `/docs` | Swagger UI auto-generata |
 
@@ -168,9 +169,53 @@ Endpoint disponibili:
 
 ```bash
 curl -X POST http://localhost:8000/query \
+  -H "Authorization: Bearer <JWT_TOKEN>" \
   -H "Content-Type: application/json" \
-  -d '{"question": "Qual è il riepilogo dell evento di Mario Rossi?"}'
+  -d '{"question": "Qual e il riepilogo dell evento di Mario Rossi?", "conversation_id": "chat-ambulatorio-1"}'
 ```
+
+### Autenticazione JWT e memoria conversazionale
+
+`POST /query` e `GET /query/stream` richiedono sempre:
+
+```text
+Authorization: Bearer <JWT_TOKEN>
+```
+
+Il backend verifica la firma del JWT prima di usare i claim. La configurazione viene letta da:
+
+- `JWT_SECRET` + `JWT_ALGORITHM`, ad esempio `HS256`, per token HMAC.
+- `JWT_PUBLIC_KEY` + `JWT_ALGORITHM`, ad esempio `RS256`, per token aziendali firmati con chiave privata esterna.
+
+Dal token vengono estratti in modo flessibile:
+
+- identita medico: `doctor_id`, oppure `user_id`, oppure `sub`
+- ruolo: `role` o `roles`, se presente
+- token aziendale opzionale: `api_token`, `apiToken` o `azienda_api_token`
+
+Il valore `api_token` puo essere usato internamente in futuro, ma non viene mai esposto nella risposta JSON. Il JWT completo non deve essere salvato nei log.
+
+La memoria conversazionale e isolata per coppia:
+
+```text
+(doctor_id, conversation_id)
+```
+
+Due medici diversi che usano lo stesso `conversation_id` non condividono contesto. Lo stesso medico con lo stesso `conversation_id` continua invece la stessa chat. Se `conversation_id` non viene inviato, il backend usa `default`.
+
+In Swagger UI (`/docs`) clicca `Authorize` in alto a destra e inserisci il token. A seconda della versione/interfaccia puoi usare:
+
+```text
+Bearer <JWT>
+```
+
+oppure solo:
+
+```text
+<JWT>
+```
+
+se Swagger aggiunge automaticamente lo schema Bearer.
 
 ### Streaming SSE
 
@@ -189,7 +234,8 @@ http://localhost:8000/query/stream?question=Come%20sta%20Mario%20Rossi
 Esempio con curl:
 
 ```bash
-curl -N "http://localhost:8000/query/stream?question=Come%20sta%20Mario%20Rossi"
+curl -N "http://localhost:8000/query/stream?question=Come%20sta%20Mario%20Rossi&conversation_id=chat-ambulatorio-1" \
+  -H "Authorization: Bearer <JWT_TOKEN>"
 ```
 
 Differenza tra gli endpoint:
@@ -258,6 +304,7 @@ I test coprono:
 - normalizzazione dei parametri in `app/normalizer.py`
 - calcolo della confidenza e controlli qualitativi in `app/evaluator.py`
 - schemi di risposta API in `app/schemas.py`
+- autenticazione JWT e isolamento memoria per medico/conversazione
 
 ## Struttura
 
@@ -272,6 +319,7 @@ sisca-be/
 │   └── departments.json   # reparti legacy
 ├── app/
 │   ├── main.py            # FastAPI app + lifespan
+│   ├── auth.py            # verifica JWT e contesto medico autenticato
 │   ├── mcp_client.py      # client stdio MCP
 │   ├── pipeline.py        # loop agentico
 │   ├── agent.py           # conversione tool / risultato modello
