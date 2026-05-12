@@ -96,16 +96,103 @@ Se un valore resta ambiguo o non supera la validation, la pipeline non chiama MC
 ## Predisposizione RAG
 
 Il modulo `app/rag/` contiene uno scheletro leggero per il futuro recupero di
-contesto da documenti clinici testuali:
+contesto da lettere di dimissione e documenti clinici testuali:
 
-- `loader.py`: carica file `.txt` e `.md`.
+- `loader.py`: carica file `.pdf`, `.txt` e `.md`.
+- `template_extractor.py`: estrae un template Markdown per reparto da una lettera esempio.
+- `template_renderer.py`: compila il template del reparto con i dati del paziente corrente.
+- `style_retriever.py`: recupera esempi sezionali usati solo come riferimento di stile.
 - `chunker.py`: divide i documenti in chunk deterministici.
 - `retriever.py`: recupera chunk con matching keyword-based.
 - `context.py`: costruisce un blocco di contesto testuale dai chunk recuperati.
 
-Per ora non sono usati embeddings, vector database o dipendenze pesanti. Quando
-arriveranno le lettere di dimissione per reparto, andranno inserite in
-`documents/discharge_letters/` e il retriever potra essere evoluto.
+Le lettere di dimissione vanno organizzate per reparto:
+
+```text
+documents/discharge_letters/<reparto>/
+```
+
+Esempio:
+
+```text
+documents/discharge_letters/Cardiologia/lettera_001.pdf
+documents/discharge_letters/Cardiologia/lettera_002.txt
+documents/discharge_letters/Ortopedia/lettera_003.md
+```
+
+Ogni documento caricato contiene metadata `department`, `filename`,
+`document_type="discharge_letter"` e `text`. Per i PDF il loader usa `pypdf`;
+se un PDF non contiene testo estraibile viene emesso un warning chiaro e non
+viene fatto OCR.
+
+Per ora non sono usati embeddings o vector database, e il RAG non e ancora
+collegato agli endpoint.
+
+### Template extraction per reparto
+
+Le lettere di dimissione hanno struttura fissa per reparto: un reparto
+corrisponde a un template. La funzione di estrazione prende una lettera esempio
+rappresentativa, anche PDF testuale caricato dal loader, riconosce le sezioni
+presenti e genera un Markdown in:
+
+```text
+templates/discharge_letters/<reparto>.md
+```
+
+Esempi:
+
+```text
+documents/discharge_letters/cardiologia/cardiologia_1.pdf
+  -> templates/discharge_letters/cardiologia.md
+
+documents/discharge_letters/medicina/medicina_1.pdf
+  -> templates/discharge_letters/medicina.md
+
+documents/discharge_letters/utic/utic_1.pdf
+  -> templates/discharge_letters/utic.md
+```
+
+Le sezioni non vengono inventate: il template mantiene solo titoli e ordine
+della lettera esempio. Il contenuto specifico del paziente viene sostituito da
+placeholder come `{patient_name}`, `{birth_date}`, `{discharge_diagnosis}`,
+`{hospital_course}` o placeholder generici per sezioni non riconosciute.
+Gli esempi servono solo per struttura e stile; i dati reali del paziente devono
+arrivare da MCP/API mock.
+
+### Rendering template
+
+Il renderer carica `templates/discharge_letters/<reparto>.md` e sostituisce i
+placeholder usando solo il record paziente/evento corrente recuperato da
+MCP/API mock. L'output e Markdown/testo; non vengono ancora generati PDF o
+DOCX.
+
+Se un dato strutturato manca, viene inserito `dato non disponibile`. Se una
+sezione discorsiva richiede integrazione clinica e i dati non bastano, viene
+inserito `da completare a cura del medico`.
+
+La lettera compilata e una bozza: il medico deve sempre validare e completare
+il contenuto finale prima dell'uso clinico.
+
+### RAG sezionale di stile
+
+Il RAG delle lettere di dimissione non fornisce dati clinici del paziente
+corrente. I dati veri arrivano solo da MCP/API mock e dal `patient_record`.
+
+Le lettere gia caricate possono essere indicizzate per sezione, ad esempio
+decorso clinico, dati clinici rilevanti, terapia consigliata, controlli o
+prognosi. Il retrieval recupera esempi dello stesso reparto e della stessa
+sezione per mostrare stile, tono e modo di esposizione.
+
+Questo contesto di stile puo essere passato a un futuro passaggio LLM con
+istruzioni forti:
+
+- usare gli esempi solo come stile;
+- non copiare dati clinici di altri pazienti;
+- redigere la bozza usando solo i dati MCP/API del paziente corrente;
+- scrivere `da completare a cura del medico` quando i dati sono insufficienti.
+
+Il risultato resta una bozza Markdown. Il medico deve validare e completare la
+lettera finale.
 
 Separazione prevista:
 
