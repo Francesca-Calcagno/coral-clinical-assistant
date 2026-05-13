@@ -7,6 +7,13 @@ Due componenti in un unico repo:
 
 Il mock non usa ancora RAG. La pipeline include pero un layer leggero di normalizzazione semantica e validazione prima dell'esecuzione dei tool MCP.
 
+Le query cliniche temporali sono gestite in modo deterministico prima del loop
+LLM. Domande come "chi e ricoverato oggi?", "dimessi ieri" o "ultimo paziente
+ricoverato" usano `list_clinical_events`, filtrano e ordinano gli eventi nel
+backend e poi restituiscono solo il risultato calcolato. Se il tool eventi non
+e disponibile, il backend non inventa una risposta e segnala che servirebbe un
+tool come `list_clinical_events` o `list_admissions`.
+
 Il repo e predisposto per un futuro modulo RAG in `app/rag/`, pensato per
 lettere di dimissione e documenti clinici testuali lunghi. Il RAG non e ancora
 attivo nella pipeline: `POST /query` e `GET /query/stream` continuano a usare
@@ -80,6 +87,32 @@ Parsing, normalization, validation e MCP execution sono passaggi distinti:
 - **MCP execution**: il tool MCP viene chiamato solo dopo normalizzazione e validazione positive.
 
 Se un valore resta ambiguo o non supera la validation, la pipeline non chiama MCP e restituisce un errore chiaro al modello, che puo chiedere chiarimento al medico.
+
+### Query temporali deterministiche
+
+Prima di delegare al modello, `app/temporal_queries.py` riconosce gli intenti
+temporali clinici:
+
+- `latest_admission`
+- `earliest_admission`
+- `admissions_on_date`
+- `discharges_on_date`
+- `admissions_in_range`
+- `discharges_in_range`
+
+La normalizzazione relativa e in `app/date_normalizer.py` e risolve rispetto
+alla data corrente del server:
+
+- `oggi`, `ieri`, `domani`
+- `questa settimana`, `settimana scorsa`
+- `questo mese`
+- `ultimi 7 giorni`
+- `ultime 24 ore`
+
+Per "ultimo paziente ricoverato" il backend chiama `list_clinical_events`,
+ordina per `dateStart` decrescente e restituisce il primo record. Per "chi e
+ricoverato oggi" normalizza `oggi` alla data del server e seleziona gli eventi
+con `dateStart <= oggi` e `dateEnd` assente o successiva/uguale a oggi.
 
 ## Reference data
 
@@ -427,6 +460,7 @@ sisca-be/
 | Tool | Cosa fa |
 |---|---|
 | `list_patients` | Vista compatta di tutti i record paziente+evento |
+| `list_clinical_events` | Eventi clinici con campi minimi per query temporali deterministiche |
 | `get_patient` | Record completo per `patient.internalId`, `event.patientId` o `patient.id` |
 | `search_patients_by_name` | Match parziale su nome, cognome e nome completo |
 | `get_patients_by_uo` | Filtra per `uoDescription`, `uoCode` o `uoId` |

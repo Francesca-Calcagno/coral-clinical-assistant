@@ -120,6 +120,23 @@ def _compact_record(record: dict) -> dict:
     }
 
 
+def _clinical_event_record(record: dict) -> dict:
+    event = _event(record)
+    patient = _patient(record)
+    return {
+        "patient_id": patient.get("internalId") or event.get("patientId") or patient.get("id"),
+        "name": patient.get("name"),
+        "surname": patient.get("surname"),
+        "dateStart": event.get("dateStart"),
+        "dateEnd": event.get("dateEnd"),
+        "uoDescription": event.get("uoDescription"),
+        "diagnosis_primary": _diagnosis_primary(event),
+        "eventReason": event.get("eventReason"),
+        "eventId": event.get("eventId"),
+        "eventCode": event.get("eventCode"),
+    }
+
+
 def _uo_matches(event: dict, uo: str) -> bool:
     query = uo.strip().lower()
     if not query:
@@ -197,6 +214,12 @@ def event_resource(event_id: str) -> str:
 def list_patients() -> list[dict]:
     """Ritorna una vista compatta dei record paziente+evento."""
     return [_compact_record(record) for record in _load(PATIENTS_FILE)]
+
+
+@mcp.tool()
+def list_clinical_events() -> list[dict]:
+    """Lista eventi clinici con campi minimi per query temporali deterministiche."""
+    return [_clinical_event_record(record) for record in _load(PATIENTS_FILE)]
 
 
 @mcp.tool()

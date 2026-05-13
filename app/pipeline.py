@@ -12,6 +12,7 @@ from .evaluator import build_quality_checks, compute_confidence
 from .mcp_client import MCPClient
 from .normalizer import semantic_normalize_arguments
 from .patient_identity import context_for_model, resolve_patient_reference, validate_tool_patient_identity
+from .temporal_queries import answer_temporal_query
 from .validator import validate_arguments
 
 MODEL = "claude-haiku-4-5-20251001"
@@ -90,6 +91,25 @@ async def run_query(
             MODEL,
             0.0,
             ["Identificazione paziente insufficiente: nessun tool clinico chiamato."],
+        )
+
+    await emit("status", "Sto verificando se la domanda richiede calcolo temporale deterministico...")
+    temporal_answer = await answer_temporal_query(mcp, question)
+    if temporal_answer is not None:
+        answer, temporal_tool_calls, confidence, quality_checks = temporal_answer
+        await emit(
+            "status",
+            "Query temporale clinica risolta con dati strutturati.",
+            {"deterministic": True},
+        )
+        _save_memory(memory_key, history + [{"role": "user", "content": question}], answer)
+        return (
+            answer,
+            temporal_tool_calls,
+            0,
+            MODEL,
+            confidence,
+            quality_checks,
         )
 
     tools = mcp_tools_to_anthropic(mcp.tools)
