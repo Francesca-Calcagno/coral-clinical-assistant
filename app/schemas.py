@@ -22,3 +22,9 @@ class QueryResponse(BaseModel):
     model: str
     confidence: float = Field(..., ge=0.0, le=1.0)
     quality_checks: list[str] = Field(default_factory=list)
+    draft_markdown: str | None = None
+    draft_json: dict[str, Any] | None = None
+    draft_type: str | None = None
+    draft_format: str | None = None
+    workflow: str | None = None
+    workflow_steps: list[str] | None = None

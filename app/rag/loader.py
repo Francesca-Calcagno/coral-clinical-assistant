@@ -49,6 +49,13 @@ def load_documents(path: str | Path) -> list[dict[str, Any]]:
     return documents
 
 
+def load_document_text(path: str | Path) -> str:
+    file = Path(path)
+    if not file.exists() or file.suffix.lower() not in SUPPORTED_EXTENSIONS:
+        return ""
+    return _extract_text(file)
+
+
 def _extract_text(file: Path) -> str:
     suffix = file.suffix.lower()
     if suffix in {".txt", ".md"}:

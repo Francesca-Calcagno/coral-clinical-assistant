@@ -1,0 +1,116 @@
+{
+  "department_key": "utic",
+  "title": "Lettera di dimissione cardiologica",
+  "sections": [
+    {
+      "key": "diagnosis_and_interventions",
+      "title": "Diagnosi ed interventi",
+      "section_type": "mixed",
+      "source_policy": "structured_plus_optional_rag",
+      "fields": [
+        {"key": "primary_diagnosis", "label": "Diagnosi principale", "source": "structured"},
+        {"key": "secondary_diagnoses", "label": "Diagnosi secondarie", "source": "structured"},
+        {"key": "procedures", "label": "Interventi/procedure", "source": "structured_or_rag"}
+      ]
+    },
+    {
+      "key": "risk_factors",
+      "title": "Fattori di rischio",
+      "section_type": "structured_fields",
+      "source_policy": "structured_or_manual",
+      "fields": [
+        {"key": "diabetes", "label": "Diabete Mellito"},
+        {"key": "diabetes_type", "label": "Tipo"},
+        {"key": "diabetes_treatment", "label": "Trattamento"},
+        {"key": "hypertension", "label": "Ipertensione Arteriosa"},
+        {"key": "anemia", "label": "Anemia"},
+        {"key": "dyslipidemia", "label": "Dislipidemia"},
+        {"key": "smoking", "label": "Fumo"},
+        {"key": "family_history_cvd", "label": "Familiarità per Patologie Cardiovascolari"},
+        {"key": "chronic_kidney_disease", "label": "Insufficienza Renale Cronica"},
+        {"key": "copd", "label": "BPCO"},
+        {"key": "thyroid_disease", "label": "Distiroidismo"},
+        {"key": "other_risk_factors", "label": "Altri fattori di rischio"},
+        {"key": "body_weight", "label": "Peso corporeo"},
+        {"key": "atrial_fibrillation", "label": "Fibrillazione Atriale"},
+        {"key": "peripheral_artery_disease", "label": "Arteriopatia periferica sintomatica/asintomatica"},
+        {"key": "recent_hf_admissions", "label": "Precedenti ricoveri per scompenso cardiaco negli ultimi 6 mesi"},
+        {"key": "angina_or_previous_mi", "label": "Storia di Angina o pregresso IMA"},
+        {"key": "previous_ptca", "label": "Pregressa PTCA"}
+      ]
+    },
+    {
+      "key": "reason_for_admission",
+      "title": "Motivo del ricovero",
+      "section_type": "narrative",
+      "source_policy": "structured_plus_rag"
+    },
+    {
+      "key": "cardiovascular_history",
+      "title": "Anamnesi patologica Cardiovascolare",
+      "section_type": "narrative",
+      "source_policy": "specific_rag_or_manual"
+    },
+    {
+      "key": "comorbidities",
+      "title": "Comorbidità",
+      "section_type": "structured_or_manual",
+      "source_policy": "structured_or_manual"
+    },
+    {
+      "key": "drug_intolerances_allergies",
+      "title": "Storia di intolleranze farmacologiche e di allergie",
+      "section_type": "structured_or_manual",
+      "source_policy": "structured_or_manual"
+    },
+    {
+      "key": "clinical_course",
+      "title": "Decorso clinico",
+      "section_type": "narrative",
+      "source_policy": "rag"
+    },
+    {
+      "key": "clinical_status",
+      "title": "Stato clinico",
+      "section_type": "structured_fields",
+      "source_policy": "structured_or_rag",
+      "fields": [
+        {"key": "nyha_class", "label": "Classe NYHA"},
+        {"key": "heart_rate", "label": "Frequenza cardiaca"},
+        {"key": "blood_pressure", "label": "P.A."},
+        {"key": "ejection_fraction_discharge", "label": "FE alla dimissione"},
+        {"key": "max_killip", "label": "Killip massima"},
+        {"key": "diuretics_use", "label": "Uso di diuretici"}
+      ]
+    },
+    {
+      "key": "performed_exams",
+      "title": "Esami eseguiti",
+      "section_type": "structured_fields_or_rag",
+      "source_policy": "diagnostic_rag_or_manual",
+      "fields": [
+        {"key": "ecg", "label": "ECG"},
+        {"key": "echocardiogram", "label": "Ecocardiogramma"}
+      ]
+    },
+    {
+      "key": "blood_tests",
+      "title": "Esami Ematici",
+      "section_type": "structured_fields",
+      "source_policy": "structured_or_manual",
+      "fields": [
+        {"key": "creatinine_clearance_discharge", "label": "Clearance in dimissione"},
+        {"key": "creatinine_discharge", "label": "Creatinina in dimissione"},
+        {"key": "hemoglobin", "label": "Hb"},
+        {"key": "pro_bnp_admission", "label": "ProBNP ingresso"},
+        {"key": "pro_bnp_discharge", "label": "ProBNP in dimissione"}
+      ]
+    },
+    {
+      "key": "follow_up",
+      "title": "Follow-up consigliato presso ambulatorio ospedaliero",
+      "section_type": "prescriptive",
+      "source_policy": "structured_or_manual"
+    }
+  ]
+}

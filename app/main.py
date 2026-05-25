@@ -67,13 +67,14 @@ async def health() -> dict:
 @app.post("/query", response_model=QueryResponse)
 async def query(req: QueryRequest, auth_context: AuthContext = Depends(get_auth_context)) -> QueryResponse:
     try:
-        answer, tool_calls, iterations, model, confidence, quality_checks = await run_query(
+        pipeline_result = await run_query(
             app.state.anthropic,
             app.state.mcp,
             req.question,
             doctor_id=auth_context.doctor_id,
             conversation_id=req.conversation_id,
         )
+        answer, tool_calls, iterations, model, confidence, quality_checks = pipeline_result
     except anthropic.APIError as e:
         raise HTTPException(status_code=502, detail=f"Anthropic API error: {e}")
     except Exception as e:
@@ -86,6 +87,7 @@ async def query(req: QueryRequest, auth_context: AuthContext = Depends(get_auth_
         model=model,
         confidence=confidence,
         quality_checks=quality_checks,
+        **getattr(pipeline_result, "extra_response", {}),
     )
 
 

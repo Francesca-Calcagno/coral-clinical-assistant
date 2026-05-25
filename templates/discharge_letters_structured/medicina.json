@@ -1,0 +1,76 @@
+{
+  "department_key": "medicina",
+  "title": "Lettera di dimissione",
+  "sections": [
+    {
+      "key": "diagnosis_and_interventions",
+      "title": "Diagnosi di dimissione ed eventuali condizioni patologiche associate",
+      "section_type": "mixed",
+      "source_policy": "structured_plus_optional_rag",
+      "fields": []
+    },
+    {
+      "key": "clinical_relevant_data",
+      "title": "Dati principali (clinici e di laboratorio) su cui si basa la diagnosi o comunque giudicati rilevanti",
+      "section_type": "narrative",
+      "source_policy": "rag",
+      "fields": []
+    },
+    {
+      "key": "reason_for_admission",
+      "title": "Motivo del ricovero",
+      "section_type": "narrative",
+      "source_policy": "structured_plus_rag",
+      "fields": []
+    },
+    {
+      "key": "clinical_course",
+      "title": "Sintesi del decorso in ospedale",
+      "section_type": "narrative",
+      "source_policy": "rag",
+      "fields": []
+    },
+    {
+      "key": "dietary_advice",
+      "title": "Consigli igienico-dietetici; precauzioni; eventuali farmaci da evitare",
+      "section_type": "prescriptive",
+      "source_policy": "structured_or_manual",
+      "fields": []
+    },
+    {
+      "key": "recommended_therapy",
+      "title": "Terapia consigliata",
+      "section_type": "prescriptive",
+      "source_policy": "structured_or_manual",
+      "fields": []
+    },
+    {
+      "key": "monitoring_indications",
+      "title": "Indici di tempi di monitoraggio",
+      "section_type": "narrative",
+      "source_policy": "manual_required",
+      "fields": []
+    },
+    {
+      "key": "planned_controls",
+      "title": "Controlli previsti in ospedale (Amb. o Day-H, o Ricovero) date e luogo di presentazione",
+      "section_type": "prescriptive",
+      "source_policy": "structured_or_manual",
+      "fields": []
+    },
+    {
+      "key": "gp_notes",
+      "title": "Eventuali segnalazioni al medico curante",
+      "section_type": "prescriptive",
+      "source_policy": "structured_or_manual",
+      "fields": []
+    },
+    {
+      "key": "prognosis",
+      "title": "Prognosi",
+      "section_type": "narrative",
+      "source_policy": "rag",
+      "fields": []
+    }
+  ]
+}

@@ -2,16 +2,21 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Awaitable, Callable
+from dataclasses import dataclass, field
 from typing import Any
 
 import anthropic
 
 from .agent import mcp_result_to_text, mcp_tools_to_anthropic
+from .department_queries import answer_department_occupancy_query
+from .discharge_intent import is_discharge_draft_request
 from .evaluator import build_quality_checks, compute_confidence
 from .mcp_client import MCPClient
 from .normalizer import semantic_normalize_arguments
 from .patient_identity import context_for_model, resolve_patient_reference, validate_tool_patient_identity
+from .services.discharge_service import handle_discharge_draft_request
 from .temporal_queries import answer_temporal_query
 from .validator import validate_arguments
 
@@ -22,6 +27,25 @@ PipelineEventEmitter = Callable[[str, str, dict[str, Any] | None], Awaitable[Non
 MemoryKey = tuple[str, str]
 
 CONVERSATION_MEMORY: dict[MemoryKey, list[dict[str, Any]]] = {}
+
+
+@dataclass
+class PipelineResult:
+    answer: str
+    tool_calls: list[dict]
+    iterations: int
+    model: str
+    confidence: float
+    quality_checks: list[str]
+    extra_response: dict[str, Any] = field(default_factory=dict)
+
+    def __iter__(self):
+        yield self.answer
+        yield self.tool_calls
+        yield self.iterations
+        yield self.model
+        yield self.confidence
+        yield self.quality_checks
 
 SYSTEM_PROMPT = """Sei un assistente clinico per il sistema ospedaliero SISCA.
 Aiuti i medici a recuperare informazioni su pazienti ed eventi ospedalieri usando gli strumenti disponibili.
@@ -35,6 +59,7 @@ Regole:
 - Quando il medico chiede di un paziente per nome, prima usa `search_patients_by_name`, poi usa `patient_id`, `eventId` o `eventCode` restituiti dagli altri tool.
 - Per eventi usa `get_event_summary`, `get_patient_events`, `get_diagnosis_info` e `get_drg_info`.
 - Per reparti/unita operative usa `get_patients_by_uo`; i vecchi riferimenti a department sono alias di uoDescription/uoCode/uoId.
+- Per posti letto, disponibilita e occupazione di reparto usa `get_department_occupancy`.
 - Prima dell'esecuzione MCP gli argomenti passano da normalizzazione semantica e validation: se un valore resta ambiguo, chiedi chiarimento.
 - I tool legacy di aggiornamento vitali, note, ricovero e dimissione possono risultare non disponibili con il dataset realistico.
 - Riporta i dati che il medico chiede senza preamboli inutili tipo "Ecco le informazioni richieste:".
@@ -71,6 +96,28 @@ async def run_query(
             await emit_event(event, message, metadata)
 
     await emit("status", "Sto interpretando la domanda...")
+    if is_discharge_draft_request(question):
+        discharge_response = await handle_discharge_draft_request(
+            question,
+            doctor_id=doctor_id or "",
+            conversation_id=conversation_id,
+            mcp=mcp,
+            emit_event=emit_event,
+        )
+        return PipelineResult(
+            discharge_response["answer"],
+            discharge_response["tool_calls"],
+            discharge_response["iterations"],
+            discharge_response["model"],
+            discharge_response["confidence"],
+            discharge_response["quality_checks"],
+            {
+                key: discharge_response[key]
+                for key in ["draft_markdown", "draft_json", "draft_type", "draft_format", "workflow", "workflow_steps"]
+                if key in discharge_response
+            },
+        )
+
     memory_key = _memory_key(doctor_id, conversation_id)
     history = [dict(message) for message in CONVERSATION_MEMORY.get(memory_key, [])]
 
@@ -106,6 +153,25 @@ async def run_query(
         return (
             answer,
             temporal_tool_calls,
+            0,
+            MODEL,
+            confidence,
+            quality_checks,
+        )
+
+    await emit("status", "Sto verificando se la domanda riguarda posti letto di reparto...")
+    occupancy_answer = await answer_department_occupancy_query(mcp, question)
+    if occupancy_answer is not None:
+        answer, occupancy_tool_calls, confidence, quality_checks = occupancy_answer
+        await emit(
+            "status",
+            "Query sui posti letto risolta con dati strutturati.",
+            {"deterministic": True},
+        )
+        _save_memory(memory_key, history + [{"role": "user", "content": question}], answer)
+        return (
+            answer,
+            occupancy_tool_calls,
             0,
             MODEL,
             confidence,
@@ -228,6 +294,22 @@ async def run_query(
                 await emit("status", "Sto consultando i dati clinici disponibili...", {"tool": block.name})
                 mcp_result = await mcp.call_tool(block.name, normalized)
                 text, is_error = mcp_result_to_text(mcp_result)
+                if block.name == "search_patients_by_name" and not is_error:
+                    search_decision = _search_patients_guardrail(text)
+                    if search_decision is not None:
+                        log_entry["result"] = text[:1000]
+                        log_entry["guardrail"] = search_decision["reason"]
+                        tool_calls_log.append(log_entry)
+                        answer = search_decision["message"]
+                        _save_memory(memory_key, messages, answer)
+                        return (
+                            answer,
+                            tool_calls_log,
+                            iteration,
+                            last_model,
+                            0.0,
+                            [search_decision["quality_check"]],
+                        )
                 tool_results.append({
                     "type": "tool_result",
                     "tool_use_id": block.id,
@@ -282,3 +364,32 @@ def _serialize_content_blocks(content: Any) -> list[dict[str, Any]]:
                 "input": getattr(block, "input", {}),
             })
     return serialized
+
+
+def _search_patients_guardrail(result_text: str) -> dict[str, str] | None:
+    try:
+        result = json.loads(result_text)
+    except json.JSONDecodeError:
+        return None
+
+    if not isinstance(result, list):
+        return None
+
+    if len(result) == 0:
+        return {
+            "reason": "patient_not_found",
+            "message": "Non ho trovato pazienti compatibili con questo nome.",
+            "quality_check": "Ricerca paziente senza risultati: nessun tool clinico successivo chiamato.",
+        }
+
+    if len(result) > 1:
+        return {
+            "reason": "patient_identity_ambiguous",
+            "message": (
+                "Ho trovato piu pazienti compatibili con questo nome. Per evitare errori, "
+                "specifica l'identificativo paziente o il codice evento."
+            ),
+            "quality_check": "Ricerca paziente ambigua: nessun tool clinico successivo o RAG chiamato.",
+        }
+
+    return None

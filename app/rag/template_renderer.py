@@ -1,4 +1,7 @@
-"""Render extracted discharge-letter templates with current patient data."""
+"""Legacy renderer for historical Markdown discharge-letter templates.
+
+The production discharge workflow renders from structured JSON templates.
+"""
 
 from __future__ import annotations
 
@@ -40,7 +43,7 @@ def render_department_template(department: str, patient_record: dict[str, Any]) 
         template = load_department_template(department)
     except FileNotFoundError as exc:
         raise FileNotFoundError(
-            f"Template per reparto '{department}' non trovato in templates/discharge_letters."
+            f"Template Markdown legacy per reparto '{department}' non trovato."
         ) from exc
 
     values = _placeholder_values(patient_record)

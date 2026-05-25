@@ -128,13 +128,13 @@ con `dateStart <= oggi` e `dateEnd` assente o successiva/uguale a oggi.
 
 ## Predisposizione RAG
 
-Il modulo `app/rag/` contiene uno scheletro leggero per il futuro recupero di
-contesto da lettere di dimissione e documenti clinici testuali:
+Il modulo `app/rag/` contiene componenti separati per template strutturati e
+RAG clinico legacy sui diari del paziente:
 
 - `loader.py`: carica file `.pdf`, `.txt` e `.md`.
-- `template_extractor.py`: estrae un template Markdown per reparto da una lettera esempio.
-- `template_renderer.py`: compila il template del reparto con i dati del paziente corrente.
-- `style_retriever.py`: recupera esempi sezionali usati solo come riferimento di stile.
+- `structured_template_extractor.py`: estrae template JSON strutturati da lettere esempio.
+- `structured_discharge_template.py`: carica, valida concettualmente e renderizza i template JSON.
+- `template_extractor.py` e `template_renderer.py`: helper legacy non usati dal workflow dimissioni.
 - `chunker.py`: divide i documenti in chunk deterministici.
 - `retriever.py`: recupera chunk con matching keyword-based.
 - `context.py`: costruisce un blocco di contesto testuale dai chunk recuperati.
@@ -163,41 +163,39 @@ collegato agli endpoint.
 
 ### Template extraction per reparto
 
-Le lettere di dimissione hanno struttura fissa per reparto: un reparto
-corrisponde a un template. La funzione di estrazione prende una lettera esempio
-rappresentativa, anche PDF testuale caricato dal loader, riconosce le sezioni
-presenti e genera un Markdown in:
+Le lettere di dimissione esempio servono solo per estrarre la struttura del
+template. La funzione di estrazione prende una lettera esempio rappresentativa,
+anche PDF testuale caricato dal loader, riconosce le macro-sezioni presenti e
+genera un JSON strutturato in:
 
 ```text
-templates/discharge_letters/<reparto>.md
+templates/discharge_letters_structured/<reparto>.json
 ```
 
 Esempi:
 
 ```text
 documents/discharge_letters/cardiologia/cardiologia_1.pdf
-  -> templates/discharge_letters/cardiologia.md
+  -> templates/discharge_letters_structured/cardiologia.json
 
 documents/discharge_letters/medicina/medicina_1.pdf
-  -> templates/discharge_letters/medicina.md
+  -> templates/discharge_letters_structured/medicina.json
 
 documents/discharge_letters/utic/utic_1.pdf
-  -> templates/discharge_letters/utic.md
+  -> templates/discharge_letters_structured/utic.json
 ```
 
 Le sezioni non vengono inventate: il template mantiene solo titoli e ordine
-della lettera esempio. Il contenuto specifico del paziente viene sostituito da
-placeholder come `{patient_name}`, `{birth_date}`, `{discharge_diagnosis}`,
-`{hospital_course}` o placeholder generici per sezioni non riconosciute.
-Gli esempi servono solo per struttura e stile; i dati reali del paziente devono
-arrivare da MCP/API mock.
+della lettera esempio. Il contenuto specifico del paziente non entra nel
+template. Le preview Markdown, quando servono, sono generate dal JSON con
+`render_template_markdown_from_json(template_json)`.
 
 ### Rendering template
 
-Il renderer carica `templates/discharge_letters/<reparto>.md` e sostituisce i
-placeholder usando solo il record paziente/evento corrente recuperato da
-MCP/API mock. L'output e Markdown/testo; non vengono ancora generati PDF o
-DOCX.
+Il workflow principale carica solo i JSON in
+`templates/discharge_letters_structured/`. I template Markdown separati sono
+rimossi e non sono input del workflow di generazione. `draft_markdown` resta
+invece l'output leggibile della lettera generata a partire dal JSON.
 
 Se un dato strutturato manca, viene inserito `dato non disponibile`. Se una
 sezione discorsiva richiede integrazione clinica e i dati non bastano, viene
@@ -206,34 +204,16 @@ inserito `da completare a cura del medico`.
 La lettera compilata e una bozza: il medico deve sempre validare e completare
 il contenuto finale prima dell'uso clinico.
 
-### RAG sezionale di stile
+### RAG clinico legacy
 
-Il RAG delle lettere di dimissione non fornisce dati clinici del paziente
-corrente. I dati veri arrivano solo da MCP/API mock e dal `patient_record`.
+Non esiste piu un RAG sulle lettere di dimissione esempio per ricavare lo
+stile. Le lettere esempio servono solo per estrarre il template JSON
+strutturato.
 
-Le lettere gia caricate possono essere indicizzate per sezione, ad esempio
-decorso clinico, dati clinici rilevanti, terapia consigliata, controlli o
-prognosi. Il retrieval recupera esempi dello stesso reparto e della stessa
-sezione per mostrare stile, tono e modo di esposizione.
-
-Questo contesto di stile puo essere passato a un futuro passaggio LLM con
-istruzioni forti:
-
-- usare gli esempi solo come stile;
-- non copiare dati clinici di altri pazienti;
-- redigere la bozza usando solo i dati MCP/API del paziente corrente;
-- scrivere `da completare a cura del medico` quando i dati sono insufficienti.
-
-Il risultato resta una bozza Markdown. Il medico deve validare e completare la
-lettera finale.
-
-Separazione prevista:
-
-- MCP: dati strutturati di paziente, evento, diagnosi, DRG, ADT e UO.
-- RAG: documenti testuali lunghi come lettere di dimissione, referti narrativi e note cliniche estese.
-
-Il RAG non e ancora integrato in `run_query`, quindi gli endpoint esistenti non
-cambiano comportamento.
+Resta disponibile come baseline legacy il RAG patient-scoped sui diari clinici
+del paziente/evento corrente. Questo RAG puo compilare sezioni narrative quando
+il template JSON richiede contenuto clinico, ma non decide la struttura della
+lettera e non recupera esempi da altri pazienti.
 
 ## Requisiti
 
@@ -486,6 +466,30 @@ sisca-be/
 | `file:///departments.json` | Reparti legacy |
 | `patient://{patient_id}` | Record completo per ID paziente o evento |
 | `event://{event_id}` | Dettaglio evento per `eventId` o `eventCode` |
+
+## RAG su diari clinici anonimizzati
+
+I diari clinici vengono caricati in:
+
+```text
+documents/clinical_notes_raw/
+```
+
+I documenti possono essere PDF, TXT o Markdown. I PDF devono essere testuali; non viene eseguito OCR.
+
+Durante l'ingestion, il sistema estrae il codice evento dalla riga `"Evento N: GSO_..."` e lo confronta con `eventCode` nei dati strutturati in `patients.json`.
+
+Il nome del paziente presente nel documento non viene usato come identificativo, perche nei documenti demo/anonimizzati puo essere generico, ad esempio `"TESTO TEST"`.
+
+Il retrieval clinico a runtime e patient-scoped: dopo che MCP/API ha identificato in modo certo `patient_id` ed `event_id`, il RAG filtra i chunk per questi metadata e solo dopo applica il matching testuale. Questo evita contaminazioni tra pazienti o eventi diversi.
+
+In caso di pazienti omonimi o risultati multipli da una ricerca per nome, il backend richiede un identificativo esplicito al medico e non procede automaticamente.
+
+Per provare manualmente ingestion e retrieval locali, senza chiamare Claude, MCP, FastAPI o `/query`, eseguire:
+
+```bash
+python scripts/test_clinical_notes_rag_manual.py
+```
 
 ## Note tecniche
 

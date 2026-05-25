@@ -19,6 +19,7 @@ from mcp.server.fastmcp import FastMCP
 DATA_DIR = Path(__file__).parent / "data"
 PATIENTS_FILE = DATA_DIR / "patients.json"
 DEPARTMENTS_FILE = DATA_DIR / "departments.json"
+REFERENCE_DATA_FILE = DATA_DIR / "reference_data.json"
 
 VALID_STATUSES = {"stable", "critical", "observation", "recovering", "discharged"}
 
@@ -147,6 +148,93 @@ def _uo_matches(event: dict, uo: str) -> bool:
         event.get("uoId"),
     ]
     return any(query in str(value).lower() for value in values if value)
+
+
+def _normalize_lookup(value: Any) -> str:
+    return str(value or "").strip().lower()
+
+
+LEGACY_DEPARTMENT_BY_UO_CODE = {
+    "0801": "cardiology",
+    "3201": "neurology",
+    "6401": "oncology",
+    "3901": "pediatrics",
+    "CARD-RG": "cardiology",
+    "UTIC-RG": "cardiology",
+}
+
+
+def _legacy_departments_by_code() -> dict[str, dict]:
+    return {_normalize_lookup(department.get("code")): department for department in _load(DEPARTMENTS_FILE)}
+
+
+def _legacy_department_lookup() -> dict[str, str]:
+    lookup: dict[str, str] = {}
+    for department in _load(DEPARTMENTS_FILE):
+        code = department.get("code")
+        if not code:
+            continue
+        lookup[_normalize_lookup(code)] = code
+        lookup[_normalize_lookup(department.get("name"))] = code
+    return lookup
+
+
+def _uo_to_legacy_department_lookup() -> dict[str, str]:
+    legacy_lookup = _legacy_department_lookup()
+    lookup: dict[str, str] = {}
+    for uo in _load(REFERENCE_DATA_FILE).get("valid_uos", []):
+        legacy_code = LEGACY_DEPARTMENT_BY_UO_CODE.get(uo.get("uoCode"))
+        if legacy_code is None:
+            description = _normalize_lookup(uo.get("uoDescription")).removeprefix("reparto ").strip()
+            legacy_code = legacy_lookup.get(description)
+        if legacy_code is None:
+            continue
+        for key in ["uoCode", "uoDescription", "uoId"]:
+            value = uo.get(key)
+            if value:
+                lookup[_normalize_lookup(value)] = legacy_code
+    return lookup
+
+
+def _resolve_department(department: str) -> dict[str, Any]:
+    query = _normalize_lookup(department)
+    legacy_code = _legacy_department_lookup().get(query) or _uo_to_legacy_department_lookup().get(query)
+    legacy_department = _legacy_departments_by_code().get(_normalize_lookup(legacy_code))
+
+    uo_code = None
+    for uo in _load(REFERENCE_DATA_FILE).get("valid_uos", []):
+        values = {uo.get("uoCode"), uo.get("uoDescription"), uo.get("uoId")}
+        if any(query == _normalize_lookup(value) for value in values):
+            uo_code = uo.get("uoCode")
+            break
+
+    if uo_code is None:
+        for value, mapped_legacy_code in _uo_to_legacy_department_lookup().items():
+            if mapped_legacy_code == legacy_code:
+                for uo in _load(REFERENCE_DATA_FILE).get("valid_uos", []):
+                    if value == _normalize_lookup(uo.get("uoCode")):
+                        uo_code = uo.get("uoCode")
+                        break
+                if uo_code is not None:
+                    break
+
+    return {
+        "legacy_code": legacy_code,
+        "legacy_department": legacy_department,
+        "uo_code": uo_code,
+    }
+
+
+def _department_event_matches(event: dict, department: str, resolved: dict[str, Any]) -> bool:
+    if _uo_matches(event, department):
+        return True
+    legacy_code = resolved.get("legacy_code")
+    if not legacy_code:
+        return False
+    for value, mapped_legacy_code in _uo_to_legacy_department_lookup().items():
+        if mapped_legacy_code == legacy_code and _uo_matches(event, value):
+            return True
+    return False
 
 
 def _legacy_unavailable(tool_name: str) -> dict:
@@ -455,17 +543,35 @@ def list_departments() -> list[dict]:
 
 @mcp.tool()
 def get_department_occupancy(department: str) -> dict:
-    """Alias legacy: calcola occupazione approssimata per unita operativa."""
+    """Restituisce occupazione reparto/UO e posti letto disponibili dal mock strutturato."""
+    resolved = _resolve_department(department)
     active = [
         _compact_record(record)
         for record in _load(PATIENTS_FILE)
-        if _uo_matches(_event(record), department) and _event(record).get("dateEnd") is None
+        if _department_event_matches(_event(record), department, resolved) and _event(record).get("dateEnd") is None
     ]
+    legacy_department = resolved.get("legacy_department") or {}
+    beds_total = legacy_department.get("beds_total")
+    beds_available = legacy_department.get("beds_available")
+    if beds_total is None or beds_available is None:
+        occupancy_note = (
+            "Dati sui posti letto non disponibili in departments.json per questo reparto; "
+            "non vengono stimati dal numero di pazienti del mock clinico."
+        )
+    else:
+        occupancy_note = (
+            "Posti letto letti da departments.json; i pazienti attivi provengono dal mock clinico parziale."
+        )
     return {
         "department": department,
-        "note": "Alias legacy basato su uoDescription/uoCode/uoId.",
+        "department_name": legacy_department.get("name"),
+        "legacy_department_code": resolved.get("legacy_code"),
+        "uo_code": resolved.get("uo_code"),
         "active_patients": len(active),
         "patient_ids": [p["patient_id"] for p in active],
+        "beds_total": beds_total,
+        "beds_available": beds_available,
+        "occupancy_note": occupancy_note,
     }
 
 

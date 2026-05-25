@@ -442,5 +442,197 @@
       }
     },
     "code": 200
+  },
+  {
+    "success": true,
+    "content": {
+      "event": {
+        "diagnosis": {
+          "primary": "Decorso cardiologico complesso",
+          "primaryCode": "I51.9",
+          "secondary": [
+            "Fibrillazione atriale",
+            "Insufficienza mitralica severa",
+            "Sepsi da Pseudomonas aeruginosa"
+          ],
+          "secondaryCodes": [
+            "I48.9",
+            "I34.0",
+            "A41.5"
+          ]
+        },
+        "surgeries": {
+          "items": []
+        },
+        "drg": {
+          "code": "127",
+          "description": "Insufficienza cardiaca e shock",
+          "weight": 1.35
+        },
+        "sdo": {
+          "number": "SDO-2021-08784",
+          "status": "archived"
+        },
+        "adt": {
+          "status": "dimesso",
+          "room": "UTIC-01",
+          "bed": "A",
+          "admissionType": "ordinario"
+        },
+        "patientId": "P_RAG_CARD_001",
+        "eventType": "Ricovero",
+        "eventCode": "GSO_2021008784",
+        "eventId": "EVT-2021-08784",
+        "dateStart": "2021-10-18T15:00:00",
+        "dateArchived": "2021-11-23T10:05:00",
+        "uoDescription": "Cardiologia Ragusa",
+        "eventReason": "Ricovero cardiologico complesso con dispnea, fibrillazione atriale e successive complicanze cliniche",
+        "uoCode": "CARD-RG",
+        "uoId": "UO-CARD-RAGUSA",
+        "regionalCode": "RG-CARD",
+        "namePresidio": "Presidio Ospedaliero Ragusa Demo",
+        "dateEnd": "2021-11-23T10:05:00"
+      },
+      "patient": {
+        "id": "PAT-RAG-CARD-001",
+        "internalId": "P_RAG_CARD_001",
+        "name": "Carlo",
+        "surname": "Cardiologia",
+        "fiscalCode": "CRDCRL60A01H163X",
+        "birthDate": "1960-01-01",
+        "allergy": "nega"
+      }
+    },
+    "code": 200
+  },
+  {
+    "success": true,
+    "content": {
+      "event": {
+        "diagnosis": {
+          "primary": "Insufficienza respiratoria cronica riacutizzata",
+          "primaryCode": "J96.2",
+          "secondary": [
+            "Dipendenza da ventilazione non invasiva",
+            "Anemia",
+            "Compromissione neurologica"
+          ],
+          "secondaryCodes": [
+            "Z99.1",
+            "D64.9",
+            "G93.4"
+          ]
+        },
+        "surgeries": {
+          "items": []
+        },
+        "drg": {
+          "code": "475",
+          "description": "Diagnosi respiratorie con ventilazione assistita",
+          "weight": 2.10
+        },
+        "sdo": {
+          "number": "SDO-2022-04399",
+          "status": "archived"
+        },
+        "adt": {
+          "status": "trasferito",
+          "room": "MED-12",
+          "bed": "B",
+          "admissionType": "trasferimento"
+        },
+        "patientId": "P_RAG_MED_001",
+        "eventType": "Ricovero",
+        "eventCode": "GSO_2022004399",
+        "eventId": "EVT-2022-04399",
+        "dateStart": "2022-05-18T18:44:00",
+        "dateArchived": "2022-07-01T14:25:00",
+        "uoDescription": "Medicina Generale",
+        "eventReason": "Ricovero con insufficienza respiratoria, supporto ventilatorio e successivo trasferimento in area medica",
+        "uoCode": "MED-RG",
+        "uoId": "UO-MED-RAGUSA",
+        "regionalCode": "RG-MED",
+        "namePresidio": "Presidio Ospedaliero Ragusa Demo",
+        "dateEnd": "2022-07-01T14:25:00"
+      },
+      "patient": {
+        "id": "PAT-RAG-MED-001",
+        "internalId": "P_RAG_MED_001",
+        "name": "Maria",
+        "surname": "Medicina",
+        "fiscalCode": "MDCMRA55A41H163Y",
+        "birthDate": "1955-01-01",
+        "allergy": "nega"
+      }
+    },
+    "code": 200
+  },
+  {
+    "success": true,
+    "content": {
+      "event": {
+        "diagnosis": {
+          "primary": "Shock cardiogeno da sindrome coronarica acuta",
+          "primaryCode": "R57.0",
+          "secondary": [
+            "Infarto miocardico acuto",
+            "Insufficienza cardiaca severa",
+            "Arresto cardiocircolatorio"
+          ],
+          "secondaryCodes": [
+            "I21.9",
+            "I50.9",
+            "I46.9"
+          ]
+        },
+        "surgeries": {
+          "items": [
+            {
+              "code": "00.66",
+              "description": "Angioplastica coronarica transluminale percutanea con impianto di stent",
+              "date": "2022-04-03"
+            }
+          ]
+        },
+        "drg": {
+          "code": "247",
+          "description": "Stent coronarico con infarto miocardico acuto",
+          "weight": 1.72
+        },
+        "sdo": {
+          "number": "SDO-2022-03045",
+          "status": "archived"
+        },
+        "adt": {
+          "status": "deceduto",
+          "room": "UTIC-02",
+          "bed": "A",
+          "admissionType": "urgenza"
+        },
+        "patientId": "P_RAG_UTIC_001",
+        "eventType": "Ricovero",
+        "eventCode": "GSO_2022003045",
+        "eventId": "EVT-2022-03045",
+        "dateStart": "2022-04-03T09:10:00",
+        "dateArchived": "2022-04-29T00:05:00",
+        "uoDescription": "UTIC Ragusa",
+        "eventReason": "Ricovero in UTIC per shock cardiogeno, procedura emodinamica e successivo decorso critico",
+        "uoCode": "UTIC-RG",
+        "uoId": "UO-UTIC-RAGUSA",
+        "regionalCode": "RG-UTIC",
+        "namePresidio": "Presidio Ospedaliero Ragusa Demo",
+        "dateEnd": "2022-04-29T00:05:00"
+      },
+      "patient": {
+        "id": "PAT-RAG-UTIC-001",
+        "internalId": "P_RAG_UTIC_001",
+        "name": "Gaetano",
+        "surname": "Utic",
+        "fiscalCode": "TCUGTN61A01H163Z",
+        "birthDate": "1961-01-01",
+        "allergy": "nega"
+      }
+    },
+    "code": 200
   }
 ]

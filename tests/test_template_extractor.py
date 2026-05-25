@@ -1,12 +1,12 @@
 from pathlib import Path
 
-from app.rag import (
+from app.rag import template_extractor
+from app.rag.template_extractor import (
     extract_template_from_example,
     extract_template_from_text,
     load_department_template,
     save_department_template,
 )
-from app.rag import template_extractor
 
 
 CARDIOLOGY_EXAMPLE = """
@@ -47,11 +47,11 @@ def test_extract_template_from_cardiology_text_keeps_real_sections_and_placehold
     assert "{patient_surname}" in template
     assert "{birth_date}" in template
     assert "{event_code}" in template
-    assert "{admission_reason}" in template
-    assert "{discharge_diagnosis}" in template
+    assert "{reason_for_admission}" in template
+    assert "{primary_diagnosis}" in template
     assert "{hospital_course}" in template
-    assert "{therapy}" in template
-    assert "{follow_up}" in template
+    assert "{discharge_therapy}" in template
+    assert "{discharge_instructions}" in template
 
 
 def test_template_does_not_keep_example_patient_data_or_fiscal_code():
@@ -70,7 +70,7 @@ Contenuto variabile del reparto.
 """)
 
     assert "## SEZIONE LOCALE CARDIOLOGIA" in template
-    assert "{section_content_sezione_locale_cardiologia}" in template
+    assert "{da_completare_a_cura_del_medico}" in template
     assert "Contenuto variabile del reparto" not in template
 
 
@@ -99,6 +99,6 @@ def test_allows_different_templates_for_cardiologia_medicina_and_utic(tmp_path):
 
     assert load_department_template("cardiologia") != load_department_template("medicina")
     assert load_department_template("medicina") != load_department_template("utic")
-    assert "{discharge_diagnosis}" in load_department_template("cardiologia")
-    assert "{clinical_relevant_data}" in load_department_template("medicina")
-    assert "{prognosis}" in load_department_template("utic")
+    assert "{primary_diagnosis}" in load_department_template("cardiologia")
+    assert "{reason_for_admission}" in load_department_template("medicina")
+    assert "{discharge_status}" in load_department_template("utic")

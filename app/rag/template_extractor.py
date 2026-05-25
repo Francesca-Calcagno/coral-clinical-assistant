@@ -1,30 +1,49 @@
-"""Template extraction for discharge-letter examples."""
+"""Legacy Markdown template extraction for discharge-letter examples.
+
+The production discharge workflow uses structured JSON templates. Keep this
+module only for compatibility/debug helpers around historical Markdown
+templates.
+"""
 
 from __future__ import annotations
 
 import re
 from pathlib import Path
 
+from .template_section_mapping import infer_narrative_placeholder_from_section_title
 
-TEMPLATE_ROOT = Path("templates/discharge_letters")
+
+TEMPLATE_ROOT = Path("templates/discharge_letters_legacy")
 
 SECTION_PLACEHOLDERS = {
-    "anamnesi": "clinical_relevant_data",
-    "dati clinici": "clinical_relevant_data",
-    "diagnosi": "discharge_diagnosis",
-    "diagnosi di dimissione": "discharge_diagnosis",
-    "motivo del ricovero": "admission_reason",
-    "ragione del ricovero": "admission_reason",
+    "anamnesi": "admission_history",
+    "dati clinici": "hospital_course",
+    "dati principali": "hospital_course",
+    "diagnosi": "primary_diagnosis",
+    "diagnosi di dimissione": "primary_diagnosis",
+    "motivo del ricovero": "reason_for_admission",
+    "ragione del ricovero": "reason_for_admission",
+    "sintesi del decorso": "hospital_course",
     "decorso": "hospital_course",
     "decorso clinico": "hospital_course",
-    "terapia": "therapy",
-    "terapia alla dimissione": "therapy",
-    "raccomandazioni": "recommendations",
-    "indicazioni": "recommendations",
+    "procedure": "procedures_and_consultations",
+    "consulenze": "procedures_and_consultations",
+    "terapia": "discharge_therapy",
+    "terapia alla dimissione": "discharge_therapy",
+    "terapia consigliata": "discharge_therapy",
+    "raccomandazioni": "discharge_instructions",
+    "indicazioni": "discharge_instructions",
+    "indicazioni alla dimissione": "discharge_instructions",
+    "indici di tempi di monitoraggio": "da_completare_a_cura_del_medico",
+    "consigli": "discharge_instructions",
+    "eventuali segnalazioni": "discharge_instructions",
     "follow up": "follow_up",
     "follow-up": "follow_up",
     "controlli": "follow_up",
-    "prognosi": "prognosis",
+    "controlli previsti": "follow_up",
+    "stato alla dimissione": "discharge_status",
+    "esito": "discharge_status",
+    "prognosi": "discharge_status",
 }
 
 HEADER_PLACEHOLDERS = [
@@ -32,8 +51,19 @@ HEADER_PLACEHOLDERS = [
     ("nome", "{patient_name}"),
     ("data di nascita", "{birth_date}"),
     ("nato il", "{birth_date}"),
+    ("codice fiscale", "{fiscal_code}"),
+    ("allergie", "{allergy}"),
+    ("allergia", "{allergy}"),
+    ("patient id", "{patient_id}"),
+    ("event id", "{event_id}"),
     ("evento", "{event_code}"),
     ("codice evento", "{event_code}"),
+    ("tipo evento", "{event_type}"),
+    ("reparto", "{department}"),
+    ("data ricovero", "{admission_date}"),
+    ("data dimissione", "{discharge_date}"),
+    ("stato adt", "{adt_status}"),
+    ("drg", "{drg_code} - {drg_description}"),
 ]
 
 
@@ -99,6 +129,8 @@ def _split_sections(text: str) -> list[dict[str, str]]:
 
         heading = _section_heading(stripped)
         if heading is not None:
+            if _is_boilerplate_heading(heading):
+                continue
             if current_title is not None:
                 sections.append({
                     "title": current_title,
@@ -109,7 +141,7 @@ def _split_sections(text: str) -> list[dict[str, str]]:
             continue
 
         if current_title is None:
-            current_title = "Dati paziente"
+            continue
         current_content.append(stripped)
 
     if current_title is not None:
@@ -126,6 +158,10 @@ def _section_heading(line: str) -> str | None:
     if markdown_heading:
         return markdown_heading.group(1).strip().rstrip(":")
 
+    normalized = _normalize_label(line)
+    if len(line) <= 140 and any(_starts_with_label(normalized, title) for title in SECTION_PLACEHOLDERS):
+        return line.strip().rstrip(":")
+
     if line.endswith(":") and len(line) <= 80:
         return line.rstrip(":").strip()
 
@@ -137,10 +173,37 @@ def _section_heading(line: str) -> str | None:
 
 def _placeholder_for_section(title: str) -> str:
     normalized = _normalize_label(title)
+    inferred = infer_narrative_placeholder_from_section_title(title)
+    if inferred is not None:
+        return inferred
     for known_title, placeholder in SECTION_PLACEHOLDERS.items():
-        if known_title in normalized:
+        if _starts_with_label(normalized, known_title):
             return placeholder
-    return f"section_content_{_slugify(normalized)}"
+    for known_title, placeholder in SECTION_PLACEHOLDERS.items():
+        if f" {known_title} " in f" {normalized} ":
+            return placeholder
+    return "da_completare_a_cura_del_medico"
+
+
+def _is_boilerplate_heading(title: str) -> bool:
+    normalized = _normalize_label(title).rstrip(":")
+    boilerplate_exact = {
+        "regione sicilia",
+        "azienda sanitaria",
+        "ospedale",
+        "relazione di dimissione",
+    }
+    boilerplate_prefixes = (
+        "u.o.",
+        "direttore",
+        "evento n",
+        "c.f.",
+        "telefono",
+        "indirizzo",
+        "pagina ",
+        "allergie:",
+    )
+    return normalized in boilerplate_exact or normalized.startswith(boilerplate_prefixes)
 
 
 def _render_patient_header(title: str, content: str) -> str:
@@ -192,6 +255,10 @@ def _normalize_text(text: str) -> str:
 
 def _normalize_label(value: str) -> str:
     return re.sub(r"\s+", " ", value.casefold()).strip()
+
+
+def _starts_with_label(value: str, label: str) -> bool:
+    return value == label or value.startswith(f"{label} ") or value.startswith(f"{label}:")
 
 
 def _slugify(value: str) -> str:

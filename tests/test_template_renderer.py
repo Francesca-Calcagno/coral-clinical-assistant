@@ -2,8 +2,9 @@ from pathlib import Path
 
 import pytest
 
-from app.rag import render_department_template, save_department_template
 from app.rag import template_extractor
+from app.rag.template_extractor import save_department_template
+from app.rag.template_renderer import render_department_template
 
 
 TEMPLATE = """# Lettera di dimissione - cardiologia
@@ -158,5 +159,5 @@ def test_renderer_does_not_use_example_patient_data(tmp_path):
 def test_missing_department_template_has_clear_error(tmp_path):
     setup_template_root(tmp_path)
 
-    with pytest.raises(FileNotFoundError, match="Template per reparto 'utic' non trovato"):
+    with pytest.raises(FileNotFoundError, match="Template Markdown legacy per reparto 'utic' non trovato"):
         render_department_template("utic", complete_record())

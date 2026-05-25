@@ -31,6 +31,21 @@ def _valid_uo_values(reference: dict[str, Any]) -> set[str]:
     )
 
 
+def _valid_legacy_department_values() -> set[str]:
+    return {
+        "cardiology",
+        "cardiologia",
+        "neurology",
+        "neurologia",
+        "oncology",
+        "oncologia",
+        "pediatrics",
+        "pediatria",
+        "emergency",
+        "pronto soccorso",
+    }
+
+
 def _validate_blood_pressure(value: str, reference: dict[str, Any], errors: list[str]) -> None:
     match = re.fullmatch(r"\s*(\d{2,3})\s*/\s*(\d{2,3})\s*", value)
     if not match:
@@ -85,8 +100,11 @@ def validate_arguments(tool_name: str, arguments: dict[str, Any]) -> ValidationR
     valid_events = _as_set(reference.get("valid_event_ids", [])) | _as_set(reference.get("valid_event_codes", []))
     valid_patients = _as_set(reference.get("valid_patient_ids", []))
 
+    legacy_department_values = _valid_legacy_department_values()
     for key in ["uo", "department", "uoCode", "uoDescription", "uoId"]:
         if key in arguments and arguments[key] and str(arguments[key]) not in valid_uos:
+            if tool_name == "get_department_occupancy" and str(arguments[key]).strip().lower() in legacy_department_values:
+                continue
             errors.append(
                 f"Valore unita operativa non riconosciuto per `{key}`: {arguments[key]!r}. "
                 "Serve uoCode, uoId o uoDescription presente nei reference data."

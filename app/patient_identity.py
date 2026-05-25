@@ -19,6 +19,7 @@ class PatientMatch:
     name: str
     surname: str
     birth_date: str | None = None
+    fiscal_code: str | None = None
     event_id: str | None = None
     event_code: str | None = None
 
@@ -91,6 +92,7 @@ def _patient_match(record: dict[str, Any]) -> PatientMatch:
         name=str(patient.get("name", "")),
         surname=str(patient.get("surname", "")),
         birth_date=patient.get("birthDate"),
+        fiscal_code=patient.get("fiscalCode"),
         event_id=event.get("eventId"),
         event_code=event.get("eventCode"),
     )
@@ -103,6 +105,7 @@ def _identifiers(record: dict[str, Any]) -> dict[str, str]:
         "internalId": patient.get("internalId"),
         "patient_id": event.get("patientId"),
         "patient.id": patient.get("id"),
+        "fiscalCode": patient.get("fiscalCode"),
         "eventId": event.get("eventId"),
         "eventCode": event.get("eventCode"),
     }
@@ -117,17 +120,20 @@ def _contains_identifier(question: str, identifier: str) -> bool:
 def _clarification_for_single_name(name: str) -> str:
     return (
         f"Per sicurezza non posso identificare automaticamente un paziente usando solo il nome "
-        f"'{name}'. Indica anche cognome, patient_id, data di nascita, event_id o eventCode."
+        f"'{name}'. Indica anche cognome, patient_id, codice fiscale, event_id o eventCode."
     )
 
 
 def _clarification_for_multiple(matches: list[PatientMatch]) -> str:
     names = ", ".join(
-        f"{match.full_name} ({match.identifier}, {match.birth_date or 'data di nascita non disponibile'})"
+        f"{match.full_name} ({match.identifier}, event_id {match.event_id or 'non disponibile'}, "
+        f"event_code {match.event_code or 'non disponibile'})"
         for match in matches
     )
     return (
-        "Ho trovato piu pazienti compatibili. Specifica patient_id, data di nascita o event_id. "
+        "Ho trovato piu pazienti compatibili con questo nome. Per evitare errori, specifica "
+        "l'identificativo paziente o il codice evento. Puoi indicare patient_id/internalId, "
+        "event_id, event_code o codice fiscale se disponibile. "
         f"Possibili match: {names}."
     )
 
@@ -208,6 +214,7 @@ def context_for_model(identity: PatientIdentityResult) -> str:
         f"- tipo identificativo: {identity.identifier_type}\n"
         f"- nome completo: {match.full_name}\n"
         f"- data di nascita: {match.birth_date or 'non disponibile'}\n"
+        f"- codice fiscale: {match.fiscal_code or 'non disponibile'}\n"
         f"- eventId: {match.event_id or 'non disponibile'}\n"
         f"- eventCode: {match.event_code or 'non disponibile'}\n"
         "Usa questi identificativi per scegliere i tool; non rieseguire inferenze sul solo nome proprio."

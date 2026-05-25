@@ -29,25 +29,49 @@
       "uoDescription": "Reparto Ortopedia",
       "uoId": "UO-ORTO-01",
       "semantic_hints": ["ortopedia", "trauma", "frattura", "arto inferiore", "traumatologia"]
+    },
+    {
+      "uoCode": "CARD-RG",
+      "uoDescription": "Cardiologia Ragusa",
+      "uoId": "UO-CARD-RAGUSA",
+      "semantic_hints": ["cardiologia ragusa", "ragusa cardiologia", "utic", "cardiologico"]
+    },
+    {
+      "uoCode": "MED-RG",
+      "uoDescription": "Medicina Generale",
+      "uoId": "UO-MED-RAGUSA",
+      "semantic_hints": ["medicina generale", "medicina ragusa", "area medica"]
+    },
+    {
+      "uoCode": "UTIC-RG",
+      "uoDescription": "UTIC Ragusa",
+      "uoId": "UO-UTIC-RAGUSA",
+      "semantic_hints": ["utic ragusa", "terapia intensiva cardiologica", "shock cardiogeno"]
     }
   ],
-  "valid_uo_codes": ["0801", "3201", "6401", "3901", "3601"],
+  "valid_uo_codes": ["0801", "3201", "6401", "3901", "3601", "CARD-RG", "MED-RG", "UTIC-RG"],
   "valid_uo_descriptions": [
     "Reparto Cardiologia",
     "Reparto Neurologia",
     "Reparto Oncologia",
     "Reparto Pediatria",
-    "Reparto Ortopedia"
+    "Reparto Ortopedia",
+    "Cardiologia Ragusa",
+    "Medicina Generale",
+    "UTIC Ragusa"
   ],
   "valid_uo_ids": [
     "UO-CARD-01",
     "UO-NEUR-01",
     "UO-ONCO-01",
     "UO-PED-01",
-    "UO-ORTO-01"
+    "UO-ORTO-01",
+    "UO-CARD-RAGUSA",
+    "UO-MED-RAGUSA",
+    "UO-UTIC-RAGUSA"
   ],
-  "valid_adt_statuses": ["ricoverato", "osservazione", "dimesso", "trasferito"],
-  "valid_drg_codes": ["247", "014", "082", "098", "127", "218", "019", "403"],
+  "valid_adt_statuses": ["ricoverato", "osservazione", "dimesso", "trasferito", "deceduto"],
+  "valid_drg_codes": ["247", "014", "082", "098", "127", "218", "019", "403", "475"],
   "valid_event_types": ["Ricovero"],
   "valid_event_ids": [
     "EVT-2026-0001",
@@ -57,7 +81,10 @@
     "EVT-2026-0005",
     "EVT-2026-0006",
     "EVT-2026-0007",
-    "EVT-2026-0008"
+    "EVT-2026-0008",
+    "EVT-2021-08784",
+    "EVT-2022-04399",
+    "EVT-2022-03045"
   ],
   "valid_event_codes": [
     "GSO_2026000001",
@@ -67,7 +94,10 @@
     "GSO_2026000005",
     "GSO_2026000006",
     "GSO_2026000007",
-    "GSO_2026000008"
+    "GSO_2026000008",
+    "GSO_2021008784",
+    "GSO_2022004399",
+    "GSO_2022003045"
   ],
   "valid_patient_ids": [
     "P001",
@@ -85,7 +115,13 @@
     "PAT-005",
     "PAT-006",
     "PAT-007",
-    "PAT-008"
+    "PAT-008",
+    "P_RAG_CARD_001",
+    "P_RAG_MED_001",
+    "P_RAG_UTIC_001",
+    "PAT-RAG-CARD-001",
+    "PAT-RAG-MED-001",
+    "PAT-RAG-UTIC-001"
   ],
   "valid_ranges": {
     "heart_rate": {"min": 30, "max": 220},
