@@ -200,6 +200,10 @@ def test_discharge_workflow_returns_structured_json():
     assert draft_json["patient"]["patient_id"] == "P_RAG_CARD_001"
     assert isinstance(draft_json["sections"], list)
     assert draft_json["safety"]["uses_patient_scoped_rag"] is True
+    assert draft_json["safety"]["uses_field_aware_rag"] is True
+    assert draft_json["safety"]["legacy_rag_available"] is True
+    assert draft_json["field_aware_rag"]["targets_total"] > 0
+    assert draft_json["field_aware_rag"]["targets_with_evidence"] > 0
 
 
 def test_utic_structured_template_sections():
@@ -559,6 +563,11 @@ def test_ecg_and_echo_are_fields_under_performed_exams():
     field_labels = {field["label"] for field in section["fields"]}
 
     assert {"ECG", "Ecocardiogramma"} <= field_labels
+    fields = {field["label"]: field for field in section["fields"]}
+    assert fields["ECG"]["source"] == "field_aware_rag"
+    assert fields["Ecocardiogramma"]["source"] == "field_aware_rag"
+    assert "Ecocardiogramma" not in fields["ECG"]["value"]
+    assert "ECG:" not in fields["Ecocardiogramma"]["value"]
 
 
 def test_risk_factors_are_fields():

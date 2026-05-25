@@ -9,6 +9,7 @@ from typing import Any
 
 from .clinical_notes_ingestion import build_clinical_notes_index
 from .clinical_notes_retriever import retrieve_patient_clinical_notes
+from .discharge_field_rag_schema import TargetEvidence
 from .discharge_draft_builder import (
     EXITUS_INSTRUCTIONS,
     MISSING_NARRATIVE,
@@ -68,10 +69,11 @@ def load_structured_discharge_template_info(
 def build_sections_from_structured_template(
     template: dict[str, Any],
     structured_values: dict[str, str],
+    field_evidence: dict[str, TargetEvidence] | None = None,
 ) -> list[dict[str, Any]]:
     sections = []
     for section_template in template.get("sections", []):
-        section = _build_section(section_template, structured_values)
+        section = _build_section(section_template, structured_values, field_evidence=field_evidence)
         sections.append(section)
     return sections
 
@@ -146,19 +148,27 @@ def structured_template_coverage(template: dict[str, Any], draft_sections: list[
     }
 
 
-def _build_section(section_template: dict[str, Any], structured_values: dict[str, str]) -> dict[str, Any]:
+def _build_section(
+    section_template: dict[str, Any],
+    structured_values: dict[str, str],
+    field_evidence: dict[str, TargetEvidence] | None = None,
+) -> dict[str, Any]:
     key = str(section_template.get("key", "section"))
     title = str(section_template.get("title", key))
     section_type = str(section_template.get("section_type", "narrative"))
     source_policy = str(section_template.get("source_policy", "rag_or_manual"))
-    fields = [_build_field(field, structured_values) for field in section_template.get("fields", [])]
+    fields = [_build_field(field, structured_values, key, field_evidence=field_evidence) for field in section_template.get("fields", [])]
 
     content = ""
     source = "manual_required"
     requires_completion = True
     safety_flags: list[str] = []
 
-    if key == "diagnosis_and_interventions":
+    if _is_manual_required_policy(source_policy):
+        content = MISSING_NARRATIVE
+        source = "manual_required"
+        requires_completion = True
+    elif key == "diagnosis_and_interventions":
         content = _diagnosis_content(structured_values)
         if _normalize(title).startswith("diagnosi di dimissione"):
             content = structured_values.get("primary_diagnosis", MISSING_VALUE)
@@ -168,27 +178,40 @@ def _build_section(section_template: dict[str, Any], structured_values: dict[str
         requires_completion = False
         safety_flags = ["diagnosis_from_structured_data"]
     elif key == "reason_for_admission":
-        content = build_rag_values_for_template_placeholders(
-            structured_values["patient_id"],
-            structured_values["event_id"],
-            {"reason_for_admission"},
-            adt_status=structured_values.get("adt_status"),
-            event_reason=structured_values.get("event_reason"),
-        ).get("reason_for_admission", MISSING_NARRATIVE)
+        evidence_content = _field_evidence_text(field_evidence, key)
+        if evidence_content != MISSING_NARRATIVE:
+            reason = structured_values.get("event_reason", "")
+            content = _compact_text("\n\n".join(part for part in [reason if reason != MISSING_VALUE else "", evidence_content] if part))
+        else:
+            content = build_rag_values_for_template_placeholders(
+                structured_values["patient_id"],
+                structured_values["event_id"],
+                {"reason_for_admission"},
+                adt_status=structured_values.get("adt_status"),
+                event_reason=structured_values.get("event_reason"),
+            ).get("reason_for_admission", MISSING_NARRATIVE)
         content = synthesize_narrative_section(key, title, structured_values, content)
         source = "mixed" if content != MISSING_NARRATIVE else "manual_required"
+        if evidence_content != MISSING_NARRATIVE:
+            safety_flags = ["field_aware_patient_scoped"]
         requires_completion = content == MISSING_NARRATIVE
     elif key in {"clinical_course", "clinical_relevant_data", "prognosis"}:
         placeholder = "hospital_course" if key != "prognosis" else "discharge_status"
-        content = build_rag_values_for_template_placeholders(
-            structured_values["patient_id"],
-            structured_values["event_id"],
-            {placeholder},
-            adt_status=structured_values.get("adt_status"),
-            event_reason=structured_values.get("event_reason"),
-        ).get(placeholder, MISSING_NARRATIVE)
+        evidence_content = _field_evidence_text(field_evidence, key)
+        if evidence_content != MISSING_NARRATIVE:
+            content = evidence_content
+        else:
+            content = build_rag_values_for_template_placeholders(
+                structured_values["patient_id"],
+                structured_values["event_id"],
+                {placeholder},
+                adt_status=structured_values.get("adt_status"),
+                event_reason=structured_values.get("event_reason"),
+            ).get(placeholder, MISSING_NARRATIVE)
         content = synthesize_narrative_section(key, title, structured_values, content)
         source = "rag" if content != MISSING_NARRATIVE else "manual_required"
+        if evidence_content != MISSING_NARRATIVE:
+            safety_flags = ["field_aware_patient_scoped"]
         requires_completion = content == MISSING_NARRATIVE
     elif key == "cardiovascular_history":
         content = _cardiovascular_history_text(structured_values)
@@ -248,7 +271,12 @@ def _build_section(section_template: dict[str, Any], structured_values: dict[str
     return section
 
 
-def _build_field(field_template: dict[str, Any], structured_values: dict[str, str]) -> dict[str, Any]:
+def _build_field(
+    field_template: dict[str, Any],
+    structured_values: dict[str, str],
+    section_key: str = "",
+    field_evidence: dict[str, TargetEvidence] | None = None,
+) -> dict[str, Any]:
     key = str(field_template.get("key", "field"))
     label = str(field_template.get("label", key))
     value = MISSING_NARRATIVE
@@ -256,7 +284,13 @@ def _build_field(field_template: dict[str, Any], structured_values: dict[str, st
     requires_completion = True
     safety_flags: list[str] = []
 
-    if key == "primary_diagnosis":
+    target_id = f"{section_key}.{key}" if section_key else key
+    evidence = _field_evidence_text(field_evidence, target_id)
+    if evidence != MISSING_NARRATIVE and _field_can_use_field_evidence(section_key, key):
+        value = synthesize_section_locally(label, evidence, structured_values)
+        source = "field_aware_rag"
+        requires_completion = True
+    elif key == "primary_diagnosis":
         value = structured_values.get("primary_diagnosis", MISSING_VALUE)
         source, requires_completion = ("structured", value == MISSING_VALUE)
     elif key == "secondary_diagnoses":
@@ -378,10 +412,60 @@ def _contains_any(text: str, terms: list[str]) -> bool:
     return any(term.casefold() in normalized for term in terms)
 
 
+def _field_can_use_field_evidence(section_key: str, field_key: str) -> bool:
+    if section_key == "performed_exams" and field_key in {"ecg", "echocardiogram"}:
+        return True
+    if section_key == "blood_tests":
+        return True
+    return False
+
+
+def _field_evidence_text(
+    field_evidence: dict[str, TargetEvidence] | None,
+    target_id: str,
+    max_chunks: int = 3,
+) -> str:
+    if not field_evidence:
+        return MISSING_NARRATIVE
+    target_evidence = field_evidence.get(target_id)
+    if target_evidence is None or not target_evidence.evidence:
+        return MISSING_NARRATIVE
+    texts = [
+        _clean_evidence_text(chunk.text)
+        for chunk in target_evidence.evidence[:max_chunks]
+        if _clean_evidence_text(chunk.text)
+    ]
+    return _compact_text("\n\n".join(texts)) if texts else MISSING_NARRATIVE
+
+
+def _clean_evidence_text(text: str) -> str:
+    lines = []
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if re.match(r"^(source_file|note_datetime|entry_index|event_code|score|score_reason|text)\s*:", line, flags=re.IGNORECASE):
+            continue
+        lines.append(line)
+    return _compact_text("\n".join(lines))
+
+
+def _compact_text(text: str) -> str:
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(line.rstrip() for line in text.splitlines())).strip()
+
+
+def _is_manual_required_policy(source_policy: str) -> bool:
+    return source_policy.casefold().strip() == "manual_required"
+
+
 def _aggregate_source(fields: list[dict[str, Any]]) -> str:
     sources = {field.get("source") for field in fields}
     if sources == {"manual_required"}:
         return "manual_required"
+    if "field_aware_rag" in sources and ("rag" in sources or "structured" in sources):
+        return "mixed"
+    if "field_aware_rag" in sources:
+        return "field_aware_rag"
     if "rag" in sources and "structured" in sources:
         return "mixed"
     if "rag" in sources:
@@ -399,6 +483,8 @@ def _review_metadata(source: str, requires_completion: bool, safety_flags: list[
         return {"confidence": 0.75, "evidence_level": "medium", "safety_flags": flags + ["rag_patient_scoped"]}
     if source == "rag":
         return {"confidence": 0.6, "evidence_level": "medium", "safety_flags": flags + ["rag_patient_scoped"]}
+    if source == "field_aware_rag":
+        return {"confidence": 0.65, "evidence_level": "medium", "safety_flags": flags + ["field_aware_patient_scoped"]}
     return {"confidence": 0.2, "evidence_level": "low", "safety_flags": flags + ["requires_medical_completion"]}
 
 

@@ -16,6 +16,10 @@ from app.rag.discharge_draft_builder import (
     build_structured_values,
     load_patient_event_record,
 )
+from app.rag.discharge_field_evidence_builder import (
+    build_evidence_for_structured_template,
+    field_evidence_summary,
+)
 from app.rag.discharge_narrative_synthesizer import synthesize_section_with_claude
 from app.rag.structured_discharge_template import (
     build_sections_from_structured_template,
@@ -121,7 +125,23 @@ async def handle_discharge_draft_request(
                 f"Template JSON strutturato non trovato per reparto: {structured_values['department']}"
             )
         template_info = structured_template_info
-        draft_sections = build_sections_from_structured_template(template_info["template"], structured_values)
+        field_evidence = None
+        field_evidence_error = None
+        try:
+            field_evidence = build_evidence_for_structured_template(
+                template_info["template"],
+                structured_values["patient_id"],
+                structured_values["event_id"],
+            )
+        except Exception as exc:
+            field_evidence_error = str(exc)
+        field_rag_summary = field_evidence_summary(field_evidence)
+        uses_field_aware_rag = field_rag_summary["targets_with_evidence"] > 0
+        draft_sections = build_sections_from_structured_template(
+            template_info["template"],
+            structured_values,
+            field_evidence=field_evidence if uses_field_aware_rag else None,
+        )
         draft = render_structured_sections_markdown(
             template_info["template"].get("title", "Lettera di dimissione"),
             draft_sections,
@@ -154,6 +174,9 @@ async def handle_discharge_draft_request(
         structured_values=structured_values,
         template_info=template_info,
         sections=synthesized_sections,
+        uses_field_aware_rag=uses_field_aware_rag,
+        field_rag_summary=field_rag_summary,
+        field_rag_error=field_evidence_error,
     )
     coverage = draft_json["template_coverage"]
     coverage_check = (
@@ -169,7 +192,11 @@ async def handle_discharge_draft_request(
         quality_checks=[
             "Workflow dimissione attivato.",
             "Dati strutturati recuperati da patients.json.",
-            "Contenuto narrativo recuperato tramite RAG clinico legacy patient-scoped.",
+            (
+                "Contenuto narrativo recuperato tramite RAG field-aware patient-scoped."
+                if uses_field_aware_rag
+                else "RAG field-aware non disponibile o senza evidenze: fallback legacy disponibile."
+            ),
             "Template JSON strutturato di reparto compilato.",
             coverage_check,
             "Bozza da validare a cura del medico.",
@@ -280,6 +307,9 @@ def _build_draft_json(
     structured_values: dict[str, str],
     template_info: dict[str, Any],
     sections: list[dict[str, Any]] | None = None,
+    uses_field_aware_rag: bool = False,
+    field_rag_summary: dict[str, int] | None = None,
+    field_rag_error: str | None = None,
 ) -> dict[str, Any]:
     event = record.get("content", {}).get("event", {})
     patient = record.get("content", {}).get("patient", {})
@@ -339,8 +369,14 @@ def _build_draft_json(
         "safety": {
             "uses_structured_data": True,
             "uses_patient_scoped_rag": True,
+            "uses_field_aware_rag": uses_field_aware_rag,
+            "legacy_rag_available": True,
             "requires_medical_validation": True,
             "no_cross_patient_retrieval": True,
+        },
+        "field_aware_rag": {
+            **(field_rag_summary or {"targets_total": 0, "targets_with_evidence": 0, "evidence_chunks_total": 0}),
+            "error": field_rag_error,
         },
     }
 
@@ -540,6 +576,7 @@ def _build_validation_summary(sections: list[dict[str, Any]]) -> dict[str, Any]:
     counts = {
         "structured": sum(1 for section in sections if section.get("source") == "structured"),
         "rag": sum(1 for section in sections if section.get("source") == "rag"),
+        "field_aware_rag": sum(1 for section in sections if section.get("source") == "field_aware_rag"),
         "mixed": sum(1 for section in sections if section.get("source") == "mixed"),
         "manual_required": sum(1 for section in sections if section.get("source") == "manual_required"),
     }
@@ -556,6 +593,7 @@ def _build_validation_summary(sections: list[dict[str, Any]]) -> dict[str, Any]:
         "fields_requires_completion": fields_requires_completion,
         "sections_structured": counts["structured"],
         "sections_rag": counts["rag"],
+        "sections_field_aware_rag": counts["field_aware_rag"],
         "sections_mixed": counts["mixed"],
         "sections_manual_required": counts["manual_required"],
         "overall_confidence": overall,
