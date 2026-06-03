@@ -1,503 +1,400 @@
-# SISCA - Backend conversazionale + Mock MCP Server
+# SISCA Backend
 
-Due componenti in un unico repo:
+SISCA Backend è un backend FastAPI dimostrativo per interrogare in modo conversazionale dati clinici ospedalieri mock e generare bozze assistite di documentazione clinica.
 
-1. **MCP server mock** (`server.py`) - simula dati ospedalieri realistici basati su paziente + evento.
-2. **Backend FastAPI** (`app/`) - espone `/query`, riceve domande in linguaggio naturale, le instrada via Claude Haiku + tool use al MCP server, e restituisce una risposta conversazionale.
+Il sistema consente di:
 
-Il mock non usa ancora RAG. La pipeline include pero un layer leggero di normalizzazione semantica e validazione prima dell'esecuzione dei tool MCP.
+- interpretare richieste in linguaggio naturale;
+- recuperare dati strutturati di paziente ed evento ospedaliero;
+- interrogare strumenti mock esposti tramite MCP;
+- normalizzare reparti, date, pazienti ed eventi;
+- validare parametri clinico-amministrativi rispetto a dati di riferimento;
+- generare riepiloghi clinici conversazionali;
+- generare bozze Markdown di lettere di dimissione tramite template JSON strutturati, dati strutturati e RAG sui diari clinici.
 
-Le query cliniche temporali sono gestite in modo deterministico prima del loop
-LLM. Domande come "chi e ricoverato oggi?", "dimessi ieri" o "ultimo paziente
-ricoverato" usano `list_clinical_events`, filtrano e ordinano gli eventi nel
-backend e poi restituiscono solo il risultato calcolato. Se il tool eventi non
-e disponibile, il backend non inventa una risposta e segnala che servirebbe un
-tool come `list_clinical_events` o `list_admissions`.
+Il progetto e un prototipo per tirocinio/tesi. Non e un dispositivo medico, non e pensato per uso clinico reale e ogni bozza prodotta deve essere verificata, corretta e validata da personale sanitario.
 
-Il repo e predisposto per un futuro modulo RAG in `app/rag/`, pensato per
-lettere di dimissione e documenti clinici testuali lunghi. Il RAG non e ancora
-attivo nella pipeline: `POST /query` e `GET /query/stream` continuano a usare
-Claude + MCP sui dati strutturati event + patient.
+## Funzionalita principali
 
-## Nuova struttura dati
+### Query cliniche in linguaggio naturale
 
-`data/patients.json` ora contiene una lista di record nel formato:
+Il backend espone endpoint conversazionali che permettono di formulare domande clinico-amministrative in italiano. La pipeline puo:
+
+- cercare pazienti per nome o identificativo;
+- recuperare eventi clinici associati a un paziente;
+- produrre il riepilogo di un evento;
+- cercare pazienti o eventi per reparto/unita operativa;
+- interrogare diagnosi, DRG, ricoveri, dimissioni e stato ADT;
+- rispondere a query temporali come ricoveri di oggi, dimissioni degli ultimi giorni o ultimo ricovero.
+
+### Normalizzazione e validazione
+
+Prima di chiamare gli strumenti MCP, la pipeline applica un livello di normalizzazione e controllo:
+
+- normalizzazione manuale tramite alias deterministici;
+- normalizzazione semantica quando l'alias manuale non basta;
+- gestione di sinonimi e descrizioni informali di reparto/unita operativa;
+- normalizzazione di espressioni temporali relative tramite `app/date_normalizer.py`;
+- validazione di reparti, stati ADT, DRG, eventi, pazienti e valori ammessi tramite `data/reference_data.json`;
+- richiesta di chiarimenti quando il paziente non e identificato in modo sufficiente o quando un valore resta ambiguo/non valido.
+
+### Integrazione con strumenti mock/MCP
+
+Il file `server.py` implementa un server MCP mock basato su file JSON locali. FastAPI lo avvia tramite `app/mcp_client.py` e lo usa come sorgente tool-based per recuperare dati strutturati.
+
+Gli strumenti principali includono:
+
+- `list_patients`;
+- `list_clinical_events`;
+- `get_patient`;
+- `search_patients_by_name`;
+- `get_patients_by_uo`;
+- `get_event_summary`;
+- `get_patient_events`;
+- `get_diagnosis_info`;
+- `get_drg_info`;
+- `get_department_occupancy`.
+
+Sono presenti anche strumenti legacy per compatibilita, come `get_patients_by_department`, `get_patient_status`, `list_departments` e alcuni tool di aggiornamento che possono rispondere come non disponibili con il dataset mock attuale.
+
+### Generazione lettere di dimissione
+
+Le richieste esplicite di bozza dimissione vengono riconosciute prima del loop conversazionale generico. Il workflow dedicato:
+
+- riconosce l'intent di generazione;
+- estrae `eventCode`, `eventId` o `patientId`;
+- usa MCP per cercare un paziente per nome quando manca un identificativo ma il nome e completo;
+- recupera il record paziente/evento da `data/patients.json`;
+- costruisce valori strutturati per anagrafica, evento, diagnosi, DRG, procedure e stato ADT;
+- seleziona il template JSON di reparto da `templates/discharge_letters_structured/`;
+- compila sezioni e campi controllati;
+- usa `data/therapies.json` per sezioni di terapia quando applicabile;
+- usa `data/discharge_structured_mock_data.json` per campi strutturati simulati non presenti nei dati principali;
+- recupera evidenze narrative dai diari clinici tramite RAG patient-scoped e field-aware;
+- produce una bozza Markdown e un `draft_json` modificabile a sezioni;
+- restituisce metadati di qualita, copertura template e safety flags.
+
+### RAG sui diari clinici
+
+Il RAG clinico lavora sui diari anonimizzati, quando disponibili nel percorso previsto dal codice (`documents/clinical_notes_raw/`). L'ingestion estrae il codice evento dalla riga `Evento N: GSO_...` e lo collega al record corrispondente in `data/patients.json`.
+
+Il retrieval e patient-scoped/event-scoped: dopo l'identificazione di paziente ed evento, i chunk vengono filtrati per `patient_id` ed `event_id`, poi interrogati con query mirate. Nel workflow dimissione sono presenti componenti field-aware che estraggono target dal template e cercano evidenze specifiche per sezione/campo.
+
+Il RAG e usato soprattutto per:
+
+- motivo del ricovero;
+- decorso clinico;
+- esami e procedure descritte nei diari;
+- elementi anamnestici espliciti;
+- dettagli narrativi coerenti con il paziente/evento corrente.
+
+Il RAG non deve essere usato liberamente per sezioni controllate. Diagnosi, terapia, dati paziente/evento, stato finale, prognosi e campi prescrittivi devono restare guidati da dati strutturati, regole o completamento manuale. Se le evidenze non sono sufficienti, la bozza deve dichiarare il dato mancante o richiedere completamento medico, senza inventare informazioni.
+
+### Valutazione qualita
+
+Le risposte includono metadati utili per debug e revisione:
+
+- `confidence`, compresa tra `0.0` e `1.0`;
+- `quality_checks`;
+- `tool_calls`;
+- `workflow` e `workflow_steps` per il workflow dimissione;
+- `draft_json.template_coverage`;
+- `draft_json.validation_summary`;
+- source tracking per sezioni/campi della bozza (`structured_event`, `structured_therapy`, `mock_structured_data`, `rag`, `field_aware_rag`, `manual_required`, ecc.);
+- `narrative_debug` quando disponibile per sezioni narrative o diagnostiche.
+
+## Architettura del progetto
+
+Flusso ad alto livello:
+
+```text
+Utente
+  -> endpoint FastAPI
+  -> interpretazione richiesta
+  -> normalizzazione/validazione
+  -> recupero dati strutturati/MCP
+  -> eventuale RAG sui diari clinici
+  -> composizione risposta
+  -> output markdown/JSON
+```
+
+Per le query cliniche generiche, `app/pipeline.py` usa il modello con tool use, normalizzazione semantica e validazione pre-MCP. Per le richieste di lettera di dimissione, la pipeline intercetta l'intent e delega a `app/services/discharge_service.py`.
+
+Directory e file principali:
+
+```text
+sisca-be/
++-- app/
+|   +-- main.py
+|   +-- pipeline.py
+|   +-- agent.py
+|   +-- auth.py
+|   +-- mcp_client.py
+|   +-- normalizer.py
+|   +-- date_normalizer.py
+|   +-- patient_identity.py
+|   +-- temporal_queries.py
+|   +-- validator.py
+|   +-- services/
+|   |   +-- discharge_service.py
+|   +-- rag/
++-- data/
+|   +-- patients.json
+|   +-- departments.json
+|   +-- reference_data.json
+|   +-- therapies.json
+|   +-- discharge_structured_mock_data.json
++-- templates/
+|   +-- discharge_letters_structured/
+|       +-- cardiologia.json
+|       +-- medicina.json
+|       +-- utic.json
++-- tests/
++-- server.py
++-- pyproject.toml
++-- requirements.txt
+```
+
+Ruoli principali:
+
+- `app/main.py`: applicazione FastAPI, lifespan, endpoint REST e SSE.
+- `app/pipeline.py`: pipeline conversazionale principale, memoria conversazionale e routing verso workflow dimissione.
+- `app/agent.py`: adattamento degli strumenti MCP al formato tool-use del modello e conversione dei risultati.
+- `app/normalizer.py`, `app/date_normalizer.py`, `app/patient_identity.py`: normalizzazione semantica, date relative e identificazione paziente.
+- `app/mcp_client.py`: comunicazione con il server MCP mock.
+- `app/services/discharge_service.py`: orchestrazione della generazione lettere di dimissione.
+- `app/rag/`: ingestion dei diari clinici, retrieval, template strutturati, field-aware RAG e rendering bozze.
+- `data/`: dataset mock e dati strutturati di supporto.
+- `templates/discharge_letters_structured/`: template JSON per reparto.
+- `tests/`: test unitari e di integrazione.
+
+## Generazione assistita di lettere di dimissione
+
+La generazione assistita e un workflow separato dalla chat generica. Una richiesta come `Genera lettera di dimissione per GSO_2022003045` viene riconosciuta da `app/discharge_intent.py` e gestita da `app/services/discharge_service.py`.
+
+### Fonti usate
+
+1. Dati strutturati paziente/evento
+
+La fonte primaria e `data/patients.json`. Da qui vengono recuperati, quando presenti:
+
+- dati anagrafici;
+- identificativi paziente;
+- codice evento ed event ID;
+- reparto/unita operativa;
+- data di ricovero e data di fine evento;
+- diagnosi principale e secondarie;
+- DRG;
+- procedure codificate;
+- stato ADT.
+
+2. Template JSON di reparto
+
+Ogni reparto supportato ha un template in `templates/discharge_letters_structured/`. I template definiscono titolo, sezioni, campi, tipo sezione e policy di sorgente/generazione. I file presenti sono:
+
+- `cardiologia.json`;
+- `medicina.json`;
+- `utic.json`.
+
+La struttura della lettera deriva dal template JSON, non dal RAG. Il renderer produce una bozza Markdown e una rappresentazione JSON a sezioni.
+
+3. File strutturati aggiuntivi
+
+Il workflow usa anche:
+
+- `data/therapies.json`, per dati di terapia associati agli eventi testati;
+- `data/discharge_structured_mock_data.json`, per campi strutturati simulati non disponibili nei dati principali.
+
+I campi provenienti dal mock strutturato vengono marcati con source/safety flag dedicati, per renderli distinguibili dai dati clinici principali.
+
+4. RAG sui diari clinici
+
+Il RAG arricchisce sezioni narrative, in particolare:
+
+- motivo del ricovero;
+- decorso clinico;
+- esami e procedure citati nei diari;
+- elementi anamnestici se espliciti e coerenti;
+- dati narrativi rilevanti per il template.
+
+Non tutte le sezioni vengono generate dal RAG. Diagnosi, terapia, dati paziente/evento, stato finale e prognosi sono controllati da dati strutturati, regole o policy di template. Le sezioni manuali o prescrittive possono restare `da completare a cura del medico` quando non esiste una fonte strutturata affidabile.
+
+### Output
+
+La risposta del workflow dimissione puo includere:
+
+- `answer`: bozza Markdown o messaggio di chiarimento;
+- `draft_markdown`: lettera in Markdown;
+- `draft_json`: rappresentazione strutturata con paziente, evento, diagnosi, procedure, sezioni, coverage e validation summary;
+- `draft_type`: `discharge_letter`;
+- `draft_format`: `markdown`;
+- `workflow`: `discharge_draft`;
+- `workflow_steps`: step eseguiti;
+- `confidence` e `quality_checks`.
+
+### Eventi testati
+
+Nel dataset sono presenti eventi usati per testare la generazione:
+
+- `GSO_2022003045`: UTIC Ragusa, evento concluso con exitus (`adt.status = deceduto`);
+- `GSO_2021008784`: Cardiologia Ragusa, evento dimesso (`adt.status = dimesso`);
+- `GSO_2022004399`: Medicina Generale, evento trasferito (`adt.status = trasferito`).
+
+## Esempi di richieste
+
+```text
+Genera lettera di dimissione per GSO_2022003045
+Genera lettera di dimissione per GSO_2021008784
+Genera lettera di dimissione per GSO_2022004399
+Riepilogo evento GSO_2026000001
+Mostrami gli eventi di Mario Rossi
+Quali pazienti sono ricoverati in Cardiologia?
+Mostrami i ricoveri di oggi
+Mostrami le dimissioni degli ultimi 7 giorni
+Che DRG ha l'evento GSO_2026000001?
+Qual e la diagnosi dell'evento GSO_2026000001?
+```
+
+## API
+
+### Endpoint
+
+| Metodo | Path | Descrizione |
+|---|---|---|
+| `GET` | `/health` | Stato del backend e lista degli strumenti MCP caricati |
+| `POST` | `/query` | Query conversazionale autenticata |
+| `GET` | `/query/stream` | Variante SSE della query conversazionale |
+| `GET` | `/docs` | Swagger UI generata da FastAPI |
+
+`POST /query` riceve:
 
 ```json
 {
-  "success": true,
-  "content": {
-    "event": {
-      "diagnosis": {},
-      "surgeries": {},
-      "drg": {},
-      "sdo": {},
-      "adt": {},
-      "patientId": "P001",
-      "eventType": "Ricovero",
-      "eventCode": "GSO_2026000001",
-      "eventId": "EVT-2026-0001",
-      "dateStart": "2026-04-20T09:15:00",
-      "uoDescription": "Reparto Cardiologia",
-      "eventReason": "Dolore toracico e sospetto infarto miocardico acuto",
-      "uoCode": "0801",
-      "uoId": "UO-CARD-01",
-      "dateEnd": null
-    },
-    "patient": {
-      "id": "PAT-001",
-      "internalId": "P001",
-      "name": "Mario",
-      "surname": "Rossi",
-      "fiscalCode": "...",
-      "birthDate": "1958-03-15",
-      "allergy": "Penicillina"
-    }
-  },
-  "code": 200
+  "question": "Genera lettera di dimissione per GSO_2021008784",
+  "conversation_id": "chat-demo"
 }
 ```
 
-**Paziente** e **evento ospedaliero** sono concetti diversi:
+La risposta include sempre:
 
-- `content.patient` contiene l'anagrafica del paziente: nome, cognome, ID, data di nascita, allergie.
-- `content.event` contiene il singolo episodio clinico/amministrativo: ricovero, reparto/unita operativa, diagnosi, DRG, SDO, ADT, date e motivo dell'evento.
-
-Nel mock attuale ogni record contiene un paziente e un evento, ma i tool sono gia impostati per ragionare su questa separazione.
-
-## Pipeline
-
-```text
-Domanda medico
-    -> (1) FastAPI POST /query
-    -> (2) parsing LLM        -> Claude Haiku sceglie tool e parametri
-    -> (3) normalizzazione    -> alias manuali + mapping semantico LLM
-    -> (4) validation         -> verifica valori contro reference data
-    -> (5) MCP execution      -> chiamata MCP via stdio solo se i dati sono validi
-    -> (6) output             -> Claude Haiku formula la risposta in italiano
-Risposta JSON al frontend
+```json
+{
+  "answer": "...",
+  "tool_calls": [],
+  "iterations": 0,
+  "model": "discharge-draft-builder",
+  "confidence": 0.85,
+  "quality_checks": []
+}
 ```
 
-Parsing, normalization, validation e MCP execution sono passaggi distinti:
+Per le lettere di dimissione possono essere presenti anche `draft_markdown`, `draft_json`, `draft_type`, `draft_format`, `workflow` e `workflow_steps`.
 
-- **Parsing**: il modello interpreta la domanda e sceglie uno dei tool MCP disponibili.
-- **Manual alias normalization**: `app/normalizer.py` applica mapping deterministici veloci, ad esempio `"ortopedia"` -> `"3601"`.
-- **Semantic normalization**: se il dizionario manuale non basta, Claude prova a ricondurre frasi come `"reparto cuore"`, `"unita cardiaca"` o `"pazienti cardiopatici"` a una UO canonica presente nei reference data.
-- **Validation**: `app/validator.py` controlla che UO, eventi, DRG, stati ADT e range clinici siano coerenti con `data/reference_data.json`.
-- **MCP execution**: il tool MCP viene chiamato solo dopo normalizzazione e validazione positive.
+### Autenticazione
 
-Se un valore resta ambiguo o non supera la validation, la pipeline non chiama MCP e restituisce un errore chiaro al modello, che puo chiedere chiarimento al medico.
-
-### Query temporali deterministiche
-
-Prima di delegare al modello, `app/temporal_queries.py` riconosce gli intenti
-temporali clinici:
-
-- `latest_admission`
-- `earliest_admission`
-- `admissions_on_date`
-- `discharges_on_date`
-- `admissions_in_range`
-- `discharges_in_range`
-
-La normalizzazione relativa e in `app/date_normalizer.py` e risolve rispetto
-alla data corrente del server:
-
-- `oggi`, `ieri`, `domani`
-- `questa settimana`, `settimana scorsa`
-- `questo mese`
-- `ultimi 7 giorni`
-- `ultime 24 ore`
-
-Per "ultimo paziente ricoverato" il backend chiama `list_clinical_events`,
-ordina per `dateStart` decrescente e restituisce il primo record. Per "chi e
-ricoverato oggi" normalizza `oggi` alla data del server e seleziona gli eventi
-con `dateStart <= oggi` e `dateEnd` assente o successiva/uguale a oggi.
-
-## Reference data
-
-`data/reference_data.json` contiene i valori ufficiali usati da normalizzazione e validation:
-
-- `valid_uo_codes`, `valid_uo_descriptions`, `valid_uo_ids`
-- `valid_adt_statuses`
-- `valid_drg_codes`
-- `valid_event_types`
-- `valid_event_ids`, `valid_event_codes`
-- `valid_patient_ids`
-- `valid_ranges` per eventuali parametri clinici legacy
-
-## Predisposizione RAG
-
-Il modulo `app/rag/` contiene componenti separati per template strutturati e
-RAG clinico legacy sui diari del paziente:
-
-- `loader.py`: carica file `.pdf`, `.txt` e `.md`.
-- `structured_template_extractor.py`: estrae template JSON strutturati da lettere esempio.
-- `structured_discharge_template.py`: carica, valida concettualmente e renderizza i template JSON.
-- `template_extractor.py` e `template_renderer.py`: helper legacy non usati dal workflow dimissioni.
-- `chunker.py`: divide i documenti in chunk deterministici.
-- `retriever.py`: recupera chunk con matching keyword-based.
-- `context.py`: costruisce un blocco di contesto testuale dai chunk recuperati.
-
-Le lettere di dimissione vanno organizzate per reparto:
-
-```text
-documents/discharge_letters/<reparto>/
-```
-
-Esempio:
-
-```text
-documents/discharge_letters/Cardiologia/lettera_001.pdf
-documents/discharge_letters/Cardiologia/lettera_002.txt
-documents/discharge_letters/Ortopedia/lettera_003.md
-```
-
-Ogni documento caricato contiene metadata `department`, `filename`,
-`document_type="discharge_letter"` e `text`. Per i PDF il loader usa `pypdf`;
-se un PDF non contiene testo estraibile viene emesso un warning chiaro e non
-viene fatto OCR.
-
-Per ora non sono usati embeddings o vector database, e il RAG non e ancora
-collegato agli endpoint.
-
-### Template extraction per reparto
-
-Le lettere di dimissione esempio servono solo per estrarre la struttura del
-template. La funzione di estrazione prende una lettera esempio rappresentativa,
-anche PDF testuale caricato dal loader, riconosce le macro-sezioni presenti e
-genera un JSON strutturato in:
-
-```text
-templates/discharge_letters_structured/<reparto>.json
-```
-
-Esempi:
-
-```text
-documents/discharge_letters/cardiologia/cardiologia_1.pdf
-  -> templates/discharge_letters_structured/cardiologia.json
-
-documents/discharge_letters/medicina/medicina_1.pdf
-  -> templates/discharge_letters_structured/medicina.json
-
-documents/discharge_letters/utic/utic_1.pdf
-  -> templates/discharge_letters_structured/utic.json
-```
-
-Le sezioni non vengono inventate: il template mantiene solo titoli e ordine
-della lettera esempio. Il contenuto specifico del paziente non entra nel
-template. Le preview Markdown, quando servono, sono generate dal JSON con
-`render_template_markdown_from_json(template_json)`.
-
-### Rendering template
-
-Il workflow principale carica solo i JSON in
-`templates/discharge_letters_structured/`. I template Markdown separati sono
-rimossi e non sono input del workflow di generazione. `draft_markdown` resta
-invece l'output leggibile della lettera generata a partire dal JSON.
-
-Se un dato strutturato manca, viene inserito `dato non disponibile`. Se una
-sezione discorsiva richiede integrazione clinica e i dati non bastano, viene
-inserito `da completare a cura del medico`.
-
-La lettera compilata e una bozza: il medico deve sempre validare e completare
-il contenuto finale prima dell'uso clinico.
-
-### RAG clinico legacy
-
-Non esiste piu un RAG sulle lettere di dimissione esempio per ricavare lo
-stile. Le lettere esempio servono solo per estrarre il template JSON
-strutturato.
-
-Resta disponibile come baseline legacy il RAG patient-scoped sui diari clinici
-del paziente/evento corrente. Questo RAG puo compilare sezioni narrative quando
-il template JSON richiede contenuto clinico, ma non decide la struttura della
-lettera e non recupera esempi da altri pazienti.
-
-## Requisiti
-
-- Python **>=3.10**
-- `pip` o `uv`
-- Una `ANTHROPIC_API_KEY`
-- Configurazione JWT: `JWT_SECRET` per token HMAC oppure `JWT_PUBLIC_KEY` per token firmati con chiave pubblica, piu `JWT_ALGORITHM`
-
-## Setup
-
-```bash
-cd "C:\Users\franc\Desktop\TIROCINIO\sisca-be"
-
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-
-cp .env.example .env
-# modifica .env e inserisci ANTHROPIC_API_KEY e configurazione JWT
-```
-
-Su PowerShell, l'attivazione dell'ambiente e:
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-## Avvio
-
-### Backend FastAPI
-
-```bash
-uvicorn app.main:app --reload --port 8000
-```
-
-Lo startup:
-
-1. Spawna `server.py` come subprocess MCP via stdio.
-2. Inizializza la sessione MCP e recupera la lista dei tool.
-3. Apre il client Claude async.
-4. Espone l'API REST su `http://localhost:8000`.
-
-Endpoint disponibili:
-
-| Metodo | Path | Cosa fa |
-|---|---|---|
-| `POST` | `/query` | Richiede JWT. Body: `{"question": "...", "conversation_id": "..."}` -> risposta naturale + log tool calls |
-| `GET` | `/query/stream` | Richiede JWT. Query parameter `question` e `conversation_id` opzionale -> eventi SSE con stati, risposta finale e metadata |
-| `GET` | `/health` | Status + lista dei tool MCP caricati |
-| `GET` | `/docs` | Swagger UI auto-generata |
-
-### Esempio chiamata
-
-```bash
-curl -X POST http://localhost:8000/query \
-  -H "Authorization: Bearer <JWT_TOKEN>" \
-  -H "Content-Type: application/json" \
-  -d '{"question": "Qual e il riepilogo dell evento di Mario Rossi?", "conversation_id": "chat-ambulatorio-1"}'
-```
-
-### Autenticazione JWT e memoria conversazionale
-
-`POST /query` e `GET /query/stream` richiedono sempre:
+`POST /query` e `GET /query/stream` richiedono header:
 
 ```text
 Authorization: Bearer <JWT_TOKEN>
 ```
 
-Il backend verifica la firma del JWT prima di usare i claim. La configurazione viene letta da:
+La configurazione supporta:
 
-- `JWT_SECRET` + `JWT_ALGORITHM`, ad esempio `HS256`, per token HMAC.
-- `JWT_PUBLIC_KEY` + `JWT_ALGORITHM`, ad esempio `RS256`, per token aziendali firmati con chiave privata esterna.
+- `JWT_SECRET` + `JWT_ALGORITHM` per token HMAC;
+- `JWT_PUBLIC_KEY` + `JWT_ALGORITHM` per token firmati con chiave pubblica.
 
-Dal token vengono estratti in modo flessibile:
+Dal JWT vengono estratti, se presenti, identificativo medico, ruolo e token aziendale opzionale. La memoria conversazionale e isolata per coppia `(doctor_id, conversation_id)`.
 
-- identita medico: `doctor_id`, oppure `user_id`, oppure `sub`
-- ruolo: `role` o `roles`, se presente
-- token aziendale opzionale: `api_token`, `apiToken` o `azienda_api_token`
+## Setup
 
-Il valore `api_token` puo essere usato internamente in futuro, ma non viene mai esposto nella risposta JSON. Il JWT completo non deve essere salvato nei log.
+Requisiti:
 
-La memoria conversazionale e isolata per coppia:
+- Python `>=3.10`;
+- dipendenze in `requirements.txt` o `pyproject.toml`;
+- `ANTHROPIC_API_KEY`;
+- configurazione JWT.
 
-```text
-(doctor_id, conversation_id)
-```
-
-Due medici diversi che usano lo stesso `conversation_id` non condividono contesto. Lo stesso medico con lo stesso `conversation_id` continua invece la stessa chat. Se `conversation_id` non viene inviato, il backend usa `default`.
-
-In Swagger UI (`/docs`) clicca `Authorize` in alto a destra e inserisci il token. A seconda della versione/interfaccia puoi usare:
-
-```text
-Bearer <JWT>
-```
-
-oppure solo:
-
-```text
-<JWT>
-```
-
-se Swagger aggiunge automaticamente lo schema Bearer.
-
-### Streaming SSE
-
-`GET /query/stream` esegue la stessa pipeline di `POST /query`, ma restituisce eventi
-progressivi Server-Sent Events invece di aspettare la risposta JSON completa. Gli status
-sono emessi dai passaggi reali della pipeline: interpretazione domanda, verifica
-identificazione paziente, normalizzazione termini clinici, validazione parametri,
-consultazione dati MCP e preparazione della risposta clinica.
-
-Esempio URL da browser:
-
-```text
-http://localhost:8000/query/stream?question=Come%20sta%20Mario%20Rossi
-```
-
-Esempio con curl:
+Installazione con `pip`:
 
 ```bash
-curl -N "http://localhost:8000/query/stream?question=Come%20sta%20Mario%20Rossi&conversation_id=chat-ambulatorio-1" \
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Su PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+Variabili d'ambiente minime:
+
+```text
+ANTHROPIC_API_KEY=...
+JWT_SECRET=...
+JWT_ALGORITHM=HS256
+```
+
+In alternativa a `JWT_SECRET`, usare `JWT_PUBLIC_KEY` con un algoritmo compatibile.
+
+## Avvio
+
+```bash
+uvicorn app.main:app --reload --port 8000
+```
+
+All'avvio FastAPI:
+
+1. verifica la presenza di `ANTHROPIC_API_KEY`;
+2. avvia il server MCP mock (`server.py`) tramite stdio;
+3. inizializza il client MCP;
+4. inizializza il client Anthropic async;
+5. espone le API su `http://localhost:8000`.
+
+Esempio `curl`:
+
+```bash
+curl -X POST http://localhost:8000/query \
+  -H "Authorization: Bearer <JWT_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{"question": "Riepilogo evento GSO_2026000001", "conversation_id": "demo"}'
+```
+
+Streaming SSE:
+
+```bash
+curl -N "http://localhost:8000/query/stream?question=Genera%20lettera%20di%20dimissione%20per%20GSO_2021008784&conversation_id=demo" \
   -H "Authorization: Bearer <JWT_TOKEN>"
-```
-
-Differenza tra gli endpoint:
-
-- `POST /query`: pensato per integrazioni REST classiche; restituisce un singolo JSON finale con risposta, tool calls e metriche.
-- `GET /query/stream`: pensato per frontend interattivi; invia eventi `status` reali della pipeline, poi `answer`, `metadata` e `done` appena disponibili. In caso di errore invia un evento `error` senza far crashare lo stream. I messaggi per il medico sono nel campo `message`; dettagli tecnici come tool e iterazione sono in `metadata`.
-
-Altri esempi di domande:
-
-- `"Qual è il riepilogo dell'evento di Mario Rossi?"`
-- `"Che DRG ha l'evento GSO_2026000001?"`
-- `"Chi è ricoverato in Reparto Ortopedia?"`
-- `"Qual è il motivo del ricovero di Mario Rossi?"`
-- `"Mostrami la diagnosi dell'evento GSO_2026000006"`
-- `"Quali eventi risultano per P001?"`
-
-## Qualita, confidenza e valutazione
-
-Il risultato JSON restituito da `/query` contiene anche:
-
-- `confidence`: stima della sicurezza del backend da `0.0` a `1.0`.
-- `quality_checks`: note sul flusso di elaborazione.
-- `tool_calls`: log dei tool invocati e dei risultati.
-
-Esempio risposta:
-
-```json
-{
-  "answer": "Mario Rossi ha un evento di ricovero GSO_2026000001 in Reparto Cardiologia...",
-  "tool_calls": [
-    {
-      "name": "search_patients_by_name",
-      "arguments": {"name": "Mario Rossi"},
-      "result": "[...]"
-    },
-    {
-      "name": "get_event_summary",
-      "arguments": {"event_id": "GSO_2026000001"},
-      "result": "[...]"
-    }
-  ],
-  "iterations": 3,
-  "model": "claude-haiku-4-5-20251001",
-  "confidence": 0.82,
-  "quality_checks": ["Nessuna anomalia di qualita rilevata."]
-}
-```
-
-## Solo MCP server
-
-Per testare il MCP server isolato senza FastAPI:
-
-```bash
-mcp dev server.py
-python server.py
 ```
 
 ## Test
 
-```bash
-python -m unittest discover tests
-```
-
-I test coprono:
-
-- normalizzazione dei parametri in `app/normalizer.py`
-- calcolo della confidenza e controlli qualitativi in `app/evaluator.py`
-- schemi di risposta API in `app/schemas.py`
-- autenticazione JWT e isolamento memoria per medico/conversazione
-
-## Struttura
-
-```text
-sisca-be/
-├── server.py              # MCP server FastMCP
-├── documents/
-│   └── discharge_letters/ # future lettere di dimissione per reparto
-├── data/
-│   ├── patients.json      # mock paziente + evento
-│   ├── reference_data.json # valori canonici per normalization/validation
-│   └── departments.json   # reparti legacy
-├── app/
-│   ├── main.py            # FastAPI app + lifespan
-│   ├── auth.py            # verifica JWT e contesto medico autenticato
-│   ├── mcp_client.py      # client stdio MCP
-│   ├── pipeline.py        # loop agentico
-│   ├── agent.py           # conversione tool / risultato modello
-│   ├── evaluator.py       # confidenza e qualita
-│   ├── normalizer.py      # alias manuali + semantic normalization
-│   ├── rag/               # scheletro futuro RAG documentale
-│   ├── reference.py       # loader reference data
-│   ├── validator.py       # validation pre-MCP
-│   └── schemas.py         # Pydantic models
-├── tests/
-├── pyproject.toml
-├── requirements.txt
-└── .env.example
-```
-
-## MCP - Tools esposti
-
-| Tool | Cosa fa |
-|---|---|
-| `list_patients` | Vista compatta di tutti i record paziente+evento |
-| `list_clinical_events` | Eventi clinici con campi minimi per query temporali deterministiche |
-| `get_patient` | Record completo per `patient.internalId`, `event.patientId` o `patient.id` |
-| `search_patients_by_name` | Match parziale su nome, cognome e nome completo |
-| `get_patients_by_uo` | Filtra per `uoDescription`, `uoCode` o `uoId` |
-| `get_event_summary` | Riepilogo evento per `eventId` o `eventCode` |
-| `get_patient_events` | Eventi collegati a un paziente |
-| `get_diagnosis_info` | Diagnosi dell'evento |
-| `get_drg_info` | DRG dell'evento |
-| `get_patients_by_department` | Alias legacy verso `get_patients_by_uo` |
-| `get_patient_status` | Compatibilita legacy: stato ADT e dati evento disponibili |
-| `update_vital_signs` | Legacy: segnala non disponibilita se mancano `vital_signs` |
-| `set_patient_status` | Legacy: segnala non disponibilita se manca `status` |
-| `add_clinical_note` | Legacy: segnala non disponibilita se mancano `clinical_notes` |
-| `admit_patient` | Legacy non disponibile con record realistici completi |
-| `discharge_patient` | Legacy non disponibile con record realistici completi |
-| `list_departments` | Reparti legacy |
-| `get_department_occupancy` | Alias legacy basato su unita operativa |
-
-## MCP - Resources
-
-| URI | Contenuto |
-|---|---|
-| `file:///patients.json` | Tutti i record paziente+evento |
-| `file:///departments.json` | Reparti legacy |
-| `patient://{patient_id}` | Record completo per ID paziente o evento |
-| `event://{event_id}` | Dettaglio evento per `eventId` o `eventCode` |
-
-## RAG su diari clinici anonimizzati
-
-I diari clinici vengono caricati in:
-
-```text
-documents/clinical_notes_raw/
-```
-
-I documenti possono essere PDF, TXT o Markdown. I PDF devono essere testuali; non viene eseguito OCR.
-
-Durante l'ingestion, il sistema estrae il codice evento dalla riga `"Evento N: GSO_..."` e lo confronta con `eventCode` nei dati strutturati in `patients.json`.
-
-Il nome del paziente presente nel documento non viene usato come identificativo, perche nei documenti demo/anonimizzati puo essere generico, ad esempio `"TESTO TEST"`.
-
-Il retrieval clinico a runtime e patient-scoped: dopo che MCP/API ha identificato in modo certo `patient_id` ed `event_id`, il RAG filtra i chunk per questi metadata e solo dopo applica il matching testuale. Questo evita contaminazioni tra pazienti o eventi diversi.
-
-In caso di pazienti omonimi o risultati multipli da una ricerca per nome, il backend richiede un identificativo esplicito al medico e non procede automaticamente.
-
-Per provare manualmente ingestion e retrieval locali, senza chiamare Claude, MCP, FastAPI o `/query`, eseguire:
+Il progetto usa `pytest`:
 
 ```bash
-python scripts/test_clinical_notes_rag_manual.py
+python -m pytest
 ```
+
+I test coprono, tra le altre aree:
+
+- endpoint e schemi API;
+- autenticazione JWT;
+- normalizzazione date e reparti;
+- memoria conversazionale;
+- query temporali e di reparto;
+- ingestion e retrieval dei diari clinici;
+- template strutturati;
+- generazione bozze di dimissione;
+- field-aware RAG;
+- coerenza clinica e controlli qualita sulle bozze.
 
 ## Note tecniche
 
-- **Modello**: Claude `claude-haiku-4-5-20251001` con native tool use.
-- **Prompt caching**: system prompt e lista tool sono cached con TTL ephemeral.
-- **Loop agentico**: massimo 10 iterazioni per query.
-- **Manual alias normalization**: `department` resta accettato come alias concettuale usato dal medico, ma viene mappato verso UO. Esempio: `"ortopedia"`, `"reparto ortopedia"` e `"trauma arto inferiore"` -> `"3601"`.
-- **Semantic normalization**: quando gli alias manuali non bastano, la pipeline usa Claude per provare un mapping canonico verso `uoCode`, `uoDescription`, `uoId` o stati ADT ammessi.
-- **Validation layer**: prima della chiamata MCP, `app/validator.py` verifica gli argomenti contro `data/reference_data.json`. Se un valore non e valido, MCP non viene chiamato.
-- **Reference data**: i valori ufficiali sono centralizzati in `data/reference_data.json`, separati dal mock clinico `data/patients.json`.
-- **Migrazione al MCP reale**: cambia la connessione in `app/mcp_client.py`; il resto del backend resta separato dal trasporto.
+- Il modello configurato per il loop conversazionale e `claude-haiku-4-5-20251001`.
+- Il workflow dimissione usa un identificativo interno di modello `discharge-draft-builder` per indicare che la risposta e generata da pipeline dedicata.
+- Il loop agentico generico usa al massimo 10 iterazioni.
+- Le query temporali cliniche vengono risolte in modo deterministico prima del loop LLM quando possibile.
+- Il sistema non deve inventare informazioni cliniche: in caso di dati mancanti usa messaggi come `dato non disponibile` o `da completare a cura del medico`.
+- I dati clinici nel repository sono mock/demo e servono solo per sviluppo, test e presentazione.
