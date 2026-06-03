@@ -12,18 +12,18 @@ Il sistema consente di:
 - generare riepiloghi clinici conversazionali;
 - generare bozze Markdown di lettere di dimissione tramite template JSON strutturati, dati strutturati e RAG sui diari clinici.
 
-Il progetto e un prototipo per tirocinio/tesi. Non e un dispositivo medico, non e pensato per uso clinico reale e ogni bozza prodotta deve essere verificata, corretta e validata da personale sanitario.
+Il progetto è un prototipo per tirocinio/tesi. Non è un dispositivo medico, non è pensato per uso clinico reale e ogni bozza prodotta deve essere verificata, corretta e validata da personale sanitario.
 
-## Funzionalita principali
+## Funzionalità principali
 
 ### Query cliniche in linguaggio naturale
 
-Il backend espone endpoint conversazionali che permettono di formulare domande clinico-amministrative in italiano. La pipeline puo:
+Il backend espone endpoint conversazionali che permettono di formulare domande clinico-amministrative in italiano. La pipeline può:
 
 - cercare pazienti per nome o identificativo;
 - recuperare eventi clinici associati a un paziente;
 - produrre il riepilogo di un evento;
-- cercare pazienti o eventi per reparto/unita operativa;
+- cercare pazienti o eventi per reparto/unità operativa;
 - interrogare diagnosi, DRG, ricoveri, dimissioni e stato ADT;
 - rispondere a query temporali come ricoveri di oggi, dimissioni degli ultimi giorni o ultimo ricovero.
 
@@ -33,10 +33,10 @@ Prima di chiamare gli strumenti MCP, la pipeline applica un livello di normalizz
 
 - normalizzazione manuale tramite alias deterministici;
 - normalizzazione semantica quando l'alias manuale non basta;
-- gestione di sinonimi e descrizioni informali di reparto/unita operativa;
+- gestione di sinonimi e descrizioni informali di reparto/unità operativa;
 - normalizzazione di espressioni temporali relative tramite `app/date_normalizer.py`;
 - validazione di reparti, stati ADT, DRG, eventi, pazienti e valori ammessi tramite `data/reference_data.json`;
-- richiesta di chiarimenti quando il paziente non e identificato in modo sufficiente o quando un valore resta ambiguo/non valido.
+- richiesta di chiarimenti quando il paziente non è identificato in modo sufficiente o quando un valore resta ambiguo/non valido.
 
 ### Integrazione con strumenti mock/MCP
 
@@ -55,7 +55,7 @@ Gli strumenti principali includono:
 - `get_drg_info`;
 - `get_department_occupancy`.
 
-Sono presenti anche strumenti legacy per compatibilita, come `get_patients_by_department`, `get_patient_status`, `list_departments` e alcuni tool di aggiornamento che possono rispondere come non disponibili con il dataset mock attuale.
+Sono presenti anche strumenti legacy per compatibilità, come `get_patients_by_department`, `get_patient_status`, `list_departments` e alcuni tool di aggiornamento che possono rispondere come non disponibili con il dataset mock attuale.
 
 ### Generazione lettere di dimissione
 
@@ -63,7 +63,7 @@ Le richieste esplicite di bozza dimissione vengono riconosciute prima del loop c
 
 - riconosce l'intent di generazione;
 - estrae `eventCode`, `eventId` o `patientId`;
-- usa MCP per cercare un paziente per nome quando manca un identificativo ma il nome e completo;
+- usa MCP per cercare un paziente per nome quando manca un identificativo ma il nome è completo;
 - recupera il record paziente/evento da `data/patients.json`;
 - costruisce valori strutturati per anagrafica, evento, diagnosi, DRG, procedure e stato ADT;
 - seleziona il template JSON di reparto da `templates/discharge_letters_structured/`;
@@ -72,15 +72,15 @@ Le richieste esplicite di bozza dimissione vengono riconosciute prima del loop c
 - usa `data/discharge_structured_mock_data.json` per campi strutturati simulati non presenti nei dati principali;
 - recupera evidenze narrative dai diari clinici tramite RAG patient-scoped e field-aware;
 - produce una bozza Markdown e un `draft_json` modificabile a sezioni;
-- restituisce metadati di qualita, copertura template e safety flags.
+- restituisce metadati di qualità, copertura template e safety flags.
 
 ### RAG sui diari clinici
 
 Il RAG clinico lavora sui diari anonimizzati, quando disponibili nel percorso previsto dal codice (`documents/clinical_notes_raw/`). L'ingestion estrae il codice evento dalla riga `Evento N: GSO_...` e lo collega al record corrispondente in `data/patients.json`.
 
-Il retrieval e patient-scoped/event-scoped: dopo l'identificazione di paziente ed evento, i chunk vengono filtrati per `patient_id` ed `event_id`, poi interrogati con query mirate. Nel workflow dimissione sono presenti componenti field-aware che estraggono target dal template e cercano evidenze specifiche per sezione/campo.
+Il retrieval è patient-scoped/event-scoped: dopo l'identificazione di paziente ed evento, i chunk vengono filtrati per `patient_id` ed `event_id`, poi interrogati con query mirate. Nel workflow dimissione sono presenti componenti field-aware che estraggono target dal template e cercano evidenze specifiche per sezione/campo.
 
-Il RAG e usato soprattutto per:
+Il RAG è usato soprattutto per:
 
 - motivo del ricovero;
 - decorso clinico;
@@ -90,7 +90,7 @@ Il RAG e usato soprattutto per:
 
 Il RAG non deve essere usato liberamente per sezioni controllate. Diagnosi, terapia, dati paziente/evento, stato finale, prognosi e campi prescrittivi devono restare guidati da dati strutturati, regole o completamento manuale. Se le evidenze non sono sufficienti, la bozza deve dichiarare il dato mancante o richiedere completamento medico, senza inventare informazioni.
 
-### Valutazione qualita
+### Valutazione qualità
 
 Le risposte includono metadati utili per debug e revisione:
 
@@ -170,18 +170,18 @@ Ruoli principali:
 
 ## Generazione assistita di lettere di dimissione
 
-La generazione assistita e un workflow separato dalla chat generica. Una richiesta come `Genera lettera di dimissione per GSO_2022003045` viene riconosciuta da `app/discharge_intent.py` e gestita da `app/services/discharge_service.py`.
+La generazione assistita è un workflow separato dalla chat generica. Una richiesta come `Genera lettera di dimissione per GSO_2022003045` viene riconosciuta da `app/discharge_intent.py` e gestita da `app/services/discharge_service.py`.
 
 ### Fonti usate
 
 1. Dati strutturati paziente/evento
 
-La fonte primaria e `data/patients.json`. Da qui vengono recuperati, quando presenti:
+La fonte primaria è `data/patients.json`. Da qui vengono recuperati, quando presenti:
 
 - dati anagrafici;
 - identificativi paziente;
 - codice evento ed event ID;
-- reparto/unita operativa;
+- reparto/unità operativa;
 - data di ricovero e data di fine evento;
 - diagnosi principale e secondarie;
 - DRG;
@@ -221,7 +221,7 @@ Non tutte le sezioni vengono generate dal RAG. Diagnosi, terapia, dati paziente/
 
 ### Output
 
-La risposta del workflow dimissione puo includere:
+La risposta del workflow dimissione può includere:
 
 - `answer`: bozza Markdown o messaggio di chiarimento;
 - `draft_markdown`: lettera in Markdown;
@@ -252,7 +252,7 @@ Quali pazienti sono ricoverati in Cardiologia?
 Mostrami i ricoveri di oggi
 Mostrami le dimissioni degli ultimi 7 giorni
 Che DRG ha l'evento GSO_2026000001?
-Qual e la diagnosi dell'evento GSO_2026000001?
+Qual è la diagnosi dell'evento GSO_2026000001?
 ```
 
 ## API
@@ -303,7 +303,7 @@ La configurazione supporta:
 - `JWT_SECRET` + `JWT_ALGORITHM` per token HMAC;
 - `JWT_PUBLIC_KEY` + `JWT_ALGORITHM` per token firmati con chiave pubblica.
 
-Dal JWT vengono estratti, se presenti, identificativo medico, ruolo e token aziendale opzionale. La memoria conversazionale e isolata per coppia `(doctor_id, conversation_id)`.
+Dal JWT vengono estratti, se presenti, identificativo medico, ruolo e token aziendale opzionale. La memoria conversazionale è isolata per coppia `(doctor_id, conversation_id)`.
 
 ## Setup
 
@@ -388,12 +388,12 @@ I test coprono, tra le altre aree:
 - template strutturati;
 - generazione bozze di dimissione;
 - field-aware RAG;
-- coerenza clinica e controlli qualita sulle bozze.
+- coerenza clinica e controlli qualità sulle bozze.
 
 ## Note tecniche
 
-- Il modello configurato per il loop conversazionale e `claude-haiku-4-5-20251001`.
-- Il workflow dimissione usa un identificativo interno di modello `discharge-draft-builder` per indicare che la risposta e generata da pipeline dedicata.
+- Il modello configurato per il loop conversazionale è `claude-haiku-4-5-20251001`.
+- Il workflow dimissione usa un identificativo interno di modello `discharge-draft-builder` per indicare che la risposta è generata da pipeline dedicata.
 - Il loop agentico generico usa al massimo 10 iterazioni.
 - Le query temporali cliniche vengono risolte in modo deterministico prima del loop LLM quando possibile.
 - Il sistema non deve inventare informazioni cliniche: in caso di dati mancanti usa messaggi come `dato non disponibile` o `da completare a cura del medico`.
