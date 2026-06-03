@@ -52,3 +52,37 @@ def test_queries_for_targets_preserves_target_ids():
     assert set(queries) == {"reason_for_admission", "performed_exams.echocardiogram"}
     assert "motivo" in queries["reason_for_admission"].query
     assert "ecocardiogramma" in queries["performed_exams.echocardiogram"].query
+
+
+def test_subtarget_queries_include_section_specific_terms():
+    targets = [
+        TemplateTarget("reason_for_admission.initial_symptoms", "section", "reason_for_admission", "Motivo del ricovero", "narrative", "rag", "initial_symptoms", "sintomi iniziali"),
+        TemplateTarget("clinical_course.complications", "section", "clinical_course", "Decorso clinico", "narrative", "rag", "complications", "complicanze"),
+        TemplateTarget("prognosis.hospital_outcome", "section", "prognosis", "Prognosi", "narrative", "rag", "hospital_outcome", "esito del ricovero"),
+    ]
+
+    queries = queries_for_targets(targets)
+
+    assert "sintomi" in queries["reason_for_admission.initial_symptoms"].query
+    assert "quadro" not in queries["prognosis.hospital_outcome"].query
+    assert "complicanze" in queries["clinical_course.complications"].query
+    assert "esito" in queries["prognosis.hospital_outcome"].query
+    assert "motivo del ricovero" not in queries["prognosis.hospital_outcome"].query
+
+
+def test_queries_use_structured_diagnoses_for_expansion():
+    targets = [
+        TemplateTarget("reason_for_admission.acute_picture", "section", "reason_for_admission", "Motivo del ricovero", "narrative", "rag", "acute_picture", "quadro acuto"),
+        TemplateTarget("clinical_relevant_data.lab_tests", "section", "clinical_relevant_data", "Dati clinici e laboratorio", "narrative", "rag", "lab_tests", "esami laboratorio"),
+    ]
+    structured_values = {
+        "primary_diagnosis": "Insufficienza respiratoria cronica riacutizzata",
+        "secondary_diagnoses": "Anemia, fibrillazione atriale",
+    }
+
+    queries = queries_for_targets(targets, structured_values=structured_values)
+
+    assert "insufficienza respiratoria" in queries["reason_for_admission.acute_picture"].query
+    assert "NIV" in queries["reason_for_admission.acute_picture"].query
+    assert "emoglobina" in queries["clinical_relevant_data.lab_tests"].query
+    assert "fibrillazione atriale" in queries["clinical_relevant_data.lab_tests"].query

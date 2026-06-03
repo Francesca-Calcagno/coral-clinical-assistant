@@ -33,6 +33,26 @@ def test_prompt_contains_discharge_letter_instructions():
     assert "elimina frasi amministrative" in prompt.casefold()
     assert "non riscrivere in 'decorso clinico' il motivo del ricovero" in prompt.casefold()
     assert "motivo/eventreason" in prompt.casefold()
+    assert "reparto/utic" not in prompt.casefold()
+    assert "ambito ospedaliero specialistico" in prompt.casefold()
+
+
+def test_section_llm_prompt_contains_role_evidence_and_constraints():
+    prompt = discharge_narrative_synthesizer.build_narrative_section_llm_prompt(
+        "ward_evolution",
+        "Evoluzione clinica",
+        "extended_narrative",
+        _structured_values(),
+        "Durante la degenza supporto ventilatorio con NIV.",
+    )
+
+    lowered = prompt.casefold()
+    assert "ruolo clinico della sezione" in lowered
+    assert "chunk rag accettati" in lowered
+    assert "non copiare testo grezzo" in lowered
+    assert "non usare abbreviazioni" in lowered
+    assert "2-5 frasi" not in lowered
+    assert "4-8 frasi" in lowered
 
 
 def test_clean_clinical_note_for_narrative_removes_admin_and_keeps_clinical_info():
@@ -63,10 +83,48 @@ def test_motivo_del_ricovero_locally_synthesized_has_minimum_admission_content()
 
     assert "compilazione a posteriori" not in result.casefold()
     assert len(result) >= 250
-    assert "ingresso" in result.casefold() or "utic" in result.casefold()
+    assert "Il ricovero in UTIC" not in result
+    assert (
+        "gestione ospedaliera specialistica del quadro clinico acuto" in result
+        or "gestione ospedaliera specialistica" in result
+    )
+
+
+def test_high_acuity_context_does_not_require_department_name():
+    source = (
+        "Accesso da pronto soccorso per shock cardiogeno con instabilita emodinamica. "
+        "Avviato supporto ventilatorio con NIV e inotropi per procedura urgente di emodinamica."
+    )
+
+    result = discharge_narrative_synthesizer.synthesize_section_locally(
+        "Motivo del ricovero",
+        source,
+        {},
+    )
+
+    assert discharge_narrative_synthesizer.has_high_acuity_context(source) is True
+    assert "UTIC" not in result
+    assert "gestione ospedaliera specialistica del quadro clinico acuto" in result
+
+
+def test_non_high_acuity_reason_uses_general_admission_sentence():
+    source = "Accesso in ospedale per dolore toracico e necessita di inquadramento diagnostico."
+
+    result = discharge_narrative_synthesizer.synthesize_section_locally(
+        "Motivo del ricovero",
+        source,
+        {},
+    )
+
+    assert "Il ricovero in UTIC" not in result
+    assert "inquadramento e trattamento ospedaliero del quadro clinico acuto" in result
 
 
 def test_reason_for_admission_narrative_section_removes_raw_operational_note():
+    original_call = discharge_narrative_synthesizer._call_claude_text
+    discharge_narrative_synthesizer._call_claude_text = lambda prompt: (
+        "Il ricovero in UTIC è stato motivato da shock cardiogeno e procedura emodinamica urgente."
+    )
     source = (
         "Data 03/04/2022 09:10\n"
         "Descrizione\n"
@@ -74,15 +132,19 @@ def test_reason_for_admission_narrative_section_removes_raw_operational_note():
         "09:10 Ingresso in sala ore 9.10. Procedura con assistenza rianimatoria. Infusione di inotropi."
     )
 
-    result = synthesize_narrative_section(
-        "reason_for_admission",
-        "Motivo del ricovero",
-        {
-            "event_reason": "Ricovero in UTIC per shock cardiogeno, procedura emodinamica e successivo decorso critico",
-            "adt_status": "dimesso",
-        },
-        source,
-    )
+    try:
+        result = synthesize_narrative_section(
+            "reason_for_admission",
+            "Motivo del ricovero",
+            {
+                "event_reason": "Ricovero in UTIC per shock cardiogeno, procedura emodinamica e successivo decorso critico",
+                "adt_status": "dimesso",
+            },
+            source,
+            generation_mode="short_narrative",
+        )
+    finally:
+        discharge_narrative_synthesizer._call_claude_text = original_call
 
     assert "09:10 Ingresso in sala" not in result
     assert "compilazione a posteriori" not in result.casefold()
@@ -91,8 +153,27 @@ def test_reason_for_admission_narrative_section_removes_raw_operational_note():
     assert "Dalle evidenze iniziali risultano" not in result
     assert "successivo decorso critico" not in result
     assert ";" not in result
-    assert len(result) >= 250
+    assert "Il ricovero in UTIC" not in result
     assert result.strip() != "Ingresso in sala ore 9.10. Procedura con assistenza rianimatoria. Infusione di inotropi."
+
+
+def test_narrative_section_fallback_without_llm_does_not_copy_chunks(monkeypatch):
+    monkeypatch.setattr(
+        discharge_narrative_synthesizer,
+        "_call_claude_text",
+        lambda prompt: (_ for _ in ()).throw(RuntimeError("Claude non disponibile")),
+    )
+
+    result = synthesize_narrative_section(
+        "ward_evolution",
+        "Evoluzione clinica",
+        {"adt_status": "dimesso"},
+        "Durante la degenza pz agitato con note grezze e dettagli di diario.",
+        generation_mode="extended_narrative",
+    )
+
+    assert result == "da completare a cura del medico"
+    assert "pz agitato" not in result
 
 
 def test_decorso_clinico_locally_synthesized_avoids_duplicate_admission_reason():

@@ -39,3 +39,70 @@ def test_field_targets_keep_section_context():
     assert target.section_title == "Esami eseguiti"
     assert target.field_key == "ecg"
     assert target.field_label == "ECG"
+
+
+def test_narrative_sections_without_fields_generate_section_aware_subtargets():
+    template = {
+        "sections": [
+            {
+                "key": "accesso_reparto",
+                "title": "Accesso in reparto",
+                "section_type": "narrative",
+                "source_policy": "rag",
+                "fields": [],
+            },
+            {
+                "key": "sintesi_decorso",
+                "title": "Sintesi del decorso",
+                "section_type": "narrative",
+                "source_policy": "rag",
+                "fields": [],
+            },
+            {
+                "key": "prognosis",
+                "title": "Prognosi",
+                "section_type": "narrative",
+                "source_policy": "rag",
+                "fields": [],
+            },
+        ]
+    }
+
+    targets = extract_template_targets(template)
+    target_ids = {target.target_id for target in targets}
+
+    assert len(targets) > 3
+    assert "accesso_reparto.initial_symptoms" in target_ids
+    assert "accesso_reparto.acute_picture" in target_ids
+    assert "sintesi_decorso.clinical_evolution" in target_ids
+    assert "sintesi_decorso.complications" in target_ids
+    assert "prognosis.hospital_outcome" in target_ids
+    assert "prognosis.explicit_prognosis" in target_ids
+
+
+def test_target_expansion_works_for_new_non_hardcoded_section_names():
+    template = {
+        "sections": [
+            {
+                "key": "post_op_story",
+                "title": "Decorso post-operatorio",
+                "section_type": "narrative",
+                "source_policy": "rag_or_manual",
+                "fields": [],
+            },
+            {
+                "key": "trauma_history",
+                "title": "Anamnesi traumatologica",
+                "section_type": "narrative",
+                "source_policy": "rag_or_manual",
+                "fields": [],
+            },
+        ]
+    }
+
+    target_ids = {target.target_id for target in extract_template_targets(template)}
+
+    assert "post_op_story.hospital_course" in target_ids
+    assert "post_op_story.relevant_procedures" in target_ids
+    assert "trauma_history.remote_history" in target_ids
+    assert "trauma_history.previous_admissions" in target_ids

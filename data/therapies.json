@@ -1,0 +1,335 @@
+[
+  {
+    "event": {
+      "eventId": "EVT-2022-03045",
+      "eventCode": "GSO_2022003045",
+      "patientId": "P_RAG_UTIC_001",
+      "uo": {
+        "description": "UTIC Ragusa",
+        "internalCode": "UTIC",
+        "regionalCode": "RAG-UTIC",
+        "facilityName": "Ospedale di Ragusa"
+      }
+    },
+    "therapy": [
+      {
+        "startedAt": "2022-04-03",
+        "endedAt": "2022-04-29",
+        "notes": "Terapia somministrata durante il ricovero in quadro di shock cardiogeno e supporto intensivo",
+        "prescribingDoctor": {
+          "id": "DOC_UTIC_001",
+          "firstName": "Paolo",
+          "lastName": "Verdi"
+        },
+        "drugs": [
+          {
+            "id": "DRUG_UTIC_001",
+            "name": "NORADRENALINA soluzione per infusione EV",
+            "activeIngredient": "Noradrenalina",
+            "asNeeded": false,
+            "administrationRoute": "ENDOVENA",
+            "administrationRouteId": "1",
+            "administrationMethod": "INFUSIONE CONTINUA",
+            "administrationMethodId": "2",
+            "scheduledTimes": [],
+            "qta": "0.2",
+            "um": "mcg/kg/min",
+            "administrations": [
+              {
+                "id": "ADM_UTIC_001",
+                "startedAt": "2022-04-03 20:15:00",
+                "endedAt": "2022-04-04 08:00:00",
+                "notes": "Supporto vasopressorio in corso, somministrazione effettuata",
+                "actionId": "1",
+                "action": "Effettuata",
+                "user": {
+                  "id": "USR_UTIC_001",
+                  "firstName": "Paolo",
+                  "lastName": "Verdi"
+                }
+              }
+            ]
+          },
+          {
+            "id": "DRUG_UTIC_002",
+            "name": "LASIX*FIALE EV",
+            "activeIngredient": "Furosemide",
+            "asNeeded": false,
+            "administrationRoute": "ENDOVENA",
+            "administrationRouteId": "1",
+            "administrationMethod": "BOLO/INFUSIONE",
+            "administrationMethodId": "1",
+            "scheduledTimes": ["08:00", "20:00"],
+            "qta": "20",
+            "um": "mg",
+            "administrations": [
+              {
+                "id": "ADM_UTIC_002",
+                "startedAt": "2022-04-04 19:18:00",
+                "endedAt": "2022-04-04 19:25:00",
+                "notes": "Somministrazione effettuata in corso di gestione clinica intensiva",
+                "actionId": "1",
+                "action": "Effettuata",
+                "user": {
+                  "id": "USR_UTIC_002",
+                  "firstName": "Marta",
+                  "lastName": "Verdi"
+                }
+              }
+            ]
+          },
+          {
+            "id": "DRUG_UTIC_003",
+            "name": "URBASON*FIALE EV",
+            "activeIngredient": "Metilprednisolone",
+            "asNeeded": false,
+            "administrationRoute": "ENDOVENA",
+            "administrationRouteId": "1",
+            "administrationMethod": "BOLO",
+            "administrationMethodId": "1",
+            "scheduledTimes": [],
+            "qta": "40",
+            "um": "mg",
+            "administrations": [
+              {
+                "id": "ADM_UTIC_003",
+                "startedAt": "2022-04-04 19:20:00",
+                "endedAt": "2022-04-04 19:25:00",
+                "notes": "Somministrazione effettuata",
+                "actionId": "1",
+                "action": "Effettuata",
+                "user": {
+                  "id": "USR_UTIC_002",
+                  "firstName": "Marta",
+                  "lastName": "Verdi"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "event": {
+      "eventId": "EVT-2021-08784",
+      "eventCode": "GSO_2021008784",
+      "patientId": "P_RAG_CARD_001",
+      "uo": {
+        "description": "Cardiologia Ragusa",
+        "internalCode": "CARD",
+        "regionalCode": "RAG-CARD",
+        "facilityName": "Ospedale di Ragusa"
+      }
+    },
+    "therapy": [
+      {
+        "startedAt": "2021-10-01",
+        "endedAt": "2021-10-07",
+        "notes": "Terapia cardiologica somministrata durante il ricovero",
+        "prescribingDoctor": {
+          "id": "DOC_CARD_001",
+          "firstName": "Laura",
+          "lastName": "Bianchi"
+        },
+        "drugs": [
+          {
+            "id": "DRUG_CARD_001",
+            "name": "CARDIOASPIRIN*CPR 100 MG",
+            "activeIngredient": "Acido acetilsalicilico",
+            "asNeeded": false,
+            "administrationRoute": "ORALE",
+            "administrationRouteId": "3",
+            "administrationMethod": "ORALE",
+            "administrationMethodId": "3",
+            "scheduledTimes": ["08:00"],
+            "qta": "100",
+            "um": "mg",
+            "administrations": [
+              {
+                "id": "ADM_CARD_001",
+                "startedAt": "2021-10-02 08:05:00",
+                "endedAt": "2021-10-02 08:07:00",
+                "notes": "Somministrazione effettuata correttamente",
+                "actionId": "1",
+                "action": "Effettuata",
+                "user": {
+                  "id": "USR_CARD_001",
+                  "firstName": "Laura",
+                  "lastName": "Bianchi"
+                }
+              }
+            ]
+          },
+          {
+            "id": "DRUG_CARD_002",
+            "name": "ATORVASTATINA*CPR 40 MG",
+            "activeIngredient": "Atorvastatina",
+            "asNeeded": false,
+            "administrationRoute": "ORALE",
+            "administrationRouteId": "3",
+            "administrationMethod": "ORALE",
+            "administrationMethodId": "3",
+            "scheduledTimes": ["22:00"],
+            "qta": "40",
+            "um": "mg",
+            "administrations": [
+              {
+                "id": "ADM_CARD_002",
+                "startedAt": "2021-10-02 22:00:00",
+                "endedAt": "2021-10-02 22:02:00",
+                "notes": "Somministrazione effettuata correttamente",
+                "actionId": "1",
+                "action": "Effettuata",
+                "user": {
+                  "id": "USR_CARD_001",
+                  "firstName": "Laura",
+                  "lastName": "Bianchi"
+                }
+              }
+            ]
+          },
+          {
+            "id": "DRUG_CARD_003",
+            "name": "BISOPROLOLO*CPR 2.5 MG",
+            "activeIngredient": "Bisoprololo",
+            "asNeeded": false,
+            "administrationRoute": "ORALE",
+            "administrationRouteId": "3",
+            "administrationMethod": "ORALE",
+            "administrationMethodId": "3",
+            "scheduledTimes": ["08:00"],
+            "qta": "2.5",
+            "um": "mg",
+            "administrations": [
+              {
+                "id": "ADM_CARD_003",
+                "startedAt": "2021-10-03 08:10:00",
+                "endedAt": "2021-10-03 08:12:00",
+                "notes": "Somministrazione effettuata correttamente",
+                "actionId": "1",
+                "action": "Effettuata",
+                "user": {
+                  "id": "USR_CARD_002",
+                  "firstName": "Marco",
+                  "lastName": "Neri"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "event": {
+      "eventId": "EVT-2022-04399",
+      "eventCode": "GSO_2022004399",
+      "patientId": "P_RAG_MED_001",
+      "uo": {
+        "description": "Medicina Ragusa",
+        "internalCode": "MED",
+        "regionalCode": "RAG-MED",
+        "facilityName": "Ospedale di Ragusa"
+      }
+    },
+    "therapy": [
+      {
+        "startedAt": "2022-05-10",
+        "endedAt": "2022-05-18",
+        "notes": "Terapia medica somministrata durante il ricovero prima del trasferimento",
+        "prescribingDoctor": {
+          "id": "DOC_MED_001",
+          "firstName": "Giulia",
+          "lastName": "Russo"
+        },
+        "drugs": [
+          {
+            "id": "DRUG_MED_001",
+            "name": "CEFTRIAXONE*FL EV 1 G",
+            "activeIngredient": "Ceftriaxone",
+            "asNeeded": false,
+            "administrationRoute": "ENDOVENA",
+            "administrationRouteId": "1",
+            "administrationMethod": "INFUSIONE",
+            "administrationMethodId": "2",
+            "scheduledTimes": ["08:00"],
+            "qta": "1",
+            "um": "g",
+            "administrations": [
+              {
+                "id": "ADM_MED_001",
+                "startedAt": "2022-05-11 08:30:00",
+                "endedAt": "2022-05-11 09:00:00",
+                "notes": "Somministrazione effettuata correttamente",
+                "actionId": "1",
+                "action": "Effettuata",
+                "user": {
+                  "id": "USR_MED_001",
+                  "firstName": "Giulia",
+                  "lastName": "Russo"
+                }
+              }
+            ]
+          },
+          {
+            "id": "DRUG_MED_002",
+            "name": "PARACETAMOLO*CPR 500 MG",
+            "activeIngredient": "Paracetamolo",
+            "asNeeded": true,
+            "administrationRoute": "ORALE",
+            "administrationRouteId": "3",
+            "administrationMethod": "ORALE",
+            "administrationMethodId": "3",
+            "scheduledTimes": [],
+            "qta": "500",
+            "um": "mg",
+            "administrations": [
+              {
+                "id": "ADM_MED_002",
+                "startedAt": "2022-05-12 18:20:00",
+                "endedAt": "2022-05-12 18:22:00",
+                "notes": "Somministrazione al bisogno effettuata",
+                "actionId": "1",
+                "action": "Effettuata",
+                "user": {
+                  "id": "USR_MED_002",
+                  "firstName": "Sara",
+                  "lastName": "Conti"
+                }
+              }
+            ]
+          },
+          {
+            "id": "DRUG_MED_003",
+            "name": "PANTOPRAZOLO*CPR 40 MG",
+            "activeIngredient": "Pantoprazolo",
+            "asNeeded": false,
+            "administrationRoute": "ORALE",
+            "administrationRouteId": "3",
+            "administrationMethod": "ORALE",
+            "administrationMethodId": "3",
+            "scheduledTimes": ["07:00"],
+            "qta": "40",
+            "um": "mg",
+            "administrations": [
+              {
+                "id": "ADM_MED_003",
+                "startedAt": "2022-05-11 07:05:00",
+                "endedAt": "2022-05-11 07:06:00",
+                "notes": "Somministrazione effettuata correttamente",
+                "actionId": "1",
+                "action": "Effettuata",
+                "user": {
+                  "id": "USR_MED_001",
+                  "firstName": "Giulia",
+                  "lastName": "Russo"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

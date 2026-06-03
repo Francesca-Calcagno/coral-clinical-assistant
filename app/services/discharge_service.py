@@ -132,6 +132,7 @@ async def handle_discharge_draft_request(
                 template_info["template"],
                 structured_values["patient_id"],
                 structured_values["event_id"],
+                structured_values=structured_values,
             )
         except Exception as exc:
             field_evidence_error = str(exc)
@@ -323,6 +324,7 @@ def _build_draft_json(
     else:
         template_coverage = check_template_section_coverage(template_info.get("template", ""), final_sections)
     validation_summary = _build_validation_summary(final_sections)
+    uses_mock_structured_data = _uses_mock_structured_data(final_sections)
 
     return {
         "document_type": "discharge_letter",
@@ -368,6 +370,7 @@ def _build_draft_json(
         "validation_summary": validation_summary,
         "safety": {
             "uses_structured_data": True,
+            "mockData": uses_mock_structured_data,
             "uses_patient_scoped_rag": True,
             "uses_field_aware_rag": uses_field_aware_rag,
             "legacy_rag_available": True,
@@ -561,8 +564,10 @@ def _extract_second_level_headings(markdown: str) -> list[str]:
 def _section_review_metadata(source: str, content: str, requires_completion: bool) -> dict[str, Any]:
     if content == EXITUS_INSTRUCTIONS:
         return {"confidence": 0.9, "evidence_level": "high", "safety_flags": ["not_applicable_exitus"]}
-    if source == "structured" and not requires_completion:
+    if source in {"structured", "structured_event", "structured_therapy", "structured_derived"} and not requires_completion:
         return {"confidence": 0.9, "evidence_level": "high", "safety_flags": []}
+    if source == "structured_plus_rag" and not requires_completion:
+        return {"confidence": 0.75, "evidence_level": "medium", "safety_flags": ["rag_patient_scoped"]}
     if source == "mixed" and not requires_completion:
         return {"confidence": 0.75, "evidence_level": "medium", "safety_flags": ["rag_patient_scoped"]}
     if source == "rag" and not requires_completion:
@@ -575,6 +580,11 @@ def _build_validation_summary(sections: list[dict[str, Any]]) -> dict[str, Any]:
     fields = [field for section in sections for field in section.get("fields", [])]
     counts = {
         "structured": sum(1 for section in sections if section.get("source") == "structured"),
+        "structured_event": sum(1 for section in sections if section.get("source") == "structured_event"),
+        "structured_therapy": sum(1 for section in sections if section.get("source") == "structured_therapy"),
+        "structured_derived": sum(1 for section in sections if section.get("source") == "structured_derived"),
+        "structured_plus_rag": sum(1 for section in sections if section.get("source") == "structured_plus_rag"),
+        "mock_structured_data": sum(1 for section in sections if section.get("source") == "mock_structured_data"),
         "rag": sum(1 for section in sections if section.get("source") == "rag"),
         "field_aware_rag": sum(1 for section in sections if section.get("source") == "field_aware_rag"),
         "mixed": sum(1 for section in sections if section.get("source") == "mixed"),
@@ -591,11 +601,27 @@ def _build_validation_summary(sections: list[dict[str, Any]]) -> dict[str, Any]:
         "fields_total": len(fields),
         "sections_requires_completion": requires_completion,
         "fields_requires_completion": fields_requires_completion,
-        "sections_structured": counts["structured"],
+        "sections_structured": counts["structured"] + counts["structured_event"] + counts["structured_therapy"] + counts["structured_derived"],
+        "sections_structured_event": counts["structured_event"],
+        "sections_structured_therapy": counts["structured_therapy"],
+        "sections_structured_derived": counts["structured_derived"],
+        "sections_structured_plus_rag": counts["structured_plus_rag"],
+        "sections_mock_structured_data": counts["mock_structured_data"],
         "sections_rag": counts["rag"],
         "sections_field_aware_rag": counts["field_aware_rag"],
         "sections_mixed": counts["mixed"],
         "sections_manual_required": counts["manual_required"],
+        "mockData": _uses_mock_structured_data(sections),
         "overall_confidence": overall,
         "safe_for_review": True,
     }
+
+
+def _uses_mock_structured_data(sections: list[dict[str, Any]]) -> bool:
+    for section in sections:
+        if section.get("source") == "mock_structured_data" or section.get("mockData") is True:
+            return True
+        for field in section.get("fields", []):
+            if field.get("source") == "mock_structured_data" or field.get("mockData") is True:
+                return True
+    return False

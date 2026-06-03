@@ -18,9 +18,10 @@ def build_evidence_for_structured_template(
     event_id: str,
     raw_dir: str = DEFAULT_RAW_DIR,
     top_k: int = 3,
+    structured_values: dict[str, Any] | None = None,
 ) -> dict[str, TargetEvidence]:
-    targets = extract_template_targets(template_json)
-    queries = queries_for_targets(targets)
+    targets = extract_template_targets(template_json, structured_values=structured_values)
+    queries = queries_for_targets(targets, structured_values=structured_values)
     index = build_discharge_field_rag_index(raw_dir)
     return retrieve_evidence_for_targets(
         targets=targets,

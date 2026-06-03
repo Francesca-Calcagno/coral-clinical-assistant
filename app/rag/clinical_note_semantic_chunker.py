@@ -12,6 +12,7 @@ CATEGORY_PATTERNS: list[tuple[str, str | None, tuple[str, ...]]] = [
     ("ecg", "performed_exams.ecg", ("ecg", "elettrocardiogramma")),
     ("echocardiogram", "performed_exams.echocardiogram", ("ecocardiogramma", "ecocardio", "ecoscopia")),
     ("blood_tests", None, ("esami ematici", "ematochimici", "emocromo", "creatinina", "clearance", "probnp", "pro bnp", "hb", "emoglobina")),
+    ("risk_factors", None, ("diabete", "ipertensione", "fumo", "tabagismo", "bpco", "dislipidemia", "anemia", "insufficienza renale", "fibrillazione atriale")),
     ("therapy", "recommended_therapy", ("terapia:", "terapia domiciliare", "terapia alla dimissione", "farmaco", "farmaci", "prescrive", "prescrizione")),
     ("diagnosis", "diagnosis_and_interventions", ("diagnosi", "problemi attivi")),
     ("admission", "reason_for_admission", ("motivo del ricovero", "accesso", "ingresso", "giunge", "sintomi")),
@@ -30,6 +31,16 @@ FIELD_TARGET_PATTERNS: list[tuple[str, str, tuple[str, ...]]] = [
     ("clinical_status.heart_rate", "clinical_status", ("frequenza cardiaca",)),
     ("clinical_status.blood_pressure", "clinical_status", ("p.a.", "pressione arteriosa")),
     ("clinical_status.ejection_fraction_discharge", "clinical_status", ("fe alla dimissione", "fe ", "frazione di eiezione")),
+    ("risk_factors.diabetes", "risk_factors", ("diabete", "diabetico")),
+    ("risk_factors.hypertension", "risk_factors", ("ipertensione", "iperteso", "ipertesa")),
+    ("risk_factors.smoking", "risk_factors", ("fumo", "tabagismo", "fumatore", "fumatrice")),
+    ("risk_factors.copd", "risk_factors", ("bpco", "broncopneumopatia")),
+    ("risk_factors.dyslipidemia", "risk_factors", ("dislipidemia", "ipercolesterolemia")),
+    ("risk_factors.anemia", "risk_factors", ("anemia", "anemico", "anemica")),
+    ("risk_factors.chronic_kidney_disease", "risk_factors", ("insufficienza renale cronica", "irc", "malattia renale cronica")),
+    ("cardiovascular_history.atrial_fibrillation", "history", ("fibrillazione atriale", "fa persistente", "fa parossistica")),
+    ("cardiovascular_history.previous_ptca", "history", ("pregressa ptca", "ptca pregressa", "angioplastica pregressa")),
+    ("cardiovascular_history.angina_or_previous_mi", "history", ("pregresso ima", "ima pregresso", "angina")),
 ]
 
 IGNORED_LINES = {"descrizione", "note"}

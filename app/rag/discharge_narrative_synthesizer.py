@@ -90,6 +90,13 @@ EXITUS_NARRATIVE_PLACEHOLDERS = {
     "follow_up",
 }
 
+LLM_NARRATIVE_GENERATION_MODES = {
+    "short_narrative",
+    "extended_narrative",
+    "history_narrative",
+    "diagnostic_text",
+}
+
 
 def build_section_synthesis_prompt(
     section_title: str,
@@ -118,7 +125,7 @@ def build_section_synthesis_prompt(
     normalized_title = section_title.casefold()
     if "motivo" in normalized_title or "ricovero" in normalized_title:
         section_guidance = (
-            "- Per Motivo del ricovero includi motivo/eventReason, modalità di ingresso, quadro clinico iniziale, evento acuto principale, trattamento urgente iniziale e ragione per il ricovero in reparto/UTIC.\n"
+            "- Per Motivo del ricovero includi motivo/eventReason, modalità di ingresso, quadro clinico iniziale, evento acuto principale, trattamento urgente iniziale e ragione per il ricovero in ambito ospedaliero specialistico.\n"
             "- Non includere decorso successivo, follow-up, note amministrative o dettagli tardivi.\n"
             "- Per Motivo del ricovero evita formule meccaniche come 'Dalle evidenze iniziali risultano' e non usare elenchi separati da punti e virgola: trasforma le evidenze in frasi cliniche fluide.\n"
             "- Se eventReason contiene 'successivo decorso critico' o informazioni di decorso successivo, omettile dal Motivo del ricovero.\n"
@@ -152,6 +159,50 @@ Regole obbligatorie:
 {section_guidance}"""
 
 
+def build_narrative_section_llm_prompt(
+    section_key: str,
+    section_title: str,
+    generation_mode: str | None,
+    structured_values: dict[str, str],
+    accepted_evidence: str,
+) -> str:
+    """Prompt section-aware per sintesi LLM da evidenze gia filtrate."""
+    role = _section_role(section_key, section_title, generation_mode)
+    structured_block = _safe_structured_block(structured_values)
+    sentence_range = "2-5"
+    if generation_mode == "short_narrative":
+        sentence_range = "1-3"
+    elif generation_mode == "extended_narrative":
+        sentence_range = "4-8"
+
+    return f"""Sei un medico che redige una lettera di dimissione ospedaliera.
+
+Titolo della sezione:
+{section_title}
+
+Ruolo clinico della sezione:
+{role}
+
+Dati strutturati sicuri:
+{structured_block}
+
+Chunk RAG accettati, gia filtrati e patient/event scoped:
+{accepted_evidence.strip() or MISSING_NARRATIVE}
+
+Vincoli obbligatori:
+- Usa solo dati strutturati sicuri e chunk RAG accettati.
+- Non inventare diagnosi, eventi, procedure, terapie, date, follow-up o raccomandazioni.
+- Non prescrivere e non aggiungere follow-up se la sezione non lo richiede esplicitamente.
+- Non copiare testo grezzo dai chunk: riformula in stile lettera di dimissione.
+- Non usare abbreviazioni colloquiali o di diario come "pz".
+- Non mostrare metadata, JSON, score, source_file, entry_index o intestazioni tecniche.
+- Non ripetere la label della sezione o label diagnostiche come "ECG: ECG:".
+- Se le evidenze non sono sufficienti per questa sezione, rispondi esattamente: "{MISSING_NARRATIVE}".
+
+Richiesta:
+Produci {sentence_range} frasi fluide, cliniche e coerenti con la sezione. Restituisci solo il testo finale della sezione."""
+
+
 def synthesize_section_with_claude(
     section_title: str,
     section_content: str,
@@ -179,6 +230,7 @@ def synthesize_narrative_section(
     section_title: str,
     structured_context: dict,
     rag_evidence: str,
+    generation_mode: str | None = None,
 ) -> str:
     """Sintetizza sezioni narrative/mixed senza alterare il template strutturato."""
     structured_values = {str(key): str(value) for key, value in structured_context.items()}
@@ -193,15 +245,64 @@ def synthesize_narrative_section(
     if event_reason and _normalize_fact(event_reason) not in _normalize_fact(clean_source):
         evidence = _compact_blank_lines(f"{event_reason}\n\n{clean_source}")
 
+    if generation_mode in LLM_NARRATIVE_GENERATION_MODES:
+        try:
+            prompt = build_narrative_section_llm_prompt(
+                section_key,
+                section_title,
+                generation_mode,
+                structured_values,
+                evidence,
+            )
+            synthesized = _call_claude_text(prompt)
+        except Exception:
+            fallback = _synthesize_section_rule_based(
+                section_key,
+                section_title,
+                evidence,
+                structured_values,
+                generation_mode=generation_mode,
+            )
+            if fallback != MISSING_NARRATIVE:
+                return fallback
+            return _minimal_narrative_fallback(section_key, section_title, structured_values, generation_mode)
+
+        sanitized = _postprocess_narrative_style(
+            _sanitize_section_output(synthesized),
+            generation_mode=generation_mode,
+            structured_values=structured_values,
+        )
+        if _is_missing_narrative_text(sanitized):
+            return MISSING_NARRATIVE
+        if section_key == "reason_for_admission" or generation_mode == "short_narrative":
+            sanitized = _postprocess_reason_for_admission(sanitized)
+            sanitized = _ensure_reason_context_sentence(sanitized, evidence)
+        if _is_missing_narrative_text(sanitized):
+            return MISSING_NARRATIVE
+        if sanitized == MISSING_NARRATIVE:
+            return MISSING_NARRATIVE
+        return sanitized or _minimal_narrative_fallback(section_key, section_title, structured_values, generation_mode)
+
     try:
         synthesized = _call_claude_text(build_section_synthesis_prompt(section_title, evidence, structured_values))
     except Exception:
         return _synthesize_section_rule_based(section_key, section_title, evidence, structured_values)
 
-    sanitized = _sanitize_section_output(synthesized)
+    sanitized = _postprocess_narrative_style(
+        _sanitize_section_output(synthesized),
+        generation_mode=generation_mode,
+        structured_values=structured_values,
+    )
     if section_key == "reason_for_admission":
         sanitized = _postprocess_reason_for_admission(sanitized)
-    return sanitized or _synthesize_section_rule_based(section_key, section_title, evidence, structured_values)
+        sanitized = _ensure_reason_context_sentence(sanitized, evidence)
+    return sanitized or _synthesize_section_rule_based(
+        section_key,
+        section_title,
+        evidence,
+        structured_values,
+        generation_mode=generation_mode,
+    )
 
 
 def synthesize_section_locally(
@@ -220,18 +321,59 @@ def synthesize_section_locally(
     return _synthesize_section_rule_based(section_key, section_title, clean_source, structured_values or {})
 
 
+def _minimal_narrative_fallback(
+    section_key: str,
+    section_title: str,
+    structured_values: dict[str, str],
+    generation_mode: str | None,
+) -> str:
+    if _is_exitus_instruction_section(section_title, structured_values):
+        return EXITUS_INSTRUCTIONS
+    if generation_mode == "short_narrative":
+        reason = _admission_reason_without_course(_usable_structured_reason(section_key, structured_values))
+        if reason:
+            return _postprocess_reason_for_admission(
+                f"{_event_reason_sentence(reason)} {_admission_context_sentence(reason, '', [])}"
+            )
+    if generation_mode == "extended_narrative":
+        sentences = _clinical_course_structured_sentences(structured_values)
+        if _is_deceased_structured_status(structured_values):
+            sentences.append("L'evento si Ã¨ concluso con exitus.")
+        if sentences:
+            return _postprocess_narrative_style(
+                " ".join(sentences[:3]),
+                generation_mode=generation_mode,
+                structured_values=structured_values,
+            )
+    if generation_mode == "diagnostic_text":
+        primary = _usable_structured_value(structured_values.get("primary_diagnosis"))
+        if primary:
+            return f"Dati diagnostici da integrare nel contesto della diagnosi principale di {primary}."
+    return MISSING_NARRATIVE
+
+
+def _is_missing_narrative_text(text: str) -> bool:
+    normalized = re.sub(r"[.\s]+$", "", str(text or "").casefold().strip())
+    return normalized == MISSING_NARRATIVE.casefold()
+
+
 def _synthesize_section_rule_based(
     section_key: str,
     section_title: str,
     clean_source: str,
     structured_values: dict[str, str],
+    generation_mode: str | None = None,
 ) -> str:
     blocks = _clinical_note_blocks(clean_source)
     if not blocks:
         return _limit_text(_strip_note_markers(clean_source), _char_limit_for_title(section_title))
 
-    if section_key == "reason_for_admission":
+    if generation_mode == "short_narrative" or section_key == "reason_for_admission":
         return _synthesize_reason_for_admission_rule_based(clean_source, structured_values)
+    if generation_mode == "extended_narrative" or section_key == "clinical_course":
+        return _synthesize_clinical_course_rule_based(clean_source, section_title, structured_values)
+    if generation_mode == "history_narrative" or section_key == "cardiovascular_history":
+        return _synthesize_cardiovascular_history_rule_based(clean_source, section_title)
 
     selected = blocks[: _block_limit_for_title(section_title)]
     sentences: list[str] = []
@@ -257,6 +399,44 @@ def _synthesize_section_rule_based(
     return _limit_text(" ".join(sentences), _char_limit_for_title(section_title))
 
 
+def _section_role(section_key: str, section_title: str, generation_mode: str | None) -> str:
+    normalized = _normalize_heading(" ".join([section_key, section_title]))
+    if any(term in normalized for term in ("prognosi", "esito", "outcome")):
+        return "Descrivere solo esito, prognosi, trasferimento, dimissione o decesso esplicitamente supportati."
+    if generation_mode == "short_narrative" or any(term in normalized for term in ("motivo", "accesso", "ricovero")):
+        return "Riassumere motivo dell'accesso o ricovero, quadro iniziale e necessita di ricovero o monitoraggio."
+    if generation_mode == "extended_narrative" or any(term in normalized for term in ("decorso", "evoluzione", "andamento")):
+        return "Descrivere in ordine clinico il decorso durante la degenza, includendo eventi, complicanze, procedure o supporti solo se documentati."
+    if generation_mode == "history_narrative" or any(term in normalized for term in ("anamnesi", "storia", "pregress")):
+        return "Riassumere solo anamnesi remota, patologie pregresse, precedenti ricoveri o interventi pregressi."
+    if generation_mode == "diagnostic_text":
+        return "Sintetizzare solo dati diagnostici, referti, esami strumentali o elementi clinico-laboratoristici pertinenti."
+    return "Sintetizzare le evidenze cliniche pertinenti alla sezione del template."
+
+
+def _safe_structured_block(structured_values: dict[str, str]) -> str:
+    keys = [
+        "patient_id",
+        "event_id",
+        "event_code",
+        "department",
+        "admission_date",
+        "discharge_date",
+        "adt_status",
+        "event_reason",
+        "primary_diagnosis",
+        "secondary_diagnoses",
+        "surgeries_summary",
+        "drg_description",
+    ]
+    lines = []
+    for key in keys:
+        value = str(structured_values.get(key, "")).strip()
+        if value:
+            lines.append(f"- {key}: {value}")
+    return "\n".join(lines) if lines else "- nessun dato strutturato disponibile"
+
+
 def _synthesize_reason_for_admission_rule_based(clean_source: str, structured_values: dict[str, str]) -> str:
     event_reason = _admission_reason_without_course(
         _usable_structured_reason("reason_for_admission", structured_values)
@@ -275,7 +455,7 @@ def _synthesize_reason_for_admission_rule_based(clean_source: str, structured_va
         normalized = sentence.casefold()
         if event_reason and _normalize_fact(sentence) == _normalize_fact(event_reason):
             continue
-        if any(term in normalized for term in ["shock", "utic", "emodinam", "rianimator", "inotrop", "ricovero", "accesso", "ingresso", "trasfer"]):
+        if any(term in normalized for term in ["shock", "emodinam", "rianimator", "inotrop", "ricovero", "accesso", "ingresso", "trasfer"]):
             facts.append(sentence.rstrip("."))
         if len(facts) >= 3:
             break
@@ -285,12 +465,8 @@ def _synthesize_reason_for_admission_rule_based(clean_source: str, structured_va
         parts.append(_event_reason_sentence(event_reason))
     if facts:
         parts.extend(_facts_to_admission_sentences(facts))
-    if any("utic" in text.casefold() for text in [event_reason or "", clean_source]):
-        parts.append(
-            "Il ricovero in UTIC è pertanto correlato alla necessità di gestione intensiva del quadro cardiologico acuto e di monitoraggio specialistico."
-        )
-    elif event_reason or facts:
-        parts.append("Il ricovero è pertanto correlato alla necessità di inquadramento e trattamento ospedaliero del quadro clinico acuto.")
+    if event_reason or facts:
+        parts.append(_admission_context_sentence(event_reason, clean_source, facts))
 
     synthesized = _postprocess_reason_for_admission(" ".join(parts))
     if len(synthesized) < 250 and facts:
@@ -299,6 +475,463 @@ def _synthesize_reason_for_admission_rule_based(clean_source: str, structured_va
             + " La sintesi è formulata esclusivamente sulla base del motivo strutturato del ricovero e delle prime evidenze cliniche disponibili."
         )
     return _limit_text(synthesized, 900) if synthesized else MISSING_NARRATIVE
+
+
+def _admission_context_sentence(event_reason: str, clean_source: str, facts: list[str]) -> str:
+    context = " ".join([event_reason or "", clean_source or "", " ".join(facts)])
+    if has_high_acuity_context(context):
+        return "Il ricovero è pertanto correlato alla necessità di gestione ospedaliera specialistica del quadro clinico acuto."
+    return "Il ricovero è pertanto correlato alla necessità di inquadramento e trattamento ospedaliero del quadro clinico acuto."
+
+
+def _ensure_reason_context_sentence(text: str, evidence_context: str) -> str:
+    cleaned = str(text or "").strip()
+    if not cleaned or "pertanto correlato" in cleaned.casefold():
+        return cleaned
+    context_sentence = _admission_context_sentence("", evidence_context, [])
+    return _postprocess_reason_for_admission(f"{cleaned} {context_sentence}")
+
+
+def has_high_acuity_context(text: str) -> bool:
+    normalized = _normalize_high_acuity_text(text)
+    return any(
+        term in normalized
+        for term in (
+            "shock",
+            "instabilita emodinamica",
+            "arresto cardiocircolatorio",
+            "rianimazione",
+            "rianimator",
+            "terapia intensiva",
+            "subintensiva",
+            "monitoraggio intensivo",
+            "supporto ventilatorio",
+            "niv",
+            "cpap",
+            "inotrop",
+            "procedura urgente",
+            "emodinamica urgente",
+        )
+    )
+
+
+def _normalize_high_acuity_text(text: str) -> str:
+    normalized = str(text or "").casefold()
+    replacements = {
+        "à": "a",
+        "è": "e",
+        "é": "e",
+        "ì": "i",
+        "ò": "o",
+        "ù": "u",
+        "Ã ": "a",
+        "Ã¨": "e",
+        "Ã©": "e",
+        "Ã¬": "i",
+        "Ã²": "o",
+        "Ã¹": "u",
+    }
+    for source, target in replacements.items():
+        normalized = normalized.replace(source, target)
+    return re.sub(r"\s+", " ", normalized)
+
+
+def _synthesize_clinical_course_rule_based(
+    clean_source: str,
+    section_title: str,
+    structured_values: dict[str, str],
+) -> str:
+    evidence_sentences = [
+        _normalize_clinical_course_sentence(sentence)
+        for sentence in _extract_meaningful_sentences(_strip_note_markers(clean_source), max_sentences=12)
+        if _is_course_sentence(sentence) and not _is_prescriptive_sentence(sentence)
+    ]
+    evidence_sentences = [
+        sentence
+        for sentence in evidence_sentences
+        if sentence and not _is_raw_course_fragment(sentence)
+    ]
+    evidence_sentences = _dedupe_sentences(evidence_sentences)
+    if _is_deceased_structured_status(structured_values):
+        evidence_sentences = _prioritize_exitus_course_sentences(evidence_sentences)
+
+    sentences = _clinical_course_structured_sentences(structured_values)
+    if evidence_sentences:
+        first_evidence = evidence_sentences[0]
+        if not first_evidence.casefold().startswith(("durante", "nel corso", "in degenza")):
+            first_evidence = "Durante la degenza, " + _lower_initial(first_evidence.rstrip(".")) + "."
+        sentences.append(first_evidence)
+        sentences.extend(evidence_sentences[1:4])
+
+    if _is_deceased_structured_status(structured_values) and _source_supports_exitus(clean_source, structured_values):
+        sentences.append("Nonostante la gestione intensiva, l'evento si è concluso con exitus.")
+
+    sentences = _dedupe_sentences([_ensure_sentence(sentence) for sentence in sentences if sentence])
+    if not sentences:
+        return MISSING_NARRATIVE
+    if len(sentences) < 3 and evidence_sentences:
+        sentences.extend(_ensure_sentence(sentence) for sentence in evidence_sentences[len(sentences):3])
+    return _clean_narrative_output(
+        " ".join(sentences[:6]),
+        _char_limit_for_title(section_title),
+        generation_mode="extended_narrative",
+        structured_values=structured_values,
+    )
+
+
+def _synthesize_cardiovascular_history_rule_based(clean_source: str, section_title: str) -> str:
+    sentences = [
+        sentence
+        for sentence in _extract_meaningful_sentences(_strip_note_markers(clean_source), max_sentences=10)
+        if _is_history_sentence(sentence) and not _is_history_exclusion_sentence(sentence)
+    ]
+    sentences = _dedupe_sentences(sentences)
+    if not sentences:
+        return MISSING_NARRATIVE
+    first = sentences[0].rstrip(".")
+    if not first.casefold().startswith(("in anamnesi", "anamnesi", "storia")):
+        sentences[0] = "In anamnesi " + _lower_initial(first) + "."
+    return _limit_text(" ".join(sentences[:4]), _char_limit_for_title(section_title))
+
+
+def _clinical_course_structured_sentences(structured_values: dict[str, str]) -> list[str]:
+    sentences: list[str] = []
+    primary = _usable_structured_value(structured_values.get("primary_diagnosis"))
+    secondary = _usable_structured_value(structured_values.get("secondary_diagnoses"))
+    procedures = _usable_structured_value(structured_values.get("surgeries_summary"))
+
+    if primary:
+        sentences.append(f"Il paziente è stato ricoverato per {primary}.")
+    if secondary:
+        sentences.append(f"Il quadro clinico era complicato da {secondary}.")
+    if procedures:
+        sentences.append(f"Nel corso del ricovero è stata eseguita {_procedure_phrase(procedures)}.")
+    return sentences
+
+
+def _prioritize_exitus_course_sentences(sentences: list[str]) -> list[str]:
+    final_terms = ("exitus", "decesso", "deceduto", "constata", "peggioramento", "aggravamento", "shock", "arresto")
+    improvement_terms = ("miglioramento", "stabile", "stabilizzazione", "buon compenso")
+    final = [sentence for sentence in sentences if any(term in sentence.casefold() for term in final_terms)]
+    neutral = [
+        sentence
+        for sentence in sentences
+        if sentence not in final and not any(term in sentence.casefold() for term in improvement_terms)
+    ]
+    intermediate = [sentence for sentence in sentences if sentence not in final and sentence not in neutral]
+    return final + neutral + intermediate
+
+
+def _normalize_clinical_course_sentence(sentence: str) -> str:
+    cleaned = clean_clinical_note_for_narrative(sentence)
+    cleaned = re.sub(r"^\s*(decorso clinico|decorso|evoluzione)\s*[:,;-]\s*", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\bqtc\b", "QTc", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\bQTc nei limiti\b", "QTc nei limiti.", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"^\s*mantenuta\s+(.+)$", r"Durante la degenza è stata mantenuta \1", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"^\s*episodio\s+di\s+(.+)$", r"La degenza è stata caratterizzata da un episodio di \1", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip(" ;,")
+    if not cleaned:
+        return ""
+    return _ensure_sentence(cleaned)
+
+
+def _is_raw_course_fragment(sentence: str) -> bool:
+    normalized = sentence.casefold().strip()
+    return normalized.startswith(("evoluzione,", "evoluzione;", "decorso,", "decorso;"))
+
+
+def _source_supports_exitus(clean_source: str, structured_values: dict[str, str]) -> bool:
+    if _is_deceased_structured_status(structured_values):
+        return True
+    normalized = clean_source.casefold()
+    return any(term in normalized for term in ("exitus", "decesso", "deceduto", "deceduta"))
+
+
+def _is_deceased_structured_status(structured_values: dict[str, str]) -> bool:
+    return str(structured_values.get("adt_status", "")).casefold().strip() == "deceduto"
+
+
+def _usable_structured_value(value: object) -> str:
+    text = str(value or "").strip()
+    if not text:
+        return ""
+    if text.casefold() in {MISSING_NARRATIVE, "dato non disponibile", "non disponibile", "unknown", "none", "null"}:
+        return ""
+    return text.rstrip(".")
+
+
+def _ensure_sentence(text: str) -> str:
+    clean = re.sub(r"\s+", " ", str(text or "")).strip(" ;,")
+    if not clean:
+        return ""
+    if clean.endswith((".", "!", "?")):
+        return clean
+    return clean + "."
+
+
+def _clean_narrative_output(
+    text: str,
+    limit: int,
+    generation_mode: str | None = None,
+    structured_values: dict[str, str] | None = None,
+) -> str:
+    clean = re.sub(r"^\s*evoluzione\s*[,;:-]\s*", "", text, flags=re.IGNORECASE)
+    clean = re.sub(r"\s+", " ", clean).strip(" ;,")
+    clean = _limit_text(clean, limit).strip(" ;,")
+    return _postprocess_narrative_style(
+        _ensure_sentence(clean),
+        generation_mode=generation_mode,
+        structured_values=structured_values,
+    )
+
+
+def _postprocess_narrative_style(
+    text: str,
+    generation_mode: str | None = None,
+    structured_values: dict[str, str] | None = None,
+) -> str:
+    clean = clean_clinical_note_for_narrative(text)
+    clean = re.sub(r"\bsi e'\b", "si è", clean, flags=re.IGNORECASE)
+    clean = re.sub(r"\be'\b", "è", clean, flags=re.IGNORECASE)
+    clean = re.sub(r"\bqtc\b", "QTc", clean, flags=re.IGNORECASE)
+    clean = re.sub(r"\bECG:\s*ECG:\s*", "ECG: ", clean, flags=re.IGNORECASE)
+    clean = _remove_immediate_label_repetitions(clean)
+    clean = _remove_immediate_narrative_repetitions(clean)
+    clean = re.sub(r"Tra le condizioni associate risultano", "Il quadro clinico era complicato da", clean, flags=re.IGNORECASE)
+    clean = re.sub(
+        r"Il decorso ospedaliero si è svolto nel contesto della diagnosi principale di",
+        "Il paziente è stato ricoverato per",
+        clean,
+        flags=re.IGNORECASE,
+    )
+    clean = re.sub(
+        r"Durante il ricovero sono riportate procedure o interventi codificati:\s*",
+        "Nel corso del ricovero è stata eseguita ",
+        clean,
+        flags=re.IGNORECASE,
+    )
+    clean = _remove_metadata_fragments(clean)
+    if generation_mode == "extended_narrative":
+        full_rewrite = _rewrite_extended_narrative_sentence(_normalize_common_clinical_abbreviations(clean))
+        if full_rewrite != _ensure_sentence(_normalize_common_clinical_abbreviations(clean)):
+            clean = full_rewrite
+        elif _looks_like_unreformulated_raw_note(clean):
+            return MISSING_NARRATIVE
+    clean = _remove_prescriptive_sentences_for_narrative(clean, generation_mode)
+    clean = _rewrite_narrative_sentences(_style_sentences(clean, max_sentences=12), generation_mode)
+    clean = _dedupe_sentences(clean)
+    clean_text = " ".join(clean) if clean else clean_clinical_note_for_narrative(text)
+    clean_text = re.sub(r"\s+", " ", clean_text).strip(" ;,")
+    clean_text = _remove_immediate_label_repetitions(clean_text)
+    clean_text = _remove_immediate_narrative_repetitions(clean_text)
+    if _looks_like_unreformulated_raw_note(clean_text):
+        return MISSING_NARRATIVE
+    clean_text = _append_exitus_closure_if_needed(clean_text, structured_values, generation_mode)
+    clean_text = _cleanup_final_narrative_text(clean_text)
+    return _ensure_sentence(clean_text.strip(" ;,"))
+
+
+def _cleanup_final_narrative_text(text: str) -> str:
+    clean = str(text or "")
+    clean = re.sub(r"\bSi\b", "Sì", clean)
+    clean = re.sub(r"\bEta\b", "Età", clean)
+    clean = re.sub(r"\bnecessita\b", "necessità", clean)
+    clean = re.sub(r"\s+([,.;:])", r"\1", clean)
+    sentences = _dedupe_sentences(_style_sentences(clean, max_sentences=16))
+    if sentences:
+        clean = " ".join(sentences)
+    if clean and not clean.endswith((".", "!", "?")):
+        parts = re.split(r"(?<=[.!?])\s+", clean)
+        if len(parts) > 1:
+            clean = " ".join(parts[:-1])
+    return re.sub(r"\s+", " ", clean).strip(" ;,")
+
+
+def _remove_immediate_label_repetitions(text: str) -> str:
+    clean = str(text or "")
+    clean = re.sub(
+        r"\b(ECG|Ecocardiogramma|Elettrocardiogramma|RX|TAC|RMN)\s*:\s*(?:\1\s*:\s*)+",
+        r"\1: ",
+        clean,
+        flags=re.IGNORECASE,
+    )
+    clean = re.sub(
+        r"^\s*([^:.;\n]{2,40})\s*:\s*\1\s*:\s*",
+        r"\1: ",
+        clean,
+        flags=re.IGNORECASE,
+    )
+    return re.sub(r"\s+", " ", clean).strip()
+
+
+def _remove_immediate_narrative_repetitions(text: str) -> str:
+    clean = str(text or "")
+    clean = re.sub(
+        r"\bDurante la degenza,\s+la degenza\s+((?:e|è|Ã¨)\s+stata\s+caratterizzata\s+da)",
+        r"La degenza \1",
+        clean,
+        flags=re.IGNORECASE,
+    )
+    clean = re.sub(
+        r"\bDurante la degenza,\s+durante la degenza\b",
+        "Durante la degenza",
+        clean,
+        flags=re.IGNORECASE,
+    )
+    clean = re.sub(
+        r"\bNel corso del ricovero,\s+nel corso del ricovero\b",
+        "Nel corso del ricovero",
+        clean,
+        flags=re.IGNORECASE,
+    )
+    return re.sub(r"\s+", " ", clean).strip()
+
+
+def _procedure_phrase(procedures: str) -> str:
+    value = procedures.strip()
+    parts = [part.strip() for part in value.split(" - ") if part.strip()]
+    if len(parts) >= 3 and re.fullmatch(r"\d{4}-\d{2}-\d{2}", parts[0]) and re.fullmatch(r"[\d.]+", parts[1]):
+        value = " - ".join(parts[2:])
+    return _lower_initial(value.rstrip("."))
+
+
+def _remove_metadata_fragments(text: str) -> str:
+    lines = []
+    for raw_line in str(text or "").splitlines():
+        line = raw_line.strip()
+        if re.match(r"^(source_file|note_datetime|entry_index|event_code|score|score_reason|text)\s*:", line, flags=re.IGNORECASE):
+            continue
+        lines.append(line)
+    return " ".join(lines)
+
+
+def _remove_prescriptive_sentences_for_narrative(text: str, generation_mode: str | None) -> str:
+    if generation_mode not in {"short_narrative", "extended_narrative", "history_narrative"}:
+        return text
+    sentences = [
+        sentence
+        for sentence in _style_sentences(text, max_sentences=12)
+        if not _is_prescriptive_sentence(sentence)
+    ]
+    return " ".join(sentences) if sentences else text
+
+
+def _rewrite_narrative_sentences(sentences: list[str], generation_mode: str | None) -> list[str]:
+    rewritten: list[str] = []
+    for sentence in sentences:
+        clean = _normalize_common_clinical_abbreviations(sentence)
+        if generation_mode == "extended_narrative":
+            clean = _rewrite_extended_narrative_sentence(clean)
+        elif generation_mode == "short_narrative":
+            clean = _rewrite_short_narrative_sentence(clean)
+        elif generation_mode == "history_narrative":
+            clean = _rewrite_history_narrative_sentence(clean)
+        if clean and not _looks_like_unreformulated_raw_note(clean):
+            rewritten.extend(_split_long_sentence(clean))
+    return rewritten
+
+
+def _normalize_common_clinical_abbreviations(text: str) -> str:
+    clean = re.sub(r"\bpz\b", "paziente", text, flags=re.IGNORECASE)
+    clean = re.sub(r"\bPz\b", "paziente", clean)
+    clean = re.sub(r"\bcpap\b", "CPAP", clean, flags=re.IGNORECASE)
+    clean = re.sub(r"\bniv\b", "NIV", clean, flags=re.IGNORECASE)
+    return re.sub(r"\s+", " ", clean).strip()
+
+
+def _rewrite_extended_narrative_sentence(sentence: str) -> str:
+    normalized = sentence.casefold()
+    if (
+        any(term in normalized for term in ("agitato", "agitazione", "rimuoversi il casco", "rimuovere il casco"))
+        and any(term in normalized for term in ("cpap", "niv", "supporto ventilatorio", "casco"))
+    ):
+        if any(term in normalized for term in ("midazolam", "sedazione", "sedat", "boli")):
+            return (
+                "La degenza è stata caratterizzata da episodi di agitazione notturna con difficoltà a mantenere "
+                "il supporto ventilatorio, gestiti con sedazione secondo le note cliniche."
+            )
+        return "La degenza è stata caratterizzata da episodi di agitazione con difficoltà a mantenere il supporto ventilatorio."
+    sentence = re.sub(r"\bpraticati durante la notte\s+\d+\s+boli?\s+da\s+[\d,.]+\s*mg\s+di\s+\w+", "gestiti con sedazione", sentence, flags=re.IGNORECASE)
+    sentence = re.sub(r"\baumentata la velocit[àa] di infusione[^.]*", "adeguando il supporto sedativo secondo le note cliniche", sentence, flags=re.IGNORECASE)
+    sentence = re.sub(r"\bha pi[ùu] volte provato a\s+", "ha presentato difficoltà a ", sentence, flags=re.IGNORECASE)
+    sentence = re.sub(r"\bpaziente durante la notte\s+", "Durante la notte il paziente ", sentence, flags=re.IGNORECASE)
+    return _ensure_sentence(sentence)
+
+
+def _rewrite_short_narrative_sentence(sentence: str) -> str:
+    sentence = re.sub(r"\bpaziente\s+all'?ingresso\b", "All'ingresso il paziente", sentence, flags=re.IGNORECASE)
+    return _ensure_sentence(sentence)
+
+
+def _rewrite_history_narrative_sentence(sentence: str) -> str:
+    if not sentence.casefold().startswith(("in anamnesi", "anamnesi", "storia")):
+        return _ensure_sentence(sentence)
+    return _ensure_sentence(sentence)
+
+
+def _looks_like_unreformulated_raw_note(sentence: str) -> bool:
+    normalized = sentence.casefold()
+    raw_patterns = (
+        "si eseguono",
+        "si esegue ega",
+        "praticati durante la notte",
+        "ha più volte provato a",
+        "ha piu volte provato a",
+        "aumentata la velocità di infusione",
+        "aumentata la velocita di infusione",
+        "note grezze",
+        "dettagli di diario",
+    )
+    return any(pattern in normalized for pattern in raw_patterns)
+
+
+def _split_long_sentence(sentence: str, max_words: int = 34) -> list[str]:
+    words = sentence.split()
+    if len(words) <= max_words:
+        return [_ensure_sentence(sentence)]
+    parts = re.split(r",\s+|;\s+", sentence)
+    if len(parts) <= 1:
+        return [_ensure_sentence(sentence)]
+    output: list[str] = []
+    current: list[str] = []
+    for part in parts:
+        candidate = " ".join(current + [part]).strip()
+        if len(candidate.split()) > max_words and current:
+            output.append(_ensure_sentence(" ".join(current)))
+            current = [part]
+        else:
+            current.append(part)
+    if current:
+        output.append(_ensure_sentence(" ".join(current)))
+    return output
+
+
+def _style_sentences(text: str, max_sentences: int = 12) -> list[str]:
+    clean = re.sub(r"\s+", " ", str(text or "")).strip()
+    if not clean:
+        return []
+    parts = re.split(r"(?<=[.!?;])\s+", clean)
+    sentences: list[str] = []
+    for part in parts:
+        candidate = part.strip(" -;,")
+        if len(candidate) >= 12:
+            sentences.append(_ensure_sentence(candidate.rstrip(";")))
+            if len(sentences) >= max_sentences:
+                break
+    return sentences
+
+
+def _append_exitus_closure_if_needed(
+    text: str,
+    structured_values: dict[str, str] | None,
+    generation_mode: str | None,
+) -> str:
+    if generation_mode != "extended_narrative" or not structured_values or not _is_deceased_structured_status(structured_values):
+        return text
+    normalized = text.casefold()
+    if "exitus" in normalized or "decesso" in normalized:
+        return text
+    return _ensure_sentence(text) + " Nonostante la gestione intensiva, l'evento si è concluso con exitus."
 
 
 def _usable_structured_reason(section_key: str, structured_values: dict[str, str]) -> str:
@@ -384,6 +1017,30 @@ def _lower_initial(text: str) -> str:
 
 def _postprocess_reason_for_admission(text: str) -> str:
     cleaned = clean_clinical_note_for_narrative(text)
+    cleaned = re.sub(
+        r"\bIl ricovero\s+in\s+U\s*T\s*I\s*C\s+(?:e|Ã¨|ÃƒÂ¨|è)\s+pertanto correlato[^.]*\.?",
+        "Il ricovero è pertanto correlato alla necessità di gestione ospedaliera specialistica del quadro clinico acuto.",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
+    cleaned = re.sub(
+        r"\bIl ricovero\s+in\s+U\s*T\s*I\s*C\s+(?:e|Ã¨|ÃƒÂ¨|è)\s+stato motivato da\b",
+        "Il ricovero è stato motivato da",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
+    cleaned = re.sub(
+        r"\bIl ricovero\s+(?:e|è|Ã¨)\s+stato motivato da\s+Ricovero\s+per\s+",
+        "Il ricovero è stato motivato da ",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
+    cleaned = re.sub(
+        r"\bIl ricovero\s+(?:e|è|Ã¨)\s+stato motivato da\s+Ricovero\b",
+        "Il ricovero",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
     cleaned = re.sub(r",?\s*e\s+successivo\s+decorso\s+critico", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r",?\s*successivo\s+decorso\s+critico", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\bDalle evidenze iniziali risultano\b\s*", "", cleaned, flags=re.IGNORECASE)
@@ -407,6 +1064,82 @@ def _remove_operational_fragments(text: str) -> str:
         if part.strip(" .;") and not _is_operational_only_sentence(part)
     ]
     return "; ".join(parts).strip()
+
+
+def _is_course_sentence(sentence: str) -> bool:
+    normalized = sentence.casefold()
+    return any(
+        term in normalized
+        for term in (
+            "evoluzione",
+            "decorso",
+            "durante",
+            "degenza",
+            "successivamente",
+            "progressivo",
+            "miglioramento",
+            "peggioramento",
+            "compenso",
+            "stabilizzazione",
+            "monitoraggio",
+        )
+    )
+
+
+def _is_prescriptive_sentence(sentence: str) -> bool:
+    normalized = sentence.casefold()
+    return any(term in normalized for term in ("terapia alla dimissione", "follow-up", "follow up", "raccomanda", "indicazioni", "controllo ambulatoriale"))
+
+
+def _is_history_sentence(sentence: str) -> bool:
+    normalized = sentence.casefold()
+    return any(
+        term in normalized
+        for term in (
+            "anamnesi",
+            "pregresso",
+            "pregressa",
+            "storia",
+            "cardiopatia",
+            "cabg",
+            "ptca",
+            "icd",
+            "fibrillazione atriale",
+            "ima",
+            "angina",
+        )
+    )
+
+
+def _is_history_exclusion_sentence(sentence: str) -> bool:
+    normalized = sentence.casefold()
+    return any(
+        term in normalized
+        for term in (
+            "motivo del ricovero",
+            "ingresso in sala",
+            "procedura urgente",
+            "shock",
+            "fase acuta",
+            "terapia",
+            "follow-up",
+            "follow up",
+            "raccomanda",
+            "indicazioni",
+        )
+    )
+
+
+def _dedupe_sentences(sentences: list[str]) -> list[str]:
+    deduped: list[str] = []
+    seen: set[str] = set()
+    for sentence in sentences:
+        marker = _normalize_fact(sentence)
+        if marker in seen:
+            continue
+        seen.add(marker)
+        deduped.append(sentence)
+    return deduped
 
 
 def _normalize_fact(text: str) -> str:
@@ -592,12 +1325,12 @@ def _extract_meaningful_sentences(text: str, max_sentences: int = 2) -> list[str
     clean = re.sub(r"\s+", " ", text).strip()
     if not clean:
         return []
-    parts = re.split(r"(?<=[.!?;])\s+", clean)
+    parts = re.split(r"(?<=[.!?;])\s+|(?<=[a-zA-Z])\s+(?=[A-Z][a-z])", clean)
     sentences: list[str] = []
     for part in parts:
-        candidate = part.strip(" -")
+        candidate = part.strip(" -;,")
         if len(candidate) >= 20:
-            sentence = candidate if candidate.endswith((".", ";")) else candidate + "."
+            sentence = candidate if candidate.endswith((".", "!", "?")) else candidate.rstrip(";") + "."
             sentences.append(sentence)
             if len(sentences) >= max_sentences:
                 break

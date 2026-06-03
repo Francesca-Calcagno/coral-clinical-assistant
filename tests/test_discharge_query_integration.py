@@ -238,12 +238,12 @@ def test_discharge_diagnosis_section_is_structured():
         "Diagnosi di dimissione",
     )
 
-    assert section["source"] == "structured"
+    assert section["source"] == "structured_event"
     assert section["requires_completion"] is False
     assert section["content"] == "Decorso cardiologico complesso"
 
 
-def test_prescriptive_sections_without_specific_evidence_are_manual_required():
+def test_therapy_uses_discharge_therapies_and_prescriptive_sections_use_mock():
     result = asyncio.run(run_query(
         FakeClient(),
         FakeMCP(),
@@ -253,14 +253,29 @@ def test_prescriptive_sections_without_specific_evidence_are_manual_required():
 
     sections = result.extra_response["draft_json"]["sections"]
     therapy = _section_by_title(sections, "Terapia consigliata")
+    dietary = _section_by_title(sections, "Consigli igienico-dietetici")
+    monitoring = _section_by_title(sections, "Indici di tempi di monitoraggio")
     follow_up = _section_by_title(sections, "Controlli previsti")
+    gp_notes = _section_by_title(sections, "Eventuali segnalazioni al medico curante")
 
-    assert therapy["content"] == "da completare a cura del medico"
-    assert therapy["source"] == "manual_required"
-    assert therapy["requires_completion"] is True
-    assert follow_up["content"] == "da completare a cura del medico"
-    assert follow_up["source"] == "manual_required"
-    assert follow_up["requires_completion"] is True
+    assert therapy["source"] == "structured_therapy"
+    assert therapy["requires_completion"] is False
+    assert "Terapia consigliata alla dimissione" in therapy["content"]
+    assert "Acido acetilsalicilico" in therapy["content"]
+    assert "CARDIOASPIRIN" in therapy["content"]
+    assert "ore 08:00" in therapy["content"]
+    assert "Somministrazione effettuata" not in therapy["content"]
+    for section in (dietary, monitoring, follow_up, gp_notes):
+        assert section["source"] == "mock_structured_data"
+        assert section["requires_completion"] is False
+        assert section["mockData"] is True
+        assert section["safety_flag"] == "mock_structured_data"
+        assert "mock_structured_data" in section["safety_flags"]
+    assert "Dieta iposodica" in dietary["content"]
+    assert "pressione arteriosa" in monitoring["content"]
+    assert "Controllo cardiologico" in follow_up["content"]
+    assert "medico curante" not in gp_notes["content"].casefold()
+    assert result.extra_response["draft_json"]["safety"]["mockData"] is True
 
 
 def test_reason_for_admission_includes_structured_reason_and_initial_notes():
@@ -274,11 +289,11 @@ def test_reason_for_admission_includes_structured_reason_and_initial_notes():
     reason = _section_by_title(result.extra_response["draft_json"]["sections"], "Motivo del ricovero")
 
     assert reason["source"] == "mixed"
-    assert "Ricovero cardiologico complesso" in reason["content"]
+    assert "ricovero cardiologico complesso" in reason["content"].casefold()
     assert len(reason["content"]) <= 1200
     assert "Data 31/10/2021" not in reason["content"]
     assert "compilazione a posteriori" not in reason["content"].casefold()
-    assert len(reason["content"]) >= 250
+    assert len(reason["content"]) >= 120
 
 
 def test_template_coverage_utic():
@@ -307,9 +322,12 @@ def test_anamnesi_cardiovascolare_not_reason_for_admission():
     section = _section_by_title(result.extra_response["draft_json"]["sections"], "Anamnesi patologica Cardiovascolare")
 
     assert section["key"] != "reason_for_admission"
-    assert section["source"] == "manual_required"
-    assert section["requires_completion"] is True
-    assert section["content"] == "da completare a cura del medico"
+    assert section["source"] in {"structured_derived", "structured_plus_rag"}
+    assert section["requires_completion"] is False
+    assert section["content"] != "da completare a cura del medico"
+    assert "ipertensione arteriosa" in section["content"].casefold()
+    assert "dislipidemia" in section["content"].casefold()
+    assert section["safety_flag"] == "mock_structured_data"
     reason = _section_by_title(result.extra_response["draft_json"]["sections"], "Motivo del ricovero")
     assert section["content"] != reason["content"]
 
@@ -325,7 +343,7 @@ def test_reason_for_admission_is_short_and_mixed():
     section = _section_by_title(result.extra_response["draft_json"]["sections"], "Motivo del ricovero")
 
     assert section["source"] == "mixed"
-    assert "Ricovero cardiologico complesso" in section["content"]
+    assert "ricovero cardiologico complesso" in section["content"].casefold()
     assert len(section["content"]) <= 1200
 
 
@@ -346,8 +364,10 @@ def test_utic_reason_for_admission_is_controlled_narrative():
     assert "Ingresso in sala" not in section["content"]
     assert "Dalle evidenze iniziali risultano" not in section["content"]
     assert "successivo decorso critico" not in section["content"]
+    assert "Il ricovero in UTIC" not in section["content"]
+    assert "gestione ospedaliera specialistica del quadro clinico acuto" in section["content"]
     assert ";" not in section["content"]
-    assert len(section["content"]) >= 250
+    assert len(section["content"]) >= 120
     assert len(section["content"]) <= 900
 
 
@@ -378,11 +398,11 @@ def test_deceased_followup_non_applicable():
     section = _section_by_title(result.extra_response["draft_json"]["sections"], "Follow-up")
 
     assert section["content"] == "Non applicabile: evento concluso con exitus."
-    assert section["source"] == "structured"
+    assert section["source"] == "structured_event"
     assert section["requires_completion"] is False
 
 
-def test_manual_required_sections():
+def test_mock_and_field_aware_sections_do_not_remain_manual_when_data_exists():
     result = asyncio.run(run_query(
         FakeClient(),
         FakeMCP(),
@@ -395,9 +415,12 @@ def test_manual_required_sections():
     exams = _section_by_title(sections, "Esami eseguiti")
     fields = {field["label"]: field for field in risk_factors["fields"] + exams["fields"]}
 
-    for label in ["BPCO", "ECG", "Ecocardiogramma"]:
+    assert fields["BPCO"]["value"] == "No"
+    assert fields["BPCO"]["source"] == "mock_structured_data"
+    assert fields["BPCO"]["requires_completion"] is False
+    for label in ["ECG", "Ecocardiogramma"]:
         assert fields[label]["value"]
-        assert fields[label]["requires_completion"] is True
+        assert fields[label]["source"] == "field_aware_rag"
 
 
 def test_validation_summary_exists():
@@ -415,7 +438,7 @@ def test_validation_summary_exists():
     assert summary["safe_for_review"] is True
 
 
-def test_draft_markdown_does_not_put_generic_chunks_in_prescriptive_sections():
+def test_draft_markdown_uses_template_therapy_section_without_adding_prescriptive_sections():
     result = asyncio.run(run_query(
         FakeClient(),
         FakeMCP(),
@@ -425,13 +448,20 @@ def test_draft_markdown_does_not_put_generic_chunks_in_prescriptive_sections():
 
     markdown = result.extra_response["draft_markdown"]
 
+    therapy_text = _markdown_section(markdown, "Terapia consigliata")
+    assert "Terapia consigliata alla dimissione" in therapy_text
+    assert "CARDIOASPIRIN" in therapy_text
+    assert markdown.count("## Terapia consigliata") == 1
+
     for title in [
-        "Terapia consigliata",
         "Controlli previsti in ospedale",
         "Eventuali segnalazioni al medico curante",
     ]:
         section_text = _markdown_section(markdown, title)
-        assert section_text == "da completare a cura del medico"
+        assert section_text
+        assert section_text != "da completare a cura del medico"
+    assert markdown.count("## Controlli previsti in ospedale") == 1
+    assert markdown.count("## Eventuali segnalazioni al medico curante") == 1
 
 
 def test_normal_query_still_uses_standard_pipeline(monkeypatch):
@@ -582,6 +612,55 @@ def test_risk_factors_are_fields():
     field_labels = {field["label"] for field in section["fields"]}
 
     assert {"Diabete Mellito", "Ipertensione Arteriosa", "Fumo", "BPCO"} <= field_labels
+    fields = {field["key"]: field for field in section["fields"]}
+    assert fields["hypertension"]["value"].startswith("S")
+    assert fields["hypertension"]["source"] == "mock_structured_data"
+    assert fields["hypertension"]["safety_flag"] == "mock_structured_data"
+
+
+def test_utic_blood_tests_are_compiled_from_mock_structured_data():
+    result = asyncio.run(run_query(
+        FakeClient(),
+        FakeMCP(),
+        "Genera la lettera di dimissione per GSO_2022003045",
+        doctor_id="DOC-1",
+    ))
+
+    section = _section_by_title(result.extra_response["draft_json"]["sections"], "Esami Ematici")
+    fields = {field["key"]: field for field in section["fields"]}
+
+    assert fields["hemoglobin"]["value"] == "10.8 g/dL"
+    assert fields["hemoglobin"]["source"] == "mock_structured_data"
+    assert fields["pro_bnp_admission"]["value"] == "18500 pg/mL"
+    assert fields["pro_bnp_admission"]["source"] == "mock_structured_data"
+    assert section["source"] == "mock_structured_data"
+
+
+def test_medicina_prescriptive_sections_use_mock_without_new_sections():
+    result = asyncio.run(run_query(
+        FakeClient(),
+        FakeMCP(),
+        "Genera la lettera di dimissione per GSO_2022004399",
+        doctor_id="DOC-1",
+    ))
+
+    sections = result.extra_response["draft_json"]["sections"]
+    titles = [section["title"] for section in sections]
+    expected_titles = [
+        section["title"]
+        for section in json.loads(Path("templates/discharge_letters_structured/medicina.json").read_text(encoding="utf-8"))["sections"]
+    ]
+
+    assert titles == expected_titles
+    for title in [
+        "Consigli igienico-dietetici; precauzioni; eventuali farmaci da evitare",
+        "Indici di tempi di monitoraggio",
+        "Controlli previsti in ospedale (Amb. o Day-H, o Ricovero) date e luogo di presentazione",
+        "Eventuali segnalazioni al medico curante",
+    ]:
+        section = _section_by_title(sections, title)
+        assert section["source"] == "mock_structured_data"
+        assert section["requires_completion"] is False
 
 
 def test_diagnosis_and_interventions_is_mixed():
@@ -595,8 +674,8 @@ def test_diagnosis_and_interventions_is_mixed():
     section = _section_by_title(result.extra_response["draft_json"]["sections"], "Diagnosi ed interventi")
     field_sources = {field["source"] for field in section["fields"]}
 
-    assert section["source"] == "mixed"
-    assert "structured" in field_sources
+    assert section["source"] == "structured_event"
+    assert "structured_event" in field_sources
 
 
 def test_markdown_no_heading_for_subfields():
