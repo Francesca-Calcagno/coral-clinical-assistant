@@ -238,6 +238,30 @@ def test_cardiovascular_history_keeps_prior_history_only():
     assert "inotrop" not in narrative.casefold()
 
 
+def test_cleanup_final_narrative_text_removes_truncated_and_yes_no_sentences():
+    cleaned = discharge_narrative_synthesizer._cleanup_final_narrative_text(
+        "Il decorso ha richiesto supporto respiratorio. ulteriore miglioramento in paziente che rifiuta tracheostomia. "
+        "Sì richiede consulenza specialistica. Il quadro clinico era complesso da."
+    )
+
+    assert "Il decorso ha richiesto supporto respiratorio." in cleaned
+    assert "ulteriore miglioramento" not in cleaned
+    assert "Sì richiede" not in cleaned
+    assert not cleaned.endswith("da.")
+    assert not cleaned.endswith("di.")
+
+
+def test_cardiovascular_history_excludes_current_event_acute_diagnosis_without_history_cue():
+    narrative = discharge_narrative_synthesizer._synthesize_cardiovascular_history_rule_based(
+        "Infarto miocardico acuto in corso. Anamnesi cardiovascolare: ipertensione arteriosa in trattamento.",
+        "Anamnesi cardiovascolare",
+    )
+
+    assert narrative is not None
+    assert "ipertensione arteriosa" in narrative.casefold()
+    assert "infarto miocardico acuto" not in narrative.casefold()
+
+
 def test_history_narrative_generation_mode_works_for_non_hardcoded_key():
     evidence = _target_evidence(
         "prior_cardio_story",

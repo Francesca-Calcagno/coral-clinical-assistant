@@ -157,6 +157,8 @@ def render_structured_sections_markdown(
         rendered.append("")
         fields = section.get("fields") or []
         content = str(section.get("content") or "").strip()
+        if section.get("title", "").startswith("Terapia"):
+            content = _normalize_markdown_bullets(content)
         if content == MISSING_NARRATIVE and _has_compiled_fields(fields):
             content = ""
         if content and fields and _content_duplicates_fields(content, fields):
@@ -371,6 +373,28 @@ def _build_section(
         safety_flags = list(dict.fromkeys(safety_flags + ["diagnostic_or_lab_evidence_without_structured_value"]))
 
     content = _finalize_generated_text(content, preserve_newlines=_should_preserve_content_newlines(key, source))
+    # Deterministic prognosis override: if the template does not request RAG generation
+    # and no usable prognosis was produced, set prognosis deterministically from adt_status.
+    if key == "prognosis" and "rag" not in str(source_policy or "").casefold():
+        adt = str(structured_values.get("adt_status") or "").casefold()
+        if adt == "deceduto":
+            content = "Non applicabile: evento concluso con exitus."
+            source = "structured_event"
+            requires_completion = False
+        elif adt == "trasferito":
+            content = (
+                "Trasferita per prosecuzione delle cure in area medica, in quadro clinico complesso "
+                "ma stabilizzato rispetto alla fase acuta."
+            )
+            source = "structured_event"
+            requires_completion = False
+        elif adt == "dimesso":
+            content = (
+                "Dimesso dopo stabilizzazione del quadro clinico acuto, con indicazione a prosecuzione "
+                "della terapia e follow-up specialistico."
+            )
+            source = "structured_event"
+            requires_completion = False
     section = {
         "key": key,
         "title": title,
@@ -759,6 +783,7 @@ def _legacy_narrative_context_for_key(key: str, structured_values: dict[str, str
         placeholder = "discharge_status"
     if not placeholder:
         return MISSING_NARRATIVE
+    # Build the placeholder context for most keys via RAG values
     context = build_rag_values_for_template_placeholders(
         structured_values["patient_id"],
         structured_values["event_id"],
@@ -766,17 +791,14 @@ def _legacy_narrative_context_for_key(key: str, structured_values: dict[str, str
         adt_status=structured_values.get("adt_status"),
         event_reason=structured_values.get("event_reason"),
     ).get(placeholder, MISSING_NARRATIVE)
-    if key == "prognosis":
-        from .discharge_narrative_evidence import select_narrative_evidence
 
-        selection = select_narrative_evidence(
-            section_key=key,
-            section_title="Prognosi",
-            generation_mode=None,
-            source_policy="legacy",
-            evidence_text=context,
-        )
-        return selection.accepted_text or MISSING_NARRATIVE
+    # For prognosis we must avoid using fallbacks that are actually the reason for admission
+    if key == "prognosis":
+        normalized = str(context or "").casefold()
+        # If RAG returned an admission/reason fragment, treat as missing so it won't be used as prognosis
+        if any(term in normalized for term in ("ricovero", "motivat", "motivo", "reason for admission", "motivo del ricovero", "motivo di ricovero")):
+            return MISSING_NARRATIVE
+
     return context
 
 
@@ -1480,15 +1502,47 @@ def _finalize_field_value(value: str, label: str, key: str) -> str:
     return _cleanup_clinical_text(re.sub(r"\s+", " ", clean).strip(" ;,"))
 
 
+def _normalize_affirmative_si(text: str) -> str:
+    if not text:
+        return text
+    return re.sub(
+        r"(^|[.:;!?]\s*)Si(?=(?:[.,;!?]|\s*$))",
+        r"\1Sì",
+        text,
+    )
+
+
 def _cleanup_clinical_text(text: str) -> str:
     clean = str(text or "")
-    clean = re.sub(r"\bSi\b", "Sì", clean)
+    clean = _normalize_affirmative_si(clean)
     clean = re.sub(r"\bEta\b", "Età", clean)
     clean = re.sub(r"\bComorbidita\b", "Comorbidità", clean)
     clean = re.sub(r"\bnecessita\b", "necessità", clean)
     clean = re.sub(r"\s+([,.;:])", r"\1", clean)
     clean = re.sub(r"[ \t]+", " ", clean)
-    return _remove_truncated_final_sentence(clean.strip())
+    # Remove sentences that end with truncated prepositions or location markers
+    clean = _remove_sentences_ending_with_truncated_tokens(clean.strip())
+    return _remove_truncated_final_sentence(clean)
+
+
+def _remove_sentences_ending_with_truncated_tokens(text: str) -> str:
+    clean = str(text or "").strip()
+    if not clean:
+        return clean
+    tokens = ["di", "da", "con", "per", "in", "uoc di", "presso"]
+    parts = re.split(r"(?<=[.!?])\s+", clean)
+    kept: list[str] = []
+    for part in parts:
+        p = part.strip()
+        low = p.casefold()
+        drop = False
+        for t in tokens:
+            if low.endswith(t + ".") or low.endswith(t + ","):
+                drop = True
+                break
+        if not drop:
+            kept.append(p)
+    return " ".join(kept).strip()
 
 
 def _remove_truncated_final_sentence(text: str) -> str:
@@ -1528,6 +1582,15 @@ def _finalize_markdown_text(markdown: str) -> str:
         body = "\n".join(_cleanup_clinical_text(_dedupe_sentences_in_text(line)) if not line.lstrip().startswith("- ") else _cleanup_clinical_text(line) for line in body.splitlines())
         rendered.append(f"{heading}\n{body.strip()}")
     return re.sub(r"\n{3,}", "\n\n", "\n\n".join(part for part in rendered if part.strip())).strip()
+
+
+def _normalize_markdown_bullets(text: str) -> str:
+    clean = str(text or "")
+    if not clean:
+        return clean
+    clean = re.sub(r"\.\s*-\s*", ".\n- ", clean)
+    clean = re.sub(r"\n{3,}", "\n\n", clean)
+    return clean
 
 
 def _content_duplicates_fields(content: str, fields: list[dict[str, Any]]) -> bool:

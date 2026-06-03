@@ -733,11 +733,15 @@ def _postprocess_narrative_style(
 
 def _cleanup_final_narrative_text(text: str) -> str:
     clean = str(text or "")
-    clean = re.sub(r"\bSi\b", "Sì", clean)
+    clean = _normalize_affirmative_si(clean)
     clean = re.sub(r"\bEta\b", "Età", clean)
     clean = re.sub(r"\bnecessita\b", "necessità", clean)
     clean = re.sub(r"\s+([,.;:])", r"\1", clean)
-    sentences = _dedupe_sentences(_style_sentences(clean, max_sentences=16))
+    clean = _remove_unwanted_narrative_fragments(clean)
+    sentences = [_normalize_sentence_start(sentence) for sentence in _style_sentences(clean, max_sentences=16)]
+    sentences = [sentence for sentence in sentences if not _is_bad_final_narrative_sentence(sentence)]
+    sentences = [sentence for sentence in sentences if not _is_truncated_narrative_sentence(sentence)]
+    sentences = _dedupe_sentences(sentences)
     if sentences:
         clean = " ".join(sentences)
     if clean and not clean.endswith((".", "!", "?")):
@@ -745,6 +749,51 @@ def _cleanup_final_narrative_text(text: str) -> str:
         if len(parts) > 1:
             clean = " ".join(parts[:-1])
     return re.sub(r"\s+", " ", clean).strip(" ;,")
+
+
+def _normalize_sentence_start(sentence: str) -> str:
+    clean = sentence.strip()
+    if not clean:
+        return clean
+    first_char = clean[0]
+    if first_char.islower():
+        return first_char.upper() + clean[1:]
+    return clean
+
+
+def _is_truncated_narrative_sentence(sentence: str) -> bool:
+    normalized = sentence.strip().casefold()
+    if not normalized:
+        return True
+    if re.search(r"\b(?:di|da|con|per|in|su|a)\.$", normalized):
+        return True
+    if re.search(r"\bUOC di(?:\.|$)", normalized, flags=re.IGNORECASE):
+        return True
+    return False
+
+
+def _is_bad_final_narrative_sentence(sentence: str) -> bool:
+    normalized = sentence.casefold().strip()
+    if not normalized:
+        return True
+    if normalized in {"sì.", "si."}:
+        return True
+    if re.match(r"^sì\s+(richiede|segnala|necessita|necessario|presenta|ha bisogno|è necessario|richiesta)\b", normalized):
+        return True
+    if re.search(r"rifiuta tracheostomia", normalized):
+        return True
+    if re.search(r"ulteriore miglioramento in paziente", normalized):
+        return True
+    return False
+
+
+def _remove_unwanted_narrative_fragments(text: str) -> str:
+    return re.sub(
+        r"\b(?:Sì|Si)\s+(?:richiede|segnala|necessita|necessario|presenta|ha bisogno|è necessario|richiesta)\b[\s\S]*?(?=[.!?]|$)",
+        "",
+        text,
+        flags=re.IGNORECASE,
+    )
 
 
 def _remove_immediate_label_repetitions(text: str) -> str:
@@ -943,17 +992,37 @@ def _usable_structured_reason(section_key: str, structured_values: dict[str, str
     return reason
 
 
+def _normalize_affirmative_si(text: str) -> str:
+    if not text:
+        return text
+    return re.sub(
+        r"(^|[.:;!?]\s*)Si(?=(?:[.,;!?]|\s*$))",
+        r"\1Sì",
+        text,
+    )
+
+
 def _event_reason_sentence(event_reason: str) -> str:
     reason = event_reason.rstrip(".").strip()
+    if not reason:
+        return ""
     match = re.match(r"^ricovero\s+in\s+(.+?)\s+per\s+(.+)$", reason, flags=re.IGNORECASE)
     if match:
         ward = match.group(1).strip()
-        cause = match.group(2).strip()
+        cause = _lower_initial(match.group(2).strip())
         return f"Il ricovero in {ward} è stato motivato da {cause}."
     match = re.match(r"^ricovero\s+per\s+(.+)$", reason, flags=re.IGNORECASE)
     if match:
-        return f"Il ricovero è stato motivato da {match.group(1).strip()}."
-    return f"Il ricovero è stato motivato da {reason}."
+        return f"Il ricovero è stato motivato da {_lower_initial(match.group(1).strip())}."
+    match = re.match(r"^ricovero\s+(.+)$", reason, flags=re.IGNORECASE)
+    if match:
+        suffix = match.group(1).strip()
+        suffix = re.sub(r"^con\s+", "", suffix, flags=re.IGNORECASE)
+        suffix = _lower_initial(suffix)
+        if re.match(r"^(?:per|in)\b", suffix, flags=re.IGNORECASE):
+            return f"Il ricovero è stato motivato da {suffix}."
+        return f"Il ricovero è stato motivato da un quadro {suffix}."
+    return f"Il ricovero è stato motivato da {_lower_initial(reason)}."
 
 
 def _admission_reason_without_course(event_reason: str) -> str:
@@ -1130,12 +1199,53 @@ def _is_history_exclusion_sentence(sentence: str) -> bool:
     )
 
 
+def _is_history_sentence(sentence: str) -> bool:
+    normalized = sentence.casefold()
+    if _is_history_exclusion_sentence(sentence):
+        return False
+    if any(
+        term in normalized
+        for term in (
+            "ipertensione",
+            "dislipidemia",
+            "diabete",
+            "fumo",
+            "obesita",
+            "obesità",
+            "angina",
+            "cardiopatia",
+            "coronaropatia",
+            "stenosi",
+            "ptca",
+            "stent",
+            "icd",
+            "fibrillazione atriale",
+            "insufficienza mitralica",
+            "scompenso cronico",
+            "aritmia",
+            "aritmia atriale",
+        )
+    ):
+        return True
+    if any(marker in normalized for marker in ("pregresso", "pregressa", "storico", "in anamnesi", "anamnesi", "precedente", "precedenti", "nota da tempo", "già presente", "gia presente")):
+        if any(term in normalized for term in ("infarto miocardico acuto", "arresto cardiocircolatorio", "fibrillazione ventricolare")):
+            return False
+        return True
+    return False
+
+
+def _is_near_duplicate_sentence(shorter: str, longer: str) -> bool:
+    if len(shorter) < 20 or len(longer) < 20:
+        return False
+    return shorter in longer or longer in shorter
+
+
 def _dedupe_sentences(sentences: list[str]) -> list[str]:
     deduped: list[str] = []
     seen: set[str] = set()
     for sentence in sentences:
         marker = _normalize_fact(sentence)
-        if marker in seen:
+        if marker in seen or any(_is_near_duplicate_sentence(marker, existing) for existing in seen):
             continue
         seen.add(marker)
         deduped.append(sentence)

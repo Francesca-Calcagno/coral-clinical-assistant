@@ -37,6 +37,20 @@ def test_prompt_contains_discharge_letter_instructions():
     assert "ambito ospedaliero specialistico" in prompt.casefold()
 
 
+def test_reason_for_admission_event_reason_is_rendered_as_full_sentence():
+    rendered = discharge_narrative_synthesizer._event_reason_sentence("Ricovero per shock cardiogeno")
+
+    assert rendered == "Il ricovero è stato motivato da shock cardiogeno."
+
+
+def test_normalize_affirmative_si_only_accents_boolean_yes_answers():
+    cleaned = discharge_narrative_synthesizer._normalize_affirmative_si(
+        "Si segnala dolore toracico. Si."
+    )
+
+    assert cleaned == "Si segnala dolore toracico. Sì."
+
+
 def test_section_llm_prompt_contains_role_evidence_and_constraints():
     prompt = discharge_narrative_synthesizer.build_narrative_section_llm_prompt(
         "ward_evolution",

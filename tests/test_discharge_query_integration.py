@@ -464,6 +464,38 @@ def test_draft_markdown_uses_template_therapy_section_without_adding_prescriptiv
     assert markdown.count("## Eventuali segnalazioni al medico curante") == 1
 
 
+def test_therapy_markdown_renders_each_drug_as_separate_bullet():
+    result = asyncio.run(run_query(
+        FakeClient(),
+        FakeMCP(),
+        "Genera la lettera di dimissione per GSO_2021008784",
+        doctor_id="DOC-1",
+    ))
+
+    therapy = _section_by_title(result.extra_response["draft_json"]["sections"], "Terapia consigliata")
+    markdown = result.extra_response["draft_markdown"]
+    therapy_text = _markdown_section(markdown, "Terapia consigliata")
+
+    assert therapy["source"] == "structured_therapy"
+    assert therapy["requires_completion"] is False
+    assert therapy_text.count("\n- ") >= 3
+    assert ". - " not in therapy_text
+
+    result_transfer = asyncio.run(run_query(
+        FakeClient(),
+        FakeMCP(),
+        "Genera la lettera di dimissione per GSO_2022004399",
+        doctor_id="DOC-1",
+    ))
+
+    transfer_markdown = result_transfer.extra_response["draft_markdown"]
+    transfer_text = _markdown_section(transfer_markdown, "Terapia consigliata")
+
+    assert "Terapia da proseguire al trasferimento" in transfer_text
+    assert transfer_text.count("\n- ") >= 3
+    assert ". - " not in transfer_text
+
+
 def test_normal_query_still_uses_standard_pipeline(monkeypatch):
     called = False
 
