@@ -72,3 +72,14 @@ def test_chronic_kidney_disease_matches_full_phrase():
 
     assert value == "Presente"
     assert source == "field_aware_rag"
+
+
+def test_diabetes_not_negated_by_unrelated_negation_earlier_in_sentence():
+    value, source = extract_clinical_field_value(
+        "risk_factors.diabetes",
+        {},
+        "Il paziente nega allergie note, presenta diabete mellito in trattamento.",
+    )
+
+    assert value == "Presente"
+    assert source == "field_aware_rag"

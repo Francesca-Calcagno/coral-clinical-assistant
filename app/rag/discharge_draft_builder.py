@@ -675,6 +675,15 @@ def _final_clinical_notes(patient_id: str, event_id: str, limit: int = 2) -> lis
         if chunk.get("metadata", {}).get("patient_id") == patient_id
         and chunk.get("metadata", {}).get("event_id") == event_id
     ]
+    chunks.sort(key=_chunk_temporal_key, reverse=True)
+    return [
+        {
+            "text": chunk.get("text", ""),
+            "metadata": chunk.get("metadata", {}),
+            "score": 1,
+        }
+        for chunk in chunks[:limit]
+    ]
 
 
 def _representative_clinical_notes(patient_id: str, event_id: str, limit: int = 3) -> list[dict[str, Any]]:
@@ -684,12 +693,6 @@ def _representative_clinical_notes(patient_id: str, event_id: str, limit: int = 
         if chunk.get("metadata", {}).get("patient_id") == patient_id
         and chunk.get("metadata", {}).get("event_id") == event_id
     ]
-
-
-def _representative_results(results: list[dict[str, Any]], limit: int = 3) -> list[dict[str, Any]]:
-    if len(results) <= limit:
-        return results
-    return [results[0], results[len(results) // 2], results[-1]]
     chunks.sort(key=_chunk_temporal_key)
     if len(chunks) <= limit:
         selected = chunks
@@ -703,15 +706,12 @@ def _representative_results(results: list[dict[str, Any]], limit: int = 3) -> li
         }
         for chunk in selected[:limit]
     ]
-    chunks.sort(key=_chunk_temporal_key, reverse=True)
-    return [
-        {
-            "text": chunk.get("text", ""),
-            "metadata": chunk.get("metadata", {}),
-            "score": 1,
-        }
-        for chunk in chunks[:limit]
-    ]
+
+
+def _representative_results(results: list[dict[str, Any]], limit: int = 3) -> list[dict[str, Any]]:
+    if len(results) <= limit:
+        return results
+    return [results[0], results[len(results) // 2], results[-1]]
 
 
 def _chunk_temporal_key(chunk: dict[str, Any]) -> tuple[int, str]:

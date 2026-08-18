@@ -9,7 +9,8 @@ from typing import Any
 
 import anthropic
 
-from .agent import mcp_result_to_text, mcp_tools_to_anthropic
+from .agent import call_mcp_tool_with_audit, mcp_tools_to_anthropic
+from .audit import audit_log
 from .department_queries import answer_department_occupancy_query
 from .discharge_intent import is_discharge_draft_request
 from .evaluator import build_quality_checks, compute_confidence
@@ -84,7 +85,34 @@ async def run_query(
     doctor_id: str | None = None,
     conversation_id: str = "default",
     emit_event: PipelineEventEmitter | None = None,
-) -> tuple[str, list[dict], int, str, float, list[str]]:
+) -> tuple[str, list[dict], int, str, float, list[str]] | PipelineResult:
+    """Esegue `_run_query` e registra nell'audit log richiesta ed esito finale,
+    indipendentemente da quale ramo interno ha prodotto la risposta."""
+    try:
+        result = await _run_query(client, mcp, question, doctor_id, conversation_id, emit_event)
+    except Exception:
+        audit_log(doctor_id, conversation_id, action_type="run_query", outcome="error")
+        raise
+
+    _, tool_calls, iterations, _, confidence, _ = result
+    audit_log(
+        doctor_id,
+        conversation_id,
+        action_type="run_query",
+        outcome="success",
+        detail={"iterations": iterations, "confidence": confidence, "tool_call_count": len(tool_calls)},
+    )
+    return result
+
+
+async def _run_query(
+    client: anthropic.AsyncAnthropic,
+    mcp: MCPClient,
+    question: str,
+    doctor_id: str | None,
+    conversation_id: str,
+    emit_event: PipelineEventEmitter | None,
+) -> tuple[str, list[dict], int, str, float, list[str]] | PipelineResult:
     """
     Esegue il loop agentico: il modello sceglie i tool MCP da invocare finché non
     produce una risposta finale (`stop_reason == "end_turn"`).
@@ -292,8 +320,15 @@ async def run_query(
 
             try:
                 await emit("status", "Sto consultando i dati clinici disponibili...", {"tool": block.name})
-                mcp_result = await mcp.call_tool(block.name, normalized)
-                text, is_error = mcp_result_to_text(mcp_result)
+                _, text, is_error = await call_mcp_tool_with_audit(
+                    mcp,
+                    block.name,
+                    normalized,
+                    doctor_id=doctor_id,
+                    conversation_id=conversation_id,
+                    patient_id=normalized.get("patient_id"),
+                    event_id=normalized.get("event_id") or normalized.get("eventId") or normalized.get("eventCode"),
+                )
                 if block.name == "search_patients_by_name" and not is_error:
                     search_decision = _search_patients_guardrail(text)
                     if search_decision is not None:
@@ -333,7 +368,19 @@ async def run_query(
 
         messages.append({"role": "user", "content": tool_results})
 
-    raise RuntimeError(f"Max iterations ({MAX_ITERATIONS}) reached without final answer")
+    answer = (
+        "Non sono riuscito a completare la richiesta con i dati disponibili. "
+        "Prova a riformulare la domanda in modo più specifico o fornisci un identificativo più preciso del paziente."
+    )
+    _save_memory(memory_key, messages, answer)
+    return (
+        answer,
+        tool_calls_log,
+        iteration,
+        last_model,
+        0.0,
+        ["Limite di iterazioni raggiunto senza risposta finale."],
+    )
 
 
 def clear_conversation_memory() -> None:

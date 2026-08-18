@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 from typing import Any, Awaitable, Callable
+import logging
 import re
 
 from app.agent import mcp_result_to_text
+from app.audit import audit_log
 from app.discharge_intent import extract_discharge_identifiers, extract_patient_name_candidate
 from app.rag.discharge_draft_builder import (
     EXITUS_INSTRUCTIONS,
@@ -30,6 +32,8 @@ from app.rag.structured_discharge_template import (
 from app.rag.template_section_mapping import infer_narrative_placeholder_from_section_title
 
 
+logger = logging.getLogger(__name__)
+
 DISCHARGE_MODEL = "discharge-draft-builder"
 CLARIFICATION_MESSAGE = (
     "Per generare la lettera di dimissione ho bisogno di un identificativo univoco "
@@ -51,8 +55,6 @@ async def handle_discharge_draft_request(
     mcp: Any | None = None,
     emit_event: PipelineEventEmitter | None = None,
 ) -> dict[str, Any]:
-    del doctor_id, conversation_id
-
     async def emit(event: str, message: str, metadata: dict[str, Any] | None = None) -> None:
         if emit_event is not None:
             await emit_event(event, message, metadata)
@@ -135,6 +137,15 @@ async def handle_discharge_draft_request(
                 structured_values=structured_values,
             )
         except Exception as exc:
+            logger.warning(
+                "Costruzione evidenze RAG field-aware fallita per patient_id=%s, event_id=%s "
+                "(event_code=%s): %s: %s. Fallback a RAG legacy patient-scoped.",
+                structured_values.get("patient_id"),
+                structured_values.get("event_id"),
+                structured_values.get("event_code"),
+                type(exc).__name__,
+                exc,
+            )
             field_evidence_error = str(exc)
         field_rag_summary = field_evidence_summary(field_evidence)
         uses_field_aware_rag = field_rag_summary["targets_with_evidence"] > 0
@@ -187,9 +198,18 @@ async def handle_discharge_draft_request(
         f"Bozza di lettera di dimissione generata per {structured_values['event_code']}. "
         "Usa draft_markdown per la visualizzazione e draft_json.sections per la modifica a sezioni."
     )
+    audit_log(
+        doctor_id,
+        conversation_id,
+        action_type="discharge_draft_generated",
+        patient_id=structured_values.get("patient_id"),
+        event_id=structured_values.get("event_id"),
+        outcome="success",
+        detail={"event_code": structured_values.get("event_code"), "department": structured_values.get("department")},
+    )
     return _response(
         final_markdown,
-        confidence=0.85,
+        confidence=draft_json["validation_summary"]["overall_confidence"],
         quality_checks=[
             "Workflow dimissione attivato.",
             "Dati strutturati recuperati da patients.json.",
@@ -613,7 +633,7 @@ def _build_validation_summary(sections: list[dict[str, Any]]) -> dict[str, Any]:
         "sections_manual_required": counts["manual_required"],
         "mockData": _uses_mock_structured_data(sections),
         "overall_confidence": overall,
-        "safe_for_review": True,
+        "safe_for_review": requires_completion == 0 and fields_requires_completion == 0,
     }
 
 

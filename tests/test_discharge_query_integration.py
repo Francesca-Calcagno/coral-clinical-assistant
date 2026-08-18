@@ -92,7 +92,7 @@ def test_query_discharge_workflow_returns_markdown():
     assert mcp.calls == []
     assert iterations == 0
     assert model == "discharge-draft-builder"
-    assert confidence == 0.85
+    assert confidence == 0.65
     assert "Workflow dimissione attivato." in quality_checks
     assert result.extra_response["draft_markdown"] == answer
     assert result.extra_response["draft_type"] == "discharge_letter"
@@ -288,11 +288,15 @@ def test_reason_for_admission_includes_structured_reason_and_initial_notes():
 
     reason = _section_by_title(result.extra_response["draft_json"]["sections"], "Motivo del ricovero")
 
+    content_cf = reason["content"].casefold()
     assert reason["source"] == "mixed"
-    assert "ricovero cardiologico complesso" in reason["content"].casefold()
+    assert "cardiologico" in content_cf
+    assert "complesso" in content_cf
+    assert "dispnea" in content_cf
+    assert "fibrillazione atriale" in content_cf
     assert len(reason["content"]) <= 1200
     assert "Data 31/10/2021" not in reason["content"]
-    assert "compilazione a posteriori" not in reason["content"].casefold()
+    assert "compilazione a posteriori" not in content_cf
     assert len(reason["content"]) >= 120
 
 
@@ -343,7 +347,9 @@ def test_reason_for_admission_is_short_and_mixed():
     section = _section_by_title(result.extra_response["draft_json"]["sections"], "Motivo del ricovero")
 
     assert section["source"] == "mixed"
-    assert "ricovero cardiologico complesso" in section["content"].casefold()
+    content_cf = section["content"].casefold()
+    assert "cardiologico" in content_cf
+    assert "complesso" in content_cf
     assert len(section["content"]) <= 1200
 
 

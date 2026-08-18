@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, suppress
@@ -20,6 +21,11 @@ from .pipeline import run_query
 from .schemas import QueryRequest, QueryResponse, ToolCall
 
 load_dotenv() # carica le variabili d'ambiente da .env, incluso ANTHROPIC_API_KEY
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)
 
 
 @asynccontextmanager # gestisce la durata dell'app: connette MCP all'avvio, disconnette alla chiusura

@@ -1135,7 +1135,7 @@ def _load_discharge_therapy_records() -> list[dict[str, Any]]:
         try:
             records = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
-            return []
+            continue
         return records if isinstance(records, list) else []
     return []
 

@@ -6,6 +6,7 @@ La struttura Markdown rimane quella del template di reparto gia renderizzato.
 
 from __future__ import annotations
 
+import logging
 import os
 import re
 from typing import Any
@@ -20,6 +21,8 @@ from .discharge_draft_builder import (
 )
 from .template_section_mapping import infer_narrative_placeholder_from_section_title
 
+
+logger = logging.getLogger(__name__)
 
 DEFAULT_MODEL = "claude-3-5-haiku-latest"
 ADMINISTRATIVE_NARRATIVE_PATTERNS = [
@@ -218,7 +221,16 @@ def synthesize_section_with_claude(
     prompt = build_section_synthesis_prompt(section_title, clean_source, structured_values)
     try:
         synthesized = _call_claude_text(prompt)
-    except Exception:
+    except Exception as exc:
+        logger.warning(
+            "Sintesi Claude fallita per sezione %r (patient_id=%s, event_id=%s): %s: %s. "
+            "Fallback a sintesi locale.",
+            section_title,
+            structured_values.get("patient_id"),
+            structured_values.get("event_id"),
+            type(exc).__name__,
+            exc,
+        )
         return synthesize_section_locally(section_title, clean_source, structured_values)
 
     sanitized = _sanitize_section_output(synthesized)
@@ -255,7 +267,18 @@ def synthesize_narrative_section(
                 evidence,
             )
             synthesized = _call_claude_text(prompt)
-        except Exception:
+        except Exception as exc:
+            logger.warning(
+                "Sintesi Claude fallita per sezione %r (chiave=%s, patient_id=%s, event_id=%s, "
+                "generation_mode=%s): %s: %s. Fallback a generazione rule-based.",
+                section_title,
+                section_key,
+                structured_values.get("patient_id"),
+                structured_values.get("event_id"),
+                generation_mode,
+                type(exc).__name__,
+                exc,
+            )
             fallback = _synthesize_section_rule_based(
                 section_key,
                 section_title,
@@ -285,7 +308,17 @@ def synthesize_narrative_section(
 
     try:
         synthesized = _call_claude_text(build_section_synthesis_prompt(section_title, evidence, structured_values))
-    except Exception:
+    except Exception as exc:
+        logger.warning(
+            "Sintesi Claude fallita per sezione %r (chiave=%s, patient_id=%s, event_id=%s): %s: %s. "
+            "Fallback a generazione rule-based.",
+            section_title,
+            section_key,
+            structured_values.get("patient_id"),
+            structured_values.get("event_id"),
+            type(exc).__name__,
+            exc,
+        )
         return _synthesize_section_rule_based(section_key, section_title, evidence, structured_values)
 
     sanitized = _postprocess_narrative_style(

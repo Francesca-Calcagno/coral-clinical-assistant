@@ -37,6 +37,21 @@ NEGATION_TERMS = (
     "ex ",
 )
 
+_NEGATION_WINDOW_WORDS = 6
+
+# Verbi/costrutti che introducono una nuova affermazione clinica: se compaiono, insieme a
+# una virgola, tra un termine di negazione e il termine clinico cercato, la negazione
+# appartiene a un'altra proposizione (es. "nega allergie, presenta diabete") e va ignorata.
+_CLAUSE_BREAK_TERMS = (
+    "presenta",
+    "riferisce",
+    "mostra",
+    "manifesta",
+    "associat",
+    "in trattamento",
+    "in terapia",
+)
+
 
 def extract_clinical_field_value(
     field_key: str,
@@ -66,26 +81,75 @@ def is_clinical_boolean_field_key(field_key: str) -> bool:
 def _value_from_evidence(terms: tuple[str, ...], text: str) -> str | None:
     for line in _sentences(text):
         normalized = line.casefold()
-        if not any(_term_matches(normalized, term) for term in terms):
+        match = _first_term_match(normalized, terms)
+        if match is None:
             continue
         if _is_non_informative(normalized):
             continue
-        if _is_negated(normalized):
+        if _is_negated_near(normalized, match.start(), match.end()):
             return "Assente"
         return "Presente"
     return None
 
 
-def _term_matches(text: str, term: str) -> bool:
+def _first_term_match(text: str, terms: tuple[str, ...]) -> re.Match[str] | None:
+    for term in terms:
+        match = _find_term_match(text, term)
+        if match is not None:
+            return match
+    return None
+
+
+def _find_term_match(text: str, term: str) -> re.Match[str] | None:
     normalized_term = re.sub(r"\s+", " ", term.casefold().strip())
     if not normalized_term:
-        return False
+        return None
     pattern = r"(?<!\w)" + r"\s+".join(re.escape(part) for part in normalized_term.split()) + r"(?!\w)"
-    return re.search(pattern, text, flags=re.IGNORECASE) is not None
+    return re.search(pattern, text, flags=re.IGNORECASE)
 
 
 def _is_negated(text: str) -> bool:
     return any(term in text for term in NEGATION_TERMS)
+
+
+def _is_negated_near(
+    text: str,
+    term_start: int,
+    term_end: int,
+    window: int = _NEGATION_WINDOW_WORDS,
+) -> bool:
+    """Cerca una negazione entro `window` parole dal termine clinico invece che
+    sull'intera frase, cosi' una negazione riferita a un altro argomento della
+    stessa frase (es. "nega allergie note, presenta diabete") non viene applicata
+    al termine corrente."""
+    tokens = list(re.finditer(r"\S+", text))
+    if not tokens:
+        return False
+
+    term_indices = [i for i, tok in enumerate(tokens) if tok.start() < term_end and tok.end() > term_start]
+    if not term_indices:
+        return _is_negated(text)
+
+    first_idx, last_idx = term_indices[0], term_indices[-1]
+    window_start = tokens[max(0, first_idx - window)].start()
+    window_end = tokens[min(len(tokens) - 1, last_idx + window)].end()
+
+    for negation_term in NEGATION_TERMS:
+        for negation_match in re.finditer(re.escape(negation_term), text):
+            if negation_match.start() < window_start or negation_match.end() > window_end:
+                continue
+            if _belongs_to_other_clause(text, negation_match, term_start, term_end):
+                continue
+            return True
+    return False
+
+
+def _belongs_to_other_clause(text: str, negation_match: re.Match[str], term_start: int, term_end: int) -> bool:
+    if negation_match.start() < term_start:
+        segment = text[negation_match.end() : term_start]
+    else:
+        segment = text[term_end : negation_match.start()]
+    return "," in segment and any(trigger in segment for trigger in _CLAUSE_BREAK_TERMS)
 
 
 def _is_non_informative(text: str) -> bool:

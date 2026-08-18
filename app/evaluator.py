@@ -6,7 +6,12 @@ che la risposta finale riporti un valore numerico e note di valutazione.
 
 from __future__ import annotations
 
+import re
 from typing import Any
+
+# Confine di parola: evita match dentro "non sono" (parola comune) quando si cerca
+# l'espressione di incertezza "non so".
+_NON_SO_PATTERN = re.compile(r"\bnon so\b")
 
 
 def compute_confidence(
@@ -29,7 +34,7 @@ def compute_confidence(
         confidence -= 0.10
 
     lowered = answer.lower()
-    if "non posso" in lowered or "non so" in lowered or "non disponibile" in lowered:
+    if "non posso" in lowered or _NON_SO_PATTERN.search(lowered) or "non disponibile" in lowered:
         confidence = min(confidence, 0.65)
 
     if confidence < 0:
@@ -61,7 +66,7 @@ def build_quality_checks(
     elif iterations == 1 and tool_calls:
         notes.append("Risposta prodotta rapidamente con un singolo ciclo di tool.")
 
-    if "non posso" in answer.lower() or "non so" in answer.lower():
+    if "non posso" in answer.lower() or _NON_SO_PATTERN.search(answer.lower()):
         notes.append("Il modello ha espresso incertezza nel contenuto della risposta.")
 
     if not notes:
