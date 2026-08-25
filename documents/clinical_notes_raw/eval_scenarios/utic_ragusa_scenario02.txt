@@ -1,0 +1,71 @@
+REGIONE SICILIA
+AZIENDA SANITARIA PROVINCIALE RAGUSA
+OSPEDALE GIOVANNI PAOLO II
+UTIC RAGUSA
+Direttore: DOTT. Nicosia Antonino
+
+Evento N: GSO_2023003321 Del 14/05/2023 Paziente: IURATO FRANCESCO
+C.F.: RTIFNC59R11H163Z Nato il: 11/10/1959 Nato a: RAGUSA
+Telefono: Indirizzo: via Chiaramonte 25, Ragusa ALLERGIE: nega
+
+Diario Medico
+Pagina 1 di 1
+
+Data 14/05/2023 10:05
+Descrizione
+Paziente iperteso e dislipidemico, fumatore, giunto in PS per dolore toracico oppressivo insorto 40 minuti prima, irradiato al giugulo, associato a sudorazione profusa.
+PA 140/85 mmHg, FC 88 bpm, SpO2 96% in aa.
+ECG: sopraslivellamento ST in sede inferiore (DII, DIII, aVF).
+Diagnosi: infarto miocardico acuto con sopraslivellamento ST (STEMI inferiore).
+Si attiva percorso di angioplastica primaria. Si esegue coronarografia urgente: occlusione trombotica del tratto medio della coronaria destra.
+Si esegue angioplastica primaria con impianto di stent medicato, ottimo risultato angiografico finale (TIMI 3).
+Si ricovera in UTIC per monitoraggio post-procedurale.
+Note
+Doppia antiaggregazione ed eparina come da protocollo post-primaria.
+
+Data 14/05/2023 16:30
+Descrizione
+Paziente emodinamicamente stabile, asintomatico per dolore toracico.
+PA 125/78 mmHg, FC 72 bpm, SpO2 98% in aa.
+Accesso radiale in ordine, non complicanze locali.
+ECG: regressione quasi completa del sopraslivellamento ST inferiore.
+Note
+Monitoraggio telemetrico in corso.
+
+Data 15/05/2023 09:00
+Descrizione
+Prima giornata post-STEMI. Paziente asintomatico, stabile.
+Troponina in riduzione rispetto al picco. Funzione renale nella norma.
+Si introducono Bisoprololo, Ramipril ed Atorvastatina ad alta intensità.
+Note
+Richiesto ecocardiogramma.
+
+Data 16/05/2023 09:15
+Descrizione
+Ecocardiogramma: lieve ipocinesia della parete inferiore, funzione sistolica globale conservata (FE 52%).
+Paziente asintomatico, iniziata mobilizzazione in reparto.
+Note
+Prosegue titolazione della terapia medica.
+
+Data 17/05/2023 09:00
+Descrizione
+Paziente stabile, asintomatico, buona tolleranza alla mobilizzazione.
+ECG stabile. Discussi i fattori di rischio cardiovascolare (ipertensione, dislipidemia, fumo) e l'importanza della sospensione del fumo.
+Note
+Consulenza per la disassuefazione dal fumo proposta al paziente.
+
+Data 18/05/2023 09:30
+Descrizione
+Condizioni cliniche stabili, completamente mobilizzato, asintomatico per angor.
+Si programma trasferimento in reparto di Cardiologia per prosecuzione della degenza e successiva dimissione.
+Note
+Paziente trasferito internamente in Cardiologia in giornata.
+
+Data 20/05/2023 09:15
+Descrizione
+Paziente in atto asintomatico, eupnoico, emodinamicamente stabile.
+PA 122/76 mmHg, FC 74 bpm, SpO2 98% in aa.
+Si dimette in buone condizioni cliniche generali con terapia domiciliare: Cardioaspirin 100 mg 1 cpr/die, Clopidogrel 75 mg 1 cpr/die, Atorvastatina 80 mg 1 cpr/die, Bisoprololo 2.5 mg 1 cpr/die, Ramipril 5 mg 1 cpr/die.
+Indicato controllo cardiologico ambulatoriale con ECG entro 30 giorni ed ecocardiogramma di controllo a 3 mesi. Fortemente raccomandata la sospensione del fumo.
+Note
+Consegnata lettera di dimissione.

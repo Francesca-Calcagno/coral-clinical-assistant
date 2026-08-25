@@ -1,0 +1,49 @@
+{
+  "eventCode": "GSO_2023001102",
+  "eventId": "EVT-2023-01102",
+  "patientId": "P_RAG_CARD_002",
+  "department": "Cardiologia Ragusa",
+  "scenario_label": "cardiologia_dimesso_01",
+  "source": "synthetic_eval_scenario",
+  "mockData": true,
+  "notes": "Scenario sintetico creato per la valutazione statistica del Capitolo 7 della tesi. Nessun dato reale di paziente. Distinto dai 3 scenari walkthrough del Capitolo 6 (GSO_2022003045, GSO_2021008784, GSO_2022004399).",
+  "ground_truth": {
+    "diagnosis": {
+      "primary": "Infarto miocardico acuto senza sopraslivellamento ST (NSTEMI)",
+      "primary_code": "I21.4",
+      "secondary": ["Ipertensione arteriosa", "Dislipidemia"],
+      "secondary_codes": ["I10", "E78.5"]
+    },
+    "surgeries": [
+      {
+        "description": "Angioplastica coronarica transluminale percutanea con impianto di stent medicato su coronaria destra",
+        "code": "00.66",
+        "date": "2023-02-10"
+      }
+    ],
+    "risk_factors": {
+      "diabetes": "No",
+      "hypertension": "Si",
+      "dyslipidemia": "Si",
+      "smoking": "Ex fumatore",
+      "family_history_cvd": "Non documentata",
+      "obesity": "No",
+      "chronic_kidney_disease": "No",
+      "angina_or_previous_mi": "No",
+      "previous_ptca": "No",
+      "other_risk_factors": "Nessuno ulteriore documentato"
+    },
+    "therapy_at_discharge": [
+      {"drug": "Cardioaspirin", "active_ingredient": "Acido acetilsalicilico", "dose": "100 mg", "route": "orale", "frequency": "1 volta/die"},
+      {"drug": "Ticagrelor", "active_ingredient": "Ticagrelor", "dose": "90 mg", "route": "orale", "frequency": "2 volte/die"},
+      {"drug": "Atorvastatina", "active_ingredient": "Atorvastatina", "dose": "40 mg", "route": "orale", "frequency": "1 volta/die"},
+      {"drug": "Bisoprololo", "active_ingredient": "Bisoprololo", "dose": "2.5 mg", "route": "orale", "frequency": "1 volta/die"},
+      {"drug": "Ramipril", "active_ingredient": "Ramipril", "dose": "5 mg", "route": "orale", "frequency": "1 volta/die"}
+    ],
+    "final_clinical_status": {
+      "adt_status": "dimesso",
+      "outcome_summary": "Paziente dimesso in buone condizioni cliniche generali dopo PTCA con impianto di stent su coronaria destra per NSTEMI, decorso post-procedurale privo di complicanze, asintomatico alla dimissione, in terapia medica ottimizzata.",
+      "planned_controls": "Controllo cardiologico ambulatoriale con ECG entro 30 giorni; ecocardiogramma di controllo a 3 mesi; percorso di riabilitazione cardiologica."
+    }
+  }
+}

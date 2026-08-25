@@ -1,0 +1,62 @@
+REGIONE SICILIA
+AZIENDA SANITARIA PROVINCIALE RAGUSA
+OSPEDALE GIOVANNI PAOLO II
+Medicina Generale
+Direttore: DOTT.SSA Russo Giulia
+
+Evento N: GSO_2024004412 Del 03/05/2024 Paziente: SCOLLO ANTONINO
+C.F.: SLLNNN66B09H163G Nato il: 09/02/1966 Nato a: RAGUSA
+Telefono: Indirizzo: via Comiso 30, Ragusa ALLERGIE: nega
+
+Diario Medico
+Pagina 1 di 1
+
+Data 03/05/2024 13:10
+Descrizione
+Paziente con nota cirrosi epatica di verosimile eziologia alcolica, giunto in PS per confusione mentale ingravescente da 2 giorni riferita dai familiari, associata ad aumento della circonferenza addominale.
+Disorientato nel tempo, rallentamento psicomotorio, asterixis presente.
+Addome globoso, teso, con segno del fiotto positivo.
+Esami ematici: bilirubina totale 4.2 mg/dL, albumina 2.4 g/dL, INR 1.8, ammoniemia 145 mcg/dL, piastrinopenia.
+Diagnosi: cirrosi epatica scompensata con encefalopatia epatica ed ascite.
+Si inizia terapia con Lattulosio ed idratazione ev, si esegue paracentesi evacuativa con drenaggio di 4 litri di liquido ascitico, previa infusione di albumina.
+Si ricovera in Medicina Generale.
+Note
+Richiesto esame chimico-fisico e colturale del liquido ascitico per esclusione di peritonite batterica spontanea.
+
+Data 04/05/2024 09:00
+Descrizione
+Lieve miglioramento dello stato di coscienza dopo paracentesi e terapia con lattulosio, persiste rallentamento psicomotorio.
+Esame liquido ascitico: non elementi per peritonite batterica spontanea.
+Note
+Prosegue terapia con lattulosio e monitoraggio ammoniemia.
+
+Data 05/05/2024 09:15
+Descrizione
+Paziente maggiormente orientato, asterixis in riduzione. Persiste ascite di grado moderato nonostante paracentesi.
+Si introduce terapia diuretica con Spironolattone e Furosemide a basso dosaggio, con stretto monitoraggio della funzione renale.
+Note
+Consulenza gastroenterologica richiesta.
+
+Data 06/05/2024 09:00
+Descrizione
+Eseguita consulenza gastroenterologica: confermato quadro di cirrosi epatica scompensata Child-Pugh C, con ascite refrattaria e recente episodio di encefalopatia epatica.
+Riscontrate all'ecografia addominale varici esofagee non note in precedenza (da confermare con EGDS).
+Data la complessità del quadro e la necessità di valutazione per TIPS (shunt portosistemico intraepatico transgiugulare), si pone indicazione a trasferimento presso Unità di Epatologia/Gastroenterologia di riferimento.
+Note
+Contattato reparto accettante, trasferimento concordato.
+
+Data 07/05/2024 09:00
+Descrizione
+Paziente stabile, maggiormente vigile e collaborante, persiste lieve ascite in trattamento diuretico.
+Non ulteriori episodi di sanguinamento o peggioramento dello stato di coscienza.
+Note
+Prosegue preparazione al trasferimento.
+
+Data 09/05/2024 09:00
+Descrizione
+Paziente in atto vigile, orientato, emodinamicamente stabile.
+PA 110/65 mmHg, FC 82 bpm.
+Si trasferisce presso il reparto di Gastroenterologia/Epatologia della struttura di riferimento per prosecuzione dell'iter diagnostico-terapeutico e valutazione di TIPS.
+Si allega documentazione clinica completa, referti ecografici ed esami ematochimici.
+Note
+Trasporto in ambulanza medicalizzata.

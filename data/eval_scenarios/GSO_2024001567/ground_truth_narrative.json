@@ -1,0 +1,42 @@
+{
+  "eventCode": "GSO_2024001567",
+  "adt_status": "trasferito",
+  "discharge_or_end_date": "2024-01-19T09:00:00",
+  "notes": "Estensione del ground truth per la valutazione dell'estrazione da testo libero (RAG/estrazione numerica dalle note cliniche), distinta dal ground_truth.json principale che copre i campi sourced da JSON strutturato (diagnosi/terapia/fattori di rischio). Tutti i valori sono transcritti verbatim dalla nota clinica sintetica corrispondente in documents/clinical_notes_raw/eval_scenarios/.",
+  "performed_exams": {
+    "ecg": {
+      "documented": true,
+      "value": "sopraslivellamento ST diffuso concavo verso l'alto, sottoslivellamento PR",
+      "note_date": "2024-01-15T20:10:00"
+    },
+    "echocardiogram": {
+      "documented": true,
+      "value": "versamento pericardico severo (28 mm in diastole), segni di impegno emodinamico con collasso diastolico del ventricolo destro",
+      "note_date": "2024-01-15T20:10:00"
+    }
+  },
+  "blood_tests": {
+    "hemoglobin": {
+      "documented": false
+    },
+    "pro_bnp": {
+      "documented": false
+    },
+    "creatinine": {
+      "documented": false
+    }
+  },
+  "key_facts": {
+    "reason_for_admission": [
+      "dolore toracico puntorio",
+      "tamponamento cardiaco",
+      "versamento pericardico severo"
+    ],
+    "clinical_course": [
+      "pericardiocentesi urgente ecoguidata",
+      "drenaggio di circa 600 cc",
+      "trasferimento in Cardiochirurgia"
+    ]
+  },
+  "last_relevant_note_date": "2024-01-19T09:00:00"
+}

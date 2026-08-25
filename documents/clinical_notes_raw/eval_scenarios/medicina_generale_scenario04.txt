@@ -1,0 +1,68 @@
+REGIONE SICILIA
+AZIENDA SANITARIA PROVINCIALE RAGUSA
+OSPEDALE GIOVANNI PAOLO II
+Medicina Generale
+Direttore: DOTT.SSA Russo Giulia
+
+Evento N: GSO_2024002289 Del 11/02/2024 Paziente: RANDAZZO CONCETTA
+C.F.: RDZCCT58T65H163F Nato il: 25/12/1958 Nato a: RAGUSA
+Telefono: Indirizzo: via Modica 6, Ragusa ALLERGIE: nega
+
+Diario Medico
+Pagina 1 di 1
+
+Data 11/02/2024 08:20
+Descrizione
+Paziente diabetica tipo 2 in terapia con ipoglicemizzanti orali, giunta in PS per malessere generale, nausea, vomito e poliuria da 2 giorni, in corso di episodio febbrile.
+PA 100/60 mmHg, FC 110 bpm, FR 24/min (respiro di Kussmaul), SpO2 97% in aa.
+Glicemia capillare 480 mg/dL. Emogasanalisi: acidosi metabolica severa (pH 7.12, HCO3 8 mEq/L), chetonemia elevata.
+Diagnosi: chetoacidosi diabetica in paziente con diabete mellito tipo 2 scompensato, verosimilmente precipitata da infezione delle vie urinarie in atto.
+Si inizia infusione di insulina rapida ev secondo protocollo, reidratazione ev con soluzione fisiologica e correzione elettrolitica (potassio).
+Si ricovera in Medicina Generale.
+Note
+Richiesta urinocoltura ed emocolture per inquadramento del focolaio infettivo.
+
+Data 11/02/2024 20:00
+Descrizione
+Rivalutazione dopo 12 ore di terapia insulinica infusionale: glicemia 220 mg/dL, EGA in miglioramento (pH 7.28, HCO3 15 mEq/L).
+Paziente vigile, migliorato lo stato generale, persiste lieve nausea.
+Note
+Si riduce velocità di infusione insulinica secondo protocollo.
+
+Data 12/02/2024 09:00
+Descrizione
+Chetoacidosi in risoluzione: pH 7.36, HCO3 20 mEq/L, chetonemia negativizzata.
+Glicemia 160 mg/dL. Urinocoltura: positiva per Escherichia coli, sensibile a terapia già impostata empiricamente con Ciprofloxacina.
+Si inizia transizione da insulina infusionale a schema basal-bolus sottocutaneo.
+Note
+Prosegue terapia antibiotica per infezione urinaria concomitante.
+
+Data 13/02/2024 09:15
+Descrizione
+Paziente stabile, apiretica, glicemie in buon controllo con schema basal-bolus (range 120-180 mg/dL).
+Non ulteriori episodi di nausea o vomito. Diuresi valida.
+Note
+Consulenza diabetologica richiesta per ottimizzazione della terapia a lungo termine.
+
+Data 14/02/2024 09:30
+Descrizione
+Eseguita consulenza diabetologica: si conferma indicazione a terapia insulinica basal-bolus con associazione di Metformina, dato l'ultimo controllo glicemico non ottimale a domicilio.
+Fornita educazione terapeutica su autocontrollo glicemico e gestione delle situazioni di malattia intercorrente.
+Note
+Prosegue terapia antibiotica orale per infezione urinaria.
+
+Data 15/02/2024 09:00
+Descrizione
+Condizioni cliniche stabili, glicemie in range terapeutico, apiretica.
+Si programma dimissione con schema terapeutico insulinico definito e follow-up diabetologico.
+Note
+Dimissione prevista per domani.
+
+Data 16/02/2024 10:00
+Descrizione
+Paziente in atto asintomatica, glicemia capillare 145 mg/dL, emodinamicamente stabile.
+PA 128/78 mmHg, FC 80 bpm.
+Si dimette in buone condizioni cliniche generali con terapia domiciliare: Insulina basale 14 UI la sera, insulina rapida ai pasti secondo schema fornito, Metformina 1000 mg x2/die, Ciprofloxacina 500 mg x2/die per ulteriori 2 giorni.
+Indicato controllo diabetologico ambulatoriale entro 2 settimane con emoglobina glicata ed educazione terapeutica di rinforzo.
+Note
+Consegnata lettera di dimissione e diario di automonitoraggio glicemico.

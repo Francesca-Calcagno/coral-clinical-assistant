@@ -1,0 +1,33 @@
+{
+  "eventCode": "GSO_2024005530",
+  "eventId": "EVT-2024-05530",
+  "patientId": "P_RAG_MED_006",
+  "department": "Medicina Generale",
+  "scenario_label": "medicina_deceduto_01",
+  "source": "synthetic_eval_scenario",
+  "mockData": true,
+  "notes": "Scenario sintetico creato per la valutazione statistica del Capitolo 7 della tesi. Nessun dato reale di paziente.",
+  "ground_truth": {
+    "diagnosis": {
+      "primary": "Polmonite da COVID-19 con insufficienza respiratoria acuta",
+      "primary_code": "U07.1",
+      "secondary": ["Insufficienza respiratoria ipossiemica grave"],
+      "secondary_codes": ["J96.0"]
+    },
+    "surgeries": [],
+    "risk_factors": {
+      "diabetes": "No",
+      "hypertension": "Non documentata",
+      "dyslipidemia": "Non documentata",
+      "smoking": "Non documentato",
+      "copd": "Si",
+      "other_risk_factors": "Eta' avanzata, broncopneumopatia cronica ostruttiva nota"
+    },
+    "therapy_at_discharge": [],
+    "final_clinical_status": {
+      "adt_status": "deceduto",
+      "outcome_summary": "Paziente anziana con BPCO nota, ricoverata per polmonite da COVID-19 con insufficienza respiratoria acuta; nonostante ossigenoterapia ad alti flussi, terapia steroidea e successivo supporto con CPAP, decorso caratterizzato da progressivo peggioramento respiratorio. In accordo con la volonta' espressa dalla paziente e dai familiari, non e' stata effettuata escalation verso ventilazione invasiva; exitus per arresto cardiorespiratorio a 7 giorni dal ricovero, con approccio di cure di supporto e controllo dei sintomi nella fase terminale.",
+      "planned_controls": "Non applicabile: evento concluso con exitus."
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "eventCode": "GSO_2023003321",
+  "adt_status": "dimesso",
+  "discharge_or_end_date": "2023-05-20T09:15:00",
+  "notes": "Estensione del ground truth per la valutazione dell'estrazione da testo libero (RAG/estrazione numerica dalle note cliniche), distinta dal ground_truth.json principale che copre i campi sourced da JSON strutturato (diagnosi/terapia/fattori di rischio). Tutti i valori sono transcritti verbatim dalla nota clinica sintetica corrispondente in documents/clinical_notes_raw/eval_scenarios/.",
+  "performed_exams": {
+    "ecg": {
+      "documented": true,
+      "value": "sopraslivellamento ST in sede inferiore (DII, DIII, aVF)",
+      "note_date": "2023-05-14T10:05:00"
+    },
+    "echocardiogram": {
+      "documented": true,
+      "value": "lieve ipocinesia della parete inferiore, funzione sistolica globale conservata (FE 52%)",
+      "note_date": "2023-05-16T09:15:00"
+    }
+  },
+  "blood_tests": {
+    "hemoglobin": {
+      "documented": false
+    },
+    "pro_bnp": {
+      "documented": false
+    },
+    "creatinine": {
+      "documented": false
+    }
+  },
+  "key_facts": {
+    "reason_for_admission": [
+      "dolore toracico oppressivo",
+      "STEMI inferiore",
+      "sopraslivellamento ST"
+    ],
+    "clinical_course": [
+      "angioplastica primaria",
+      "stent su coronaria destra",
+      "trasferito in Cardiologia"
+    ]
+  },
+  "last_relevant_note_date": "2023-05-20T09:15:00"
+}

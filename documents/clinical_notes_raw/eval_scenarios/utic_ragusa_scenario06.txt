@@ -1,0 +1,61 @@
+REGIONE SICILIA
+AZIENDA SANITARIA PROVINCIALE RAGUSA
+OSPEDALE GIOVANNI PAOLO II
+UTIC RAGUSA
+Direttore: DOTT. Nicosia Antonino
+
+Evento N: GSO_2024008865 Del 30/10/2024 Paziente: TERRANOVA ROSARIO
+C.F.: TRNRSR57T01H163Y Nato il: 01/12/1957 Nato a: RAGUSA
+Telefono: Indirizzo: via Marina 60, Ragusa ALLERGIE: nega
+
+Diario Medico
+Pagina 1 di 1
+
+Data 30/10/2024 02:20
+Descrizione
+Paziente immobilizzato da circa 3 settimane per recente intervento ortopedico all'anca, giunto in PS in condizioni critiche per dispnea improvvisa e sincope, con arresto cardiocircolatorio insorto durante il trasporto in ambulanza.
+Iniziata rianimazione cardiopolmonare secondo protocollo ACLS dal personale del 118, ripristino di circolo spontaneo dopo 6 minuti di manovre con un episodio di defibrillazione per fibrillazione ventricolare.
+All'arrivo in PS: paziente intubato, PA 75/40 mmHg con supporto aminico iniziato dal 118, SpO2 89% in ventilazione meccanica.
+Ecoscopia al letto: dilatazione severa delle sezioni destre del cuore, setto interventricolare appiattito, segni indiretti fortemente suggestivi di embolia polmonare massiva.
+Diagnosi: embolia polmonare massiva con arresto cardiocircolatorio e shock ostruttivo.
+Si inizia trombolisi sistemica in emergenza con Alteplase, si prosegue supporto emodinamico con Noradrenalina.
+Si ricovera in UTIC.
+Note
+Informati i familiari delle gravissime condizioni cliniche.
+
+Data 30/10/2024 09:00
+Descrizione
+Persistono condizioni cliniche estremamente critiche dopo trombolisi sistemica. Paziente sedato ed intubato, shock persistente nonostante supporto aminico ad alto dosaggio (Noradrenalina 0.5 mcg/kg/min).
+EGA: acidosi mista severa, iperlattacidemia marcata (Lac 9.5 mmol/L).
+Ecoscopia di controllo: persistente severa disfunzione del ventricolo destro.
+Note
+Discusso il caso collegialmente con rianimatore, si mantiene supporto massimale.
+
+Data 30/10/2024 18:00
+Descrizione
+Comparsa di sanguinamento in sede di accesso vascolare, verosimilmente correlato alla trombolisi eseguita, gestito con compressione locale e trasfusione di emazie concentrate.
+Persiste grave instabilità emodinamica ed insufficienza multiorgano in evoluzione (danno renale acuto, transaminasi in rapido incremento).
+Note
+Prosegue supporto trasfusionale ed emodinamico.
+
+Data 31/10/2024 09:00
+Descrizione
+Condizioni cliniche gravissime, invariate. Persiste shock refrattario a triplice supporto aminico, anuria, acidosi metabolica severa in progressivo peggioramento.
+Si comunica ai familiari l'ulteriore aggravamento del quadro clinico e la prognosi infausta a breve termine.
+Note
+Prosegue assistenza intensiva massimale.
+
+Data 01/11/2024 09:00
+Descrizione
+Ulteriore deterioramento emodinamico nonostante il supporto massimale, comparsa di bradicardia progressiva refrattaria ad atropina ed adrenalina.
+Familiari costantemente aggiornati sulla gravità del quadro.
+Note
+Prosegue assistenza intensiva secondo il quadro clinico in atto.
+
+Data 02/11/2024 04:10
+Descrizione
+Alle ore 03:40 comparsa di attività elettrica senza polso, iniziata rianimazione cardiopolmonare secondo protocollo ACLS con somministrazione ripetuta di adrenalina, senza ripristino di circolo spontaneo.
+Alle ore 04:10, dopo 30 minuti di manovre rianimatorie senza risposta, si constata il decesso del paziente.
+Familiari presenti ed informati.
+Note
+Compilata documentazione di decesso.

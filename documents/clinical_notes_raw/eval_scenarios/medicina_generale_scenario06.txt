@@ -1,0 +1,71 @@
+REGIONE SICILIA
+AZIENDA SANITARIA PROVINCIALE RAGUSA
+OSPEDALE GIOVANNI PAOLO II
+Medicina Generale
+Direttore: DOTT.SSA Russo Giulia
+
+Evento N: GSO_2024005530 Del 20/06/2024 Paziente: CASSARO MARIA
+C.F.: CSRMRA49L57H163P Nato il: 17/07/1949 Nato a: RAGUSA
+Telefono: Indirizzo: via Scicli 12, Ragusa ALLERGIE: nega
+
+Diario Medico
+Pagina 1 di 1
+
+Data 20/06/2024 09:00
+Descrizione
+Paziente anziana, con storia di broncopneumopatia cronica ostruttiva, giunta in PS per febbre, tosse secca e dispnea ingravescente da 4 giorni, con positività al tampone per SARS-CoV-2.
+PA 110/70 mmHg, FC 100 bpm, SpO2 84% in aa, FR 28/min.
+EO torace: crepitii diffusi bilaterali.
+Rx torace: infiltrati interstiziali bilaterali diffusi compatibili con polmonite da COVID-19.
+EGA: insufficienza respiratoria ipossiemica (P/F 180).
+Diagnosi: polmonite da COVID-19 con insufficienza respiratoria acuta.
+Si inizia ossigenoterapia ad alti flussi (HFNC), terapia steroidea con Desametasone e terapia antibiotica per copertura di sovrainfezione batterica.
+Si ricovera in Medicina Generale.
+Note
+Monitoraggio saturimetrico continuo.
+
+Data 21/06/2024 09:00
+Descrizione
+Persistono condizioni cliniche critiche, dispnea marcata nonostante ossigenoterapia ad alti flussi (FiO2 70%, flusso 50 l/min).
+SpO2 88% con supporto. EGA: P/F 140, in peggioramento.
+Si richiede consulenza rianimatoria per valutazione di ventilazione non invasiva.
+Note
+Discusso con i familiari il quadro di gravità.
+
+Data 22/06/2024 09:15
+Descrizione
+Eseguita consulenza rianimatoria: si inizia ciclo di ventilazione non invasiva (CPAP) in reparto, non indicazione a trasferimento in terapia intensiva vista l'età e le comorbidità della paziente, condivisa con i familiari la scelta di un percorso di cura proporzionato.
+SpO2 91% in CPAP. Persiste tachipnea.
+Note
+Prosegue terapia steroidea ed antibiotica.
+
+Data 23/06/2024 09:00
+Descrizione
+Condizioni cliniche stazionarie nella loro gravità. Paziente dipendente dalla CPAP, con brevi periodi di svezzamento mal tollerati per ricomparsa di dispnea e desaturazione.
+EGA in CPAP: P/F 130.
+Note
+Prosegue supporto ventilatorio non invasivo a cicli.
+
+Data 24/06/2024 09:00
+Descrizione
+Ulteriore peggioramento respiratorio, paziente sempre più dipendente dalla CPAP, comparsa di stato soporoso.
+EGA: acidosi respiratoria (pH 7.28, pCO2 58 mmHg), P/F 110.
+Rivalutato il quadro collegialmente con rianimatore: confermata l'indicazione a proseguire cure di supporto in reparto senza escalation verso ventilazione invasiva, in linea con la volontà espressa dalla paziente e dai familiari.
+Note
+Informati i familiari dell'aggravamento del quadro clinico.
+
+Data 25/06/2024 09:00
+Descrizione
+Condizioni cliniche gravissime, stato di coscienza soporoso, respiro superficiale nonostante CPAP a parametri massimali.
+PA 90/55 mmHg, FC 105 bpm, SpO2 82% in CPAP.
+Si impostano cure di supporto e controllo dei sintomi (dispnea, agitazione) con approccio palliativo, condiviso con i familiari presenti.
+Note
+Familiari costantemente aggiornati sull'evoluzione clinica.
+
+Data 27/06/2024 03:40
+Descrizione
+Alle ore 03:15 progressivo deterioramento respiratorio ed emodinamico fino ad arresto cardiorespiratorio.
+Data la volontà precedentemente espressa dalla paziente e dai familiari di un percorso di cura non invasivo, non si procede a manovre rianimatorie avanzate.
+Alle ore 03:40 si constata il decesso della paziente.
+Note
+Familiari presenti al momento del decesso. Compilata documentazione di decesso.

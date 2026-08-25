@@ -1,0 +1,85 @@
+REGIONE SICILIA
+AZIENDA SANITARIA PROVINCIALE RAGUSA
+OSPEDALE GIOVANNI PAOLO II
+Cardiologia Ragusa
+Direttore: DOTT. Nicosia Antonino
+
+Evento N: GSO_2023001102 Del 10/02/2023 Paziente: GRECO SALVATORE
+C.F.: GRCSLV57C12H163Q Nato il: 12/03/1957 Nato a: RAGUSA
+Telefono: Indirizzo: via Roma 12, Ragusa ALLERGIE: nega
+
+Diario Medico
+Pagina 1 di 1
+
+Data 10/02/2023 08:40
+Descrizione
+Paziente giunto in PS per dolore toracico oppressivo insorto circa 2 ore prima, irradiato al braccio sinistro, associato a sudorazione algida. Riferisce iperteso in terapia non sempre regolare, ex fumatore (20 sigarette/die fino a 10 anni fa), dislipidemico in trattamento con statina a domicilio.
+PA 150/90 mmHg, FC 92 bpm, SpO2 97% in aa.
+ECG: sottoslivellamento ST in sede antero-laterale, non sopraslivellamento.
+Troponina I: 2100 ng/L (v.n. <14), in significativo incremento al controllo a 3 ore.
+Diagnosi: infarto miocardico acuto senza sopraslivellamento ST (NSTEMI).
+Si inizia doppia antiaggregazione (Cardioaspirin 250 mg ev + Ticagrelor 180 mg cpr) ed eparina sodica ev.
+Si ricovera in Cardiologia per prosecuzione iter diagnostico-terapeutico.
+Note
+Richiesta coronarografia in giornata.
+
+Data 10/02/2023 14:20
+Descrizione
+Eseguita coronarografia: stenosi critica del tratto medio della coronaria destra, restante albero coronarico indenne.
+Si esegue con successo angioplastica coronarica transluminale percutanea con impianto di stent medicato su coronaria destra, buon risultato angiografico finale, flusso TIMI 3.
+Accesso radiale destro, emostasi con banda compressiva, nessuna complicanza procedurale.
+Rientra in reparto emodinamicamente stabile, asintomatico.
+Note
+Prosegue doppia antiaggregazione ed eparina come da protocollo post-PTCA.
+
+Data 11/02/2023 09:10
+Descrizione
+Prima giornata post-procedura. Paziente asintomatico, nega dolore toracico e dispnea.
+Accesso radiale in ordine, non ematoma né sanguinamento.
+PA 135/85 mmHg, FC 78 bpm, SpO2 98% in aa.
+ECG: sostanziale regressione del sottoslivellamento ST rispetto all'ingresso.
+Si introducono in terapia Bisoprololo 2.5 mg, Ramipril 5 mg e si prosegue Atorvastatina 40 mg.
+Note
+Richiesto ecocardiogramma per domani.
+
+Data 12/02/2023 09:00
+Descrizione
+Condizioni cliniche stabili, paziente asintomatico. Iniziata mobilizzazione attiva in reparto, ben tollerata.
+Ecocardiogramma: ipocinesia lieve della parete inferiore, funzione sistolica globale conservata (FE 50%), non versamento pericardico, non insufficienze valvolari significative.
+Esami ematici: troponina in riduzione, funzione renale ed elettroliti nella norma.
+Note
+Prosegue terapia come da STU.
+
+Data 13/02/2023 09:15
+Descrizione
+Paziente stabile, asintomatico per angor, buona tolleranza alla mobilizzazione.
+Discussi con il paziente i fattori di rischio cardiovascolare: ipertensione arteriosa nota, dislipidemia, pregressa abitudine tabagica sospesa da circa 10 anni. Non diabete, non storia familiare cardiovascolare nota.
+PA 128/80 mmHg, FC 74 bpm.
+Colesterolo LDL 145 mg/dL: si mantiene statina ad alta intensità.
+Note
+Counseling su dieta iposodica e ipolipidica.
+
+Data 14/02/2023 09:30
+Descrizione
+Paziente asintomatico, completamente mobilizzato, deambula autonomamente in reparto senza dolore toracico né dispnea.
+ECG stabile, sovrapponibile al precedente.
+Si programma dimissione nei prossimi 2 giorni con indicazione a percorso di riabilitazione cardiologica ambulatoriale.
+Note
+Consulenza dietologica eseguita, fornite indicazioni scritte.
+
+Data 15/02/2023 10:00
+Descrizione
+Paziente stabile, asintomatico. Si predispone terapia alla dimissione e si programma controllo cardiologico ambulatoriale.
+Fornita educazione sanitaria su riconoscimento precoce dei sintomi di allarme, aderenza alla doppia antiaggregazione e astensione dal fumo.
+Note
+Dimissione prevista per domani mattina.
+
+Data 16/02/2023 09:45
+Descrizione
+Paziente in atto asintomatico, eupnoico, emodinamicamente stabile.
+PA 125/78 mmHg, FC 72 bpm, SpO2 98% in aa. Accesso radiale destro in ordine.
+ECG di dimissione stabile, sovrapponibile ai precedenti controlli.
+Si dimette il paziente in buone condizioni cliniche generali con la seguente terapia domiciliare: Cardioaspirin 100 mg 1 cpr/die, Ticagrelor 90 mg 1 cpr x2/die, Atorvastatina 40 mg 1 cpr/die, Bisoprololo 2.5 mg 1 cpr/die, Ramipril 5 mg 1 cpr/die.
+Indicato controllo cardiologico ambulatoriale con ECG entro 30 giorni dalla dimissione ed ecocardiogramma di controllo a 3 mesi. Consigliata prosecuzione del percorso di riabilitazione cardiologica.
+Note
+Consegnata lettera di dimissione e documentazione clinica al paziente.

@@ -1,0 +1,39 @@
+{
+  "eventCode": "GSO_2024002289",
+  "eventId": "EVT-2024-02289",
+  "patientId": "P_RAG_MED_004",
+  "department": "Medicina Generale",
+  "scenario_label": "medicina_dimesso_03",
+  "source": "synthetic_eval_scenario",
+  "mockData": true,
+  "notes": "Scenario sintetico creato per la valutazione statistica del Capitolo 7 della tesi. Nessun dato reale di paziente.",
+  "ground_truth": {
+    "diagnosis": {
+      "primary": "Chetoacidosi diabetica",
+      "primary_code": "E11.1",
+      "secondary": ["Diabete mellito tipo 2 scompensato", "Infezione delle vie urinarie"],
+      "secondary_codes": ["E11.9", "N39.0"]
+    },
+    "surgeries": [],
+    "risk_factors": {
+      "diabetes": "Si (tipo 2, gia' in terapia con ipoglicemizzanti orali)",
+      "hypertension": "Non documentata",
+      "dyslipidemia": "Non documentata",
+      "smoking": "Non documentato",
+      "obesity": "Non documentata",
+      "chronic_kidney_disease": "No",
+      "other_risk_factors": "Controllo glicemico domiciliare non ottimale"
+    },
+    "therapy_at_discharge": [
+      {"drug": "Insulina basale", "active_ingredient": "Insulina glargine", "dose": "14 UI", "route": "sottocutanea", "frequency": "1 volta/die (sera)"},
+      {"drug": "Insulina rapida", "active_ingredient": "Insulina aspart", "dose": "secondo schema", "route": "sottocutanea", "frequency": "ai pasti"},
+      {"drug": "Metformina", "active_ingredient": "Metformina", "dose": "1000 mg", "route": "orale", "frequency": "2 volte/die"},
+      {"drug": "Ciprofloxacina", "active_ingredient": "Ciprofloxacina", "dose": "500 mg", "route": "orale", "frequency": "2 volte/die (per ulteriori 2 giorni)"}
+    ],
+    "final_clinical_status": {
+      "adt_status": "dimesso",
+      "outcome_summary": "Paziente dimessa in buone condizioni cliniche generali dopo chetoacidosi diabetica risolta, precipitata da infezione delle vie urinarie concomitante; glicemie in range terapeutico con schema insulinico basal-bolus, ricevuta educazione terapeutica sull'autocontrollo glicemico.",
+      "planned_controls": "Controllo diabetologico ambulatoriale entro 2 settimane con emoglobina glicata ed educazione terapeutica di rinforzo."
+    }
+  }
+}

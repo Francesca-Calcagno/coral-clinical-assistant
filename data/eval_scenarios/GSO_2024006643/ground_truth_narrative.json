@@ -1,0 +1,42 @@
+{
+  "eventCode": "GSO_2024006643",
+  "adt_status": "dimesso",
+  "discharge_or_end_date": "2024-08-06T09:30:00",
+  "notes": "Estensione del ground truth per la valutazione dell'estrazione da testo libero (RAG/estrazione numerica dalle note cliniche), distinta dal ground_truth.json principale che copre i campi sourced da JSON strutturato (diagnosi/terapia/fattori di rischio). Tutti i valori sono transcritti verbatim dalla nota clinica sintetica corrispondente in documents/clinical_notes_raw/eval_scenarios/.",
+  "performed_exams": {
+    "ecg": {
+      "documented": true,
+      "value": "sopraslivellamento ST in sede antero-laterale",
+      "note_date": "2024-08-01T12:00:00"
+    },
+    "echocardiogram": {
+      "documented": true,
+      "value": "persistente ballooning apicale con FE stimata 40%, in linea con il quadro di Takotsubo",
+      "note_date": "2024-08-03T09:15:00"
+    }
+  },
+  "blood_tests": {
+    "hemoglobin": {
+      "documented": false
+    },
+    "pro_bnp": {
+      "documented": false
+    },
+    "creatinine": {
+      "documented": false
+    }
+  },
+  "key_facts": {
+    "reason_for_admission": [
+      "dolore toracico dopo grave stress emotivo",
+      "sopraslivellamento ST",
+      "coronarie indenni da lesioni significative"
+    ],
+    "clinical_course": [
+      "ballooning apicale (sindrome di Takotsubo)",
+      "miglioramento della cinetica ventricolare",
+      "consulenza psicologica"
+    ]
+  },
+  "last_relevant_note_date": "2024-08-06T09:30:00"
+}

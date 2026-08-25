@@ -24,7 +24,7 @@ from .template_section_mapping import infer_narrative_placeholder_from_section_t
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_MODEL = "claude-3-5-haiku-latest"
+DEFAULT_MODEL = "claude-haiku-4-5-20251001"
 ADMINISTRATIVE_NARRATIVE_PATTERNS = [
     r"compilazione a posteriori",
     r"cartella compilata a posteriori",

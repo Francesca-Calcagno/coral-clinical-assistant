@@ -1,0 +1,45 @@
+{
+  "eventCode": "GSO_2024003398",
+  "eventId": "EVT-2024-03398",
+  "patientId": "P_RAG_CARD_006",
+  "department": "Cardiologia Ragusa",
+  "scenario_label": "cardiologia_deceduto_01",
+  "source": "synthetic_eval_scenario",
+  "mockData": true,
+  "notes": "Scenario sintetico creato per la valutazione statistica del Capitolo 7 della tesi. Nessun dato reale di paziente.",
+  "ground_truth": {
+    "diagnosis": {
+      "primary": "Shock cardiogeno da infarto miocardico acuto esteso anteriore",
+      "primary_code": "R57.0",
+      "secondary": ["Infarto miocardico acuto esteso anteriore", "Arresto cardiocircolatorio"],
+      "secondary_codes": ["I21.0", "I46.9"]
+    },
+    "surgeries": [
+      {
+        "description": "Angioplastica coronarica primaria con impianto di stent su discendente anteriore",
+        "code": "00.66",
+        "date": "2024-03-22"
+      }
+    ],
+    "risk_factors": {
+      "diabetes": "Si (tipo 2)",
+      "hypertension": "Si",
+      "dyslipidemia": "Si",
+      "smoking": "Fumatore attivo",
+      "family_history_cvd": "Non documentata",
+      "obesity": "Si",
+      "chronic_kidney_disease": "No",
+      "atrial_fibrillation": "No",
+      "recent_hf_admissions": "No",
+      "angina_or_previous_mi": "Si (pregresso IMA 8 anni prima, PTCA su coronaria destra)",
+      "previous_ptca": "Si",
+      "other_risk_factors": "Malattia coronarica trivasale nota"
+    },
+    "therapy_at_discharge": [],
+    "final_clinical_status": {
+      "adt_status": "deceduto",
+      "outcome_summary": "Paziente giunto in shock cardiogeno refrattario per infarto miocardico acuto esteso anteriore in malattia coronarica trivasale; nonostante angioplastica primaria, contropulsazione aortica e supporto emodinamico massimale, decorso caratterizzato da insufficienza multiorgano progressiva ed exitus per arresto cardiocircolatorio in fibrillazione ventricolare refrattaria a 3 giorni dal ricovero.",
+      "planned_controls": "Non applicabile: evento concluso con exitus."
+    }
+  }
+}

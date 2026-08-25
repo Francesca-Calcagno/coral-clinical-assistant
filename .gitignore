@@ -9,3 +9,4 @@ __pycache__/
 *.pyc
 outputs/git rm -r --cached .venv
 logs/
+.cache/

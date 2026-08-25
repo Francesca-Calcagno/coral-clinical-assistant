@@ -1,0 +1,70 @@
+REGIONE SICILIA
+AZIENDA SANITARIA PROVINCIALE RAGUSA
+OSPEDALE GIOVANNI PAOLO II
+Cardiologia Ragusa
+Direttore: DOTT. Nicosia Antonino
+
+Evento N: GSO_2023004433 Del 02/06/2023 Paziente: PUGLISI MICHELE
+C.F.: PGLMHL75S20H163D Nato il: 20/11/1975 Nato a: RAGUSA
+Telefono: Indirizzo: via Etnea 44, Ragusa ALLERGIE: nega
+
+Diario Medico
+Pagina 1 di 1
+
+Data 02/06/2023 14:00
+Descrizione
+Paziente giunto in PS per cardiopalmo ad insorgenza improvvisa da circa 4 ore, associato a lieve dispnea, non dolore toracico.
+Anamnesi positiva per ipertensione arteriosa in trattamento, non precedenti episodi aritmici noti.
+PA 138/88 mmHg, FC 142 bpm irregolare, SpO2 97% in aa.
+ECG: fibrillazione atriale ad elevata risposta ventricolare, di nuova insorgenza (esordio <48h riferito dal paziente).
+Ecocardiogramma in urgenza: non trombi in atrio sinistro, funzione sistolica conservata, non valvulopatie significative.
+Si ricovera in Cardiologia per cardioversione.
+Si inizia terapia anticoagulante con Apixaban 5 mg e controllo della frequenza con Bisoprololo ev.
+Note
+Programmata cardioversione elettrica per la giornata odierna.
+
+Data 02/06/2023 18:30
+Descrizione
+Eseguita cardioversione elettrica sincronizzata (150 J) in sedazione, ripristino di ritmo sinusale al primo tentativo, procedura senza complicanze.
+ECG post-procedura: ritmo sinusale a FC di 74 bpm.
+Paziente vigile, emodinamicamente stabile.
+Note
+Monitoraggio telemetrico per le prossime 24 ore.
+
+Data 03/06/2023 09:00
+Descrizione
+Paziente asintomatico, in ritmo sinusale stabile al monitoraggio telemetrico notturno.
+PA 128/80 mmHg, FC 70 bpm.
+Nega cardiopalmo, dolore toracico o dispnea.
+Note
+Prosegue anticoagulazione orale con Apixaban.
+
+Data 04/06/2023 09:15
+Descrizione
+Condizioni cliniche stabili, ritmo sinusale confermato all'ECG di controllo.
+Si discute con il paziente la necessità di anticoagulazione orale a lungo termine per il rischio tromboembolico (CHA2DS2-VASc score 1) e la gestione dei fattori di rischio (ipertensione arteriosa, sovrappeso).
+Note
+Consulenza dietologica richiesta per counseling su calo ponderale.
+
+Data 05/06/2023 09:30
+Descrizione
+Paziente stabile, asintomatico. ECG Holter 24h posizionato per valutazione di eventuali recidive aritmiche subcliniche.
+PA 125/78 mmHg, FC 72 bpm ritmo sinusale.
+Note
+Prosegue terapia come da STU.
+
+Data 06/06/2023 09:00
+Descrizione
+Rimosso Holter, tracciato in corso di refertazione: non evidenza di recidive di fibrillazione atriale nelle 24 ore di monitoraggio.
+Paziente asintomatico, si conferma indicazione a proseguire Bisoprololo a basso dosaggio ed Apixaban.
+Note
+Si programma dimissione per domani.
+
+Data 07/06/2023 10:30
+Descrizione
+Paziente in atto asintomatico, eupnoico, emodinamicamente stabile, ritmo sinusale confermato all'ECG di dimissione.
+PA 122/76 mmHg, FC 74 bpm.
+Si dimette in buone condizioni cliniche generali con terapia domiciliare: Apixaban 5 mg 1 cpr x2/die, Bisoprololo 2.5 mg 1 cpr/die.
+Indicato controllo cardiologico ambulatoriale entro 30 giorni con ECG, e valutazione dietologica per calo ponderale nell'ambito della prevenzione cardiovascolare.
+Note
+Consegnata lettera di dimissione e materiale informativo sulla terapia anticoagulante.

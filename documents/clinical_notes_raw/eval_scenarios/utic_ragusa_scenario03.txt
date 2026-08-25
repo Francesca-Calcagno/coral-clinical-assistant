@@ -1,0 +1,67 @@
+REGIONE SICILIA
+AZIENDA SANITARIA PROVINCIALE RAGUSA
+OSPEDALE GIOVANNI PAOLO II
+UTIC RAGUSA
+Direttore: DOTT. Nicosia Antonino
+
+Evento N: GSO_2023007765 Del 09/09/2023 Paziente: DISTEFANO GIOVANNA
+C.F.: DTFGNN54C68H163N Nato il: 28/03/1954 Nato a: RAGUSA
+Telefono: Indirizzo: via Ibla 5, Ragusa ALLERGIE: nega
+
+Diario Medico
+Pagina 1 di 1
+
+Data 09/09/2023 18:30
+Descrizione
+Paziente giunta in PS per sincope improvvisa senza prodromi mentre era seduta a tavola, con ripresa spontanea di coscienza dopo pochi secondi, non traumi associati.
+PA 130/80 mmHg, FC 34 bpm, SpO2 96% in aa.
+ECG: blocco atrioventricolare completo con ritmo di scappamento giunzionale a 34 bpm.
+Diagnosi: blocco atrioventricolare completo con sincope.
+Si posiziona elettrocatetere temporaneo per stimolazione provvisoria in urgenza, con buona risposta emodinamica.
+Si ricovera in UTIC.
+Note
+Programmato impianto di pacemaker definitivo.
+
+Data 10/09/2023 09:00
+Descrizione
+Paziente stabile con stimolazione temporanea efficace, asintomatica, non ulteriori episodi sincopali.
+Esami ematici: elettroliti nella norma, non alterazioni tiroidee, non elementi per causa ischemica acuta (troponina negativa).
+Note
+Consulenza aritmologica per programmazione impianto definitivo.
+
+Data 11/09/2023 09:15
+Descrizione
+Eseguito impianto di pacemaker definitivo bicamerale per via transvenosa succlavia sinistra, procedura senza complicanze immediate.
+Parametri di soglia e sensing soddisfacenti alla verifica intraoperatoria.
+Note
+Rx torace di controllo post-impianto richiesta.
+
+Data 12/09/2023 09:00
+Descrizione
+Rx torace di controllo: corretto posizionamento degli elettrocateteri, non pneumotorace.
+Ferita chirurgica in sede pettorale sinistra pulita, asciutta, non segni di infezione o ematoma.
+Paziente asintomatica, emodinamicamente stabile.
+Note
+Interrogazione del dispositivo eseguita, parametri nella norma.
+
+Data 13/09/2023 09:30
+Descrizione
+Condizioni cliniche stabili. Interrogazione del pacemaker: corretto funzionamento in modalità DDD, buona soglia di stimolazione.
+Paziente mobilizzata, non limitazioni funzionali significative.
+Note
+Fornite indicazioni sulla gestione del dispositivo e sulle limitazioni post-impianto.
+
+Data 14/09/2023 09:00
+Descrizione
+Paziente asintomatica, ferita chirurgica in ordine. Si programma dimissione.
+Note
+Consegnato tesserino identificativo del dispositivo impiantato.
+
+Data 16/09/2023 10:00
+Descrizione
+Paziente in atto asintomatica, emodinamicamente stabile.
+PA 125/75 mmHg, FC 70 bpm (ritmo da pacemaker).
+Si dimette in buone condizioni cliniche generali. Non è prevista terapia farmacologica specifica correlata al blocco atrioventricolare.
+Indicato controllo della ferita chirurgica dal medico curante a 7-10 giorni ed interrogazione ambulatoriale del pacemaker entro 30 giorni presso l'ambulatorio di elettrostimolazione.
+Note
+Consegnata lettera di dimissione e tesserino del dispositivo.

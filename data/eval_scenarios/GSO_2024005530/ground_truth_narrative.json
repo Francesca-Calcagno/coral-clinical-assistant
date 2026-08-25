@@ -1,0 +1,37 @@
+{
+  "eventCode": "GSO_2024005530",
+  "adt_status": "deceduto",
+  "discharge_or_end_date": "2024-06-27T03:40:00",
+  "notes": "Estensione del ground truth per la valutazione dell'estrazione da testo libero (RAG/estrazione numerica dalle note cliniche), distinta dal ground_truth.json principale che copre i campi sourced da JSON strutturato (diagnosi/terapia/fattori di rischio). Tutti i valori sono transcritti verbatim dalla nota clinica sintetica corrispondente in documents/clinical_notes_raw/eval_scenarios/.",
+  "performed_exams": {
+    "ecg": {
+      "documented": false
+    },
+    "echocardiogram": {
+      "documented": false
+    }
+  },
+  "blood_tests": {
+    "hemoglobin": {
+      "documented": false
+    },
+    "pro_bnp": {
+      "documented": false
+    },
+    "creatinine": {
+      "documented": false
+    }
+  },
+  "key_facts": {
+    "reason_for_admission": [
+      "febbre e dispnea ingravescente",
+      "polmonite da COVID-19",
+      "insufficienza respiratoria acuta"
+    ],
+    "clinical_course": [
+      "ossigenoterapia ad alti flussi poi CPAP",
+      "approccio di cure proporzionate/palliative",
+      "decesso per arresto cardiorespiratorio"
+    ]
+  }
+}

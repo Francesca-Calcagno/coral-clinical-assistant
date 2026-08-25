@@ -1,0 +1,40 @@
+{
+  "eventCode": "GSO_2023007765",
+  "adt_status": "dimesso",
+  "discharge_or_end_date": "2023-09-16T10:00:00",
+  "notes": "Estensione del ground truth per la valutazione dell'estrazione da testo libero (RAG/estrazione numerica dalle note cliniche), distinta dal ground_truth.json principale che copre i campi sourced da JSON strutturato (diagnosi/terapia/fattori di rischio). Tutti i valori sono transcritti verbatim dalla nota clinica sintetica corrispondente in documents/clinical_notes_raw/eval_scenarios/.",
+  "performed_exams": {
+    "ecg": {
+      "documented": true,
+      "value": "blocco atrioventricolare completo con ritmo di scappamento giunzionale a 34 bpm",
+      "note_date": "2023-09-09T18:30:00"
+    },
+    "echocardiogram": {
+      "documented": false
+    }
+  },
+  "blood_tests": {
+    "hemoglobin": {
+      "documented": false
+    },
+    "pro_bnp": {
+      "documented": false
+    },
+    "creatinine": {
+      "documented": false
+    }
+  },
+  "key_facts": {
+    "reason_for_admission": [
+      "sincope improvvisa",
+      "blocco atrioventricolare completo",
+      "frequenza cardiaca 34 bpm"
+    ],
+    "clinical_course": [
+      "elettrocatetere temporaneo",
+      "impianto di pacemaker definitivo bicamerale",
+      "nessuna complicanza"
+    ]
+  },
+  "last_relevant_note_date": "2023-09-16T10:00:00"
+}

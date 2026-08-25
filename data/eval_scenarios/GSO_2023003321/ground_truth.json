@@ -1,0 +1,48 @@
+{
+  "eventCode": "GSO_2023003321",
+  "eventId": "EVT-2023-03321",
+  "patientId": "P_RAG_UTIC_002",
+  "department": "UTIC Ragusa",
+  "scenario_label": "utic_dimesso_01",
+  "source": "synthetic_eval_scenario",
+  "mockData": true,
+  "notes": "Scenario sintetico creato per la valutazione statistica del Capitolo 7 della tesi. Nessun dato reale di paziente.",
+  "ground_truth": {
+    "diagnosis": {
+      "primary": "Infarto miocardico acuto con sopraslivellamento ST (STEMI inferiore)",
+      "primary_code": "I21.1",
+      "secondary": ["Ipertensione arteriosa", "Dislipidemia"],
+      "secondary_codes": ["I10", "E78.5"]
+    },
+    "surgeries": [
+      {
+        "description": "Angioplastica coronarica primaria con impianto di stent su coronaria destra",
+        "code": "00.66",
+        "date": "2023-05-14"
+      }
+    ],
+    "risk_factors": {
+      "diabetes": "No",
+      "hypertension": "Si",
+      "dyslipidemia": "Si",
+      "smoking": "Fumatore attivo",
+      "family_history_cvd": "Non documentata",
+      "chronic_kidney_disease": "No",
+      "angina_or_previous_mi": "No",
+      "previous_ptca": "No",
+      "other_risk_factors": "Proposta consulenza per disassuefazione dal fumo"
+    },
+    "therapy_at_discharge": [
+      {"drug": "Cardioaspirin", "active_ingredient": "Acido acetilsalicilico", "dose": "100 mg", "route": "orale", "frequency": "1 volta/die"},
+      {"drug": "Clopidogrel", "active_ingredient": "Clopidogrel", "dose": "75 mg", "route": "orale", "frequency": "1 volta/die"},
+      {"drug": "Atorvastatina", "active_ingredient": "Atorvastatina", "dose": "80 mg", "route": "orale", "frequency": "1 volta/die"},
+      {"drug": "Bisoprololo", "active_ingredient": "Bisoprololo", "dose": "2.5 mg", "route": "orale", "frequency": "1 volta/die"},
+      {"drug": "Ramipril", "active_ingredient": "Ramipril", "dose": "5 mg", "route": "orale", "frequency": "1 volta/die"}
+    ],
+    "final_clinical_status": {
+      "adt_status": "dimesso",
+      "outcome_summary": "Paziente dimesso in buone condizioni cliniche generali dopo angioplastica primaria con stent su coronaria destra per STEMI inferiore, decorso privo di complicanze, asintomatico alla dimissione, in terapia medica ottimizzata.",
+      "planned_controls": "Controllo cardiologico ambulatoriale con ECG entro 30 giorni; ecocardiogramma di controllo a 3 mesi; fortemente raccomandata la sospensione del fumo."
+    }
+  }
+}

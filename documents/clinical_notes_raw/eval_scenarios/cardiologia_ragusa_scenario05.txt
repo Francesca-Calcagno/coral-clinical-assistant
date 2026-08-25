@@ -1,0 +1,58 @@
+REGIONE SICILIA
+AZIENDA SANITARIA PROVINCIALE RAGUSA
+OSPEDALE GIOVANNI PAOLO II
+Cardiologia Ragusa
+Direttore: DOTT. Nicosia Antonino
+
+Evento N: GSO_2024001567 Del 15/01/2024 Paziente: BONANNO CONCETTA
+C.F.: BNNCCT80D58H163L Nato il: 18/04/1980 Nato a: RAGUSA
+Telefono: Indirizzo: via Mare 3, Ragusa ALLERGIE: nega
+
+Diario Medico
+Pagina 1 di 1
+
+Data 15/01/2024 20:10
+Descrizione
+Paziente giunta in PS per dolore toracico continuo, di tipo puntorio, accentuato dall'inspirazione profonda e dalla posizione supina, insorto da circa 3 giorni, in corso di sindrome simil-influenzale.
+PA 95/60 mmHg, FC 110 bpm, SpO2 96% in aa. Polso paradosso presente.
+Toni cardiaci parafonici, turgore giugulare.
+ECG: sopraslivellamento ST diffuso concavo verso l'alto, sottoslivellamento PR.
+Ecocardiogramma in urgenza: versamento pericardico severo (28 mm in diastole), segni di impegno emodinamico con collasso diastolico del ventricolo destro.
+Diagnosi: pericardite acuta con tamponamento cardiaco.
+Si esegue pericardiocentesi urgente ecoguidata con drenaggio di circa 600 cc di liquido sieroematico, immediato miglioramento emodinamico.
+Si ricovera in Cardiologia.
+Note
+Richiesta esame chimico-fisico e colturale del liquido pericardico.
+
+Data 16/01/2024 09:00
+Descrizione
+Paziente emodinamicamente stabile dopo pericardiocentesi, drenaggio pericardico in sede con minima produzione residua (30 cc/24h).
+PA 110/70 mmHg, FC 88 bpm, SpO2 98% in aa.
+Nega dolore toracico. Si inizia terapia antinfiammatoria con Ibuprofene e Colchicina.
+Esame del liquido pericardico: essudato, coltura in corso, citologia negativa per cellule neoplastiche.
+Note
+Consulenza cardiochirurgica richiesta per valutazione persistenza del drenaggio.
+
+Data 17/01/2024 09:15
+Descrizione
+Condizioni cliniche stabili. Ecocardiogramma di controllo: minima falda di versamento residuo, non segni di impegno emodinamico.
+Persiste lieve dolore toracico posizionale, in trattamento con FANS.
+PA 105/68 mmHg, FC 82 bpm.
+Note
+Colturale liquido pericardico ancora in corso.
+
+Data 18/01/2024 09:00
+Descrizione
+Paziente stabile ma persiste piccola falda di versamento pericardico all'ecoscopia di controllo, non ulteriore riduzione rispetto al giorno precedente.
+Eseguita valutazione cardiochirurgica: considerata la persistenza del versamento e l'eziologia non definita, si pone indicazione a trasferimento presso struttura di Cardiochirurgia di riferimento per eventuale finestra pericardica e completamento diagnostico.
+Note
+Contattato reparto accettante, trasferimento concordato per domani.
+
+Data 19/01/2024 09:00
+Descrizione
+Paziente in atto emodinamicamente stabile, asintomatica per dolore toracico, apiretica.
+PA 112/70 mmHg, FC 80 bpm, SpO2 98% in aa.
+Si trasferisce la paziente presso il reparto di Cardiochirurgia della struttura di riferimento per prosecuzione dell'iter diagnostico-terapeutico e valutazione di eventuale finestra pericardica.
+Si allega documentazione clinica, referti ecocardiografici ed esito parziale degli esami sul liquido pericardico.
+Note
+Trasporto in ambulanza medicalizzata, paziente accompagnata da personale infermieristico.

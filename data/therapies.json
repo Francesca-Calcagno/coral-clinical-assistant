@@ -59,7 +59,10 @@
             "administrationRouteId": "1",
             "administrationMethod": "BOLO/INFUSIONE",
             "administrationMethodId": "1",
-            "scheduledTimes": ["08:00", "20:00"],
+            "scheduledTimes": [
+              "08:00",
+              "20:00"
+            ],
             "qta": "20",
             "um": "mg",
             "administrations": [
@@ -142,7 +145,9 @@
             "administrationRouteId": "3",
             "administrationMethod": "ORALE",
             "administrationMethodId": "3",
-            "scheduledTimes": ["08:00"],
+            "scheduledTimes": [
+              "08:00"
+            ],
             "qta": "100",
             "um": "mg",
             "administrations": [
@@ -170,7 +175,9 @@
             "administrationRouteId": "3",
             "administrationMethod": "ORALE",
             "administrationMethodId": "3",
-            "scheduledTimes": ["22:00"],
+            "scheduledTimes": [
+              "22:00"
+            ],
             "qta": "40",
             "um": "mg",
             "administrations": [
@@ -198,7 +205,9 @@
             "administrationRouteId": "3",
             "administrationMethod": "ORALE",
             "administrationMethodId": "3",
-            "scheduledTimes": ["08:00"],
+            "scheduledTimes": [
+              "08:00"
+            ],
             "qta": "2.5",
             "um": "mg",
             "administrations": [
@@ -253,7 +262,9 @@
             "administrationRouteId": "1",
             "administrationMethod": "INFUSIONE",
             "administrationMethodId": "2",
-            "scheduledTimes": ["08:00"],
+            "scheduledTimes": [
+              "08:00"
+            ],
             "qta": "1",
             "um": "g",
             "administrations": [
@@ -309,7 +320,9 @@
             "administrationRouteId": "3",
             "administrationMethod": "ORALE",
             "administrationMethodId": "3",
-            "scheduledTimes": ["07:00"],
+            "scheduledTimes": [
+              "07:00"
+            ],
             "qta": "40",
             "um": "mg",
             "administrations": [
@@ -327,6 +340,613 @@
                 }
               }
             ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "event": {
+      "eventId": "EVT-2023-01102",
+      "eventCode": "GSO_2023001102",
+      "patientId": "P_RAG_CARD_002",
+      "uo": {
+        "description": "Cardiologia Ragusa",
+        "internalCode": "CARD",
+        "regionalCode": "RAG-CARD",
+        "facilityName": "Ospedale di Ragusa"
+      }
+    },
+    "therapy": [
+      {
+        "startedAt": "2023-02-10",
+        "endedAt": "2023-02-16",
+        "notes": "Terapia consigliata alla dimissione",
+        "prescribingDoctor": {
+          "id": "DOC_CARD_001",
+          "firstName": "Laura",
+          "lastName": "Bianchi"
+        },
+        "drugs": [
+          {
+            "id": "DRUG_CARD_002_001",
+            "name": "Cardioaspirin",
+            "activeIngredient": "Acido acetilsalicilico",
+            "asNeeded": false,
+            "administrationRoute": "ORALE",
+            "administrationRouteId": "3",
+            "administrationMethod": "ORALE",
+            "administrationMethodId": "3",
+            "scheduledTimes": [],
+            "qta": "100",
+            "um": "mg",
+            "administrations": []
+          },
+          {
+            "id": "DRUG_CARD_002_002",
+            "name": "Ticagrelor",
+            "activeIngredient": "Ticagrelor",
+            "asNeeded": false,
+            "administrationRoute": "ORALE",
+            "administrationRouteId": "3",
+            "administrationMethod": "ORALE",
+            "administrationMethodId": "3",
+            "scheduledTimes": [],
+            "qta": "90",
+            "um": "mg",
+            "administrations": []
+          },
+          {
+            "id": "DRUG_CARD_002_003",
+            "name": "Atorvastatina",
+            "activeIngredient": "Atorvastatina",
+            "asNeeded": false,
+            "administrationRoute": "ORALE",
+            "administrationRouteId": "3",
+            "administrationMethod": "ORALE",
+            "administrationMethodId": "3",
+            "scheduledTimes": [],
+            "qta": "40",
+            "um": "mg",
+            "administrations": []
+          },
+          {
+            "id": "DRUG_CARD_002_004",
+            "name": "Bisoprololo",
+            "activeIngredient": "Bisoprololo",
+            "asNeeded": false,
+            "administrationRoute": "ORALE",
+            "administrationRouteId": "3",
+            "administrationMethod": "ORALE",
+            "administrationMethodId": "3",
+            "scheduledTimes": [],
+            "qta": "2.5",
+            "um": "mg",
+            "administrations": []
+          },
+          {
+            "id": "DRUG_CARD_002_005",
+            "name": "Ramipril",
+            "activeIngredient": "Ramipril",
+            "asNeeded": false,
+            "administrationRoute": "ORALE",
+            "administrationRouteId": "3",
+            "administrationMethod": "ORALE",
+            "administrationMethodId": "3",
+            "scheduledTimes": [],
+            "qta": "5",
+            "um": "mg",
+            "administrations": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "event": {
+      "eventId": "EVT-2023-02210",
+      "eventCode": "GSO_2023002210",
+      "patientId": "P_RAG_CARD_003",
+      "uo": {
+        "description": "Cardiologia Ragusa",
+        "internalCode": "CARD",
+        "regionalCode": "RAG-CARD",
+        "facilityName": "Ospedale di Ragusa"
+      }
+    },
+    "therapy": [
+      {
+        "startedAt": "2023-03-05",
+        "endedAt": "2023-03-12",
+        "notes": "Terapia consigliata alla dimissione",
+        "prescribingDoctor": {
+          "id": "DOC_CARD_001",
+          "firstName": "Laura",
+          "lastName": "Bianchi"
+        },
+        "drugs": [
+          {
+            "id": "DRUG_CARD_003_001",
+            "name": "Furosemide",
+            "activeIngredient": "Furosemide",
+            "asNeeded": false,
+            "administrationRoute": "ORALE",
+            "administrationRouteId": "3",
+            "administrationMethod": "ORALE",
+            "administrationMethodId": "3",
+            "scheduledTimes": [],
+            "qta": "25",
+            "um": "mg",
+            "administrations": []
+          },
+          {
+            "id": "DRUG_CARD_003_002",
+            "name": "Bisoprololo",
+            "activeIngredient": "Bisoprololo",
+            "asNeeded": false,
+            "administrationRoute": "ORALE",
+            "administrationRouteId": "3",
+            "administrationMethod": "ORALE",
+            "administrationMethodId": "3",
+            "scheduledTimes": [],
+            "qta": "2.5",
+            "um": "mg",
+            "administrations": []
+          },
+          {
+            "id": "DRUG_CARD_003_003",
+            "name": "Ramipril",
+            "activeIngredient": "Ramipril",
+            "asNeeded": false,
+            "administrationRoute": "ORALE",
+            "administrationRouteId": "3",
+            "administrationMethod": "ORALE",
+            "administrationMethodId": "3",
+            "scheduledTimes": [],
+            "qta": "2.5",
+            "um": "mg",
+            "administrations": []
+          },
+          {
+            "id": "DRUG_CARD_003_004",
+            "name": "Spironolattone",
+            "activeIngredient": "Spironolattone",
+            "asNeeded": false,
+            "administrationRoute": "ORALE",
+            "administrationRouteId": "3",
+            "administrationMethod": "ORALE",
+            "administrationMethodId": "3",
+            "scheduledTimes": [],
+            "qta": "25",
+            "um": "mg",
+            "administrations": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "event": {
+      "eventId": "EVT-2023-03321",
+      "eventCode": "GSO_2023003321",
+      "patientId": "P_RAG_UTIC_002",
+      "uo": {
+        "description": "UTIC Ragusa",
+        "internalCode": "UTIC",
+        "regionalCode": "RAG-UTIC",
+        "facilityName": "Ospedale di Ragusa"
+      }
+    },
+    "therapy": [
+      {
+        "startedAt": "2023-05-14",
+        "endedAt": "2023-05-20",
+        "notes": "Terapia consigliata alla dimissione",
+        "prescribingDoctor": {
+          "id": "DOC_UTIC_001",
+          "firstName": "Paolo",
+          "lastName": "Verdi"
+        },
+        "drugs": [
+          {
+            "id": "DRUG_UTIC_002_001",
+            "name": "Cardioaspirin",
+            "activeIngredient": "Acido acetilsalicilico",
+            "asNeeded": false,
+            "administrationRoute": "ORALE",
+            "administrationRouteId": "3",
+            "administrationMethod": "ORALE",
+            "administrationMethodId": "3",
+            "scheduledTimes": [],
+            "qta": "100",
+            "um": "mg",
+            "administrations": []
+          },
+          {
+            "id": "DRUG_UTIC_002_002",
+            "name": "Clopidogrel",
+            "activeIngredient": "Clopidogrel",
+            "asNeeded": false,
+            "administrationRoute": "ORALE",
+            "administrationRouteId": "3",
+            "administrationMethod": "ORALE",
+            "administrationMethodId": "3",
+            "scheduledTimes": [],
+            "qta": "75",
+            "um": "mg",
+            "administrations": []
+          },
+          {
+            "id": "DRUG_UTIC_002_003",
+            "name": "Atorvastatina",
+            "activeIngredient": "Atorvastatina",
+            "asNeeded": false,
+            "administrationRoute": "ORALE",
+            "administrationRouteId": "3",
+            "administrationMethod": "ORALE",
+            "administrationMethodId": "3",
+            "scheduledTimes": [],
+            "qta": "80",
+            "um": "mg",
+            "administrations": []
+          },
+          {
+            "id": "DRUG_UTIC_002_004",
+            "name": "Bisoprololo",
+            "activeIngredient": "Bisoprololo",
+            "asNeeded": false,
+            "administrationRoute": "ORALE",
+            "administrationRouteId": "3",
+            "administrationMethod": "ORALE",
+            "administrationMethodId": "3",
+            "scheduledTimes": [],
+            "qta": "2.5",
+            "um": "mg",
+            "administrations": []
+          },
+          {
+            "id": "DRUG_UTIC_002_005",
+            "name": "Ramipril",
+            "activeIngredient": "Ramipril",
+            "asNeeded": false,
+            "administrationRoute": "ORALE",
+            "administrationRouteId": "3",
+            "administrationMethod": "ORALE",
+            "administrationMethodId": "3",
+            "scheduledTimes": [],
+            "qta": "5",
+            "um": "mg",
+            "administrations": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "event": {
+      "eventId": "EVT-2023-04433",
+      "eventCode": "GSO_2023004433",
+      "patientId": "P_RAG_CARD_004",
+      "uo": {
+        "description": "Cardiologia Ragusa",
+        "internalCode": "CARD",
+        "regionalCode": "RAG-CARD",
+        "facilityName": "Ospedale di Ragusa"
+      }
+    },
+    "therapy": [
+      {
+        "startedAt": "2023-06-02",
+        "endedAt": "2023-06-07",
+        "notes": "Terapia consigliata alla dimissione",
+        "prescribingDoctor": {
+          "id": "DOC_CARD_001",
+          "firstName": "Laura",
+          "lastName": "Bianchi"
+        },
+        "drugs": [
+          {
+            "id": "DRUG_CARD_004_001",
+            "name": "Apixaban",
+            "activeIngredient": "Apixaban",
+            "asNeeded": false,
+            "administrationRoute": "ORALE",
+            "administrationRouteId": "3",
+            "administrationMethod": "ORALE",
+            "administrationMethodId": "3",
+            "scheduledTimes": [],
+            "qta": "5",
+            "um": "mg",
+            "administrations": []
+          },
+          {
+            "id": "DRUG_CARD_004_002",
+            "name": "Bisoprololo",
+            "activeIngredient": "Bisoprololo",
+            "asNeeded": false,
+            "administrationRoute": "ORALE",
+            "administrationRouteId": "3",
+            "administrationMethod": "ORALE",
+            "administrationMethodId": "3",
+            "scheduledTimes": [],
+            "qta": "2.5",
+            "um": "mg",
+            "administrations": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "event": {
+      "eventId": "EVT-2023-05521",
+      "eventCode": "GSO_2023005521",
+      "patientId": "P_RAG_MED_002",
+      "uo": {
+        "description": "Medicina Generale",
+        "internalCode": "MED",
+        "regionalCode": "RAG-MED",
+        "facilityName": "Ospedale di Ragusa"
+      }
+    },
+    "therapy": [
+      {
+        "startedAt": "2023-04-10",
+        "endedAt": "2023-04-18",
+        "notes": "Terapia consigliata alla dimissione",
+        "prescribingDoctor": {
+          "id": "DOC_MED_001",
+          "firstName": "Giulia",
+          "lastName": "Russo"
+        },
+        "drugs": [
+          {
+            "id": "DRUG_MED_002_001",
+            "name": "Amoxicillina/acido clavulanico",
+            "activeIngredient": "Amoxicillina + acido clavulanico",
+            "asNeeded": false,
+            "administrationRoute": "ORALE",
+            "administrationRouteId": "3",
+            "administrationMethod": "ORALE",
+            "administrationMethodId": "3",
+            "scheduledTimes": [],
+            "qta": "1",
+            "um": "g",
+            "administrations": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "event": {
+      "eventId": "EVT-2023-06654",
+      "eventCode": "GSO_2023006654",
+      "patientId": "P_RAG_MED_003",
+      "uo": {
+        "description": "Medicina Generale",
+        "internalCode": "MED",
+        "regionalCode": "RAG-MED",
+        "facilityName": "Ospedale di Ragusa"
+      }
+    },
+    "therapy": [
+      {
+        "startedAt": "2023-07-08",
+        "endedAt": "2023-07-13",
+        "notes": "Terapia consigliata alla dimissione",
+        "prescribingDoctor": {
+          "id": "DOC_MED_001",
+          "firstName": "Giulia",
+          "lastName": "Russo"
+        },
+        "drugs": [
+          {
+            "id": "DRUG_MED_003_001",
+            "name": "Ciprofloxacina",
+            "activeIngredient": "Ciprofloxacina",
+            "asNeeded": false,
+            "administrationRoute": "ORALE",
+            "administrationRouteId": "3",
+            "administrationMethod": "ORALE",
+            "administrationMethodId": "3",
+            "scheduledTimes": [],
+            "qta": "500",
+            "um": "mg",
+            "administrations": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "event": {
+      "eventId": "EVT-2024-01567",
+      "eventCode": "GSO_2024001567",
+      "patientId": "P_RAG_CARD_005",
+      "uo": {
+        "description": "Cardiologia Ragusa",
+        "internalCode": "CARD",
+        "regionalCode": "RAG-CARD",
+        "facilityName": "Ospedale di Ragusa"
+      }
+    },
+    "therapy": [
+      {
+        "startedAt": "2024-01-15",
+        "endedAt": "2024-01-19",
+        "notes": "Terapia consigliata alla dimissione",
+        "prescribingDoctor": {
+          "id": "DOC_CARD_001",
+          "firstName": "Laura",
+          "lastName": "Bianchi"
+        },
+        "drugs": [
+          {
+            "id": "DRUG_CARD_005_001",
+            "name": "Ibuprofene",
+            "activeIngredient": "Ibuprofene",
+            "asNeeded": false,
+            "administrationRoute": "ORALE",
+            "administrationRouteId": "3",
+            "administrationMethod": "ORALE",
+            "administrationMethodId": "3",
+            "scheduledTimes": [],
+            "qta": "600",
+            "um": "mg",
+            "administrations": []
+          },
+          {
+            "id": "DRUG_CARD_005_002",
+            "name": "Colchicina",
+            "activeIngredient": "Colchicina",
+            "asNeeded": false,
+            "administrationRoute": "ORALE",
+            "administrationRouteId": "3",
+            "administrationMethod": "ORALE",
+            "administrationMethodId": "3",
+            "scheduledTimes": [],
+            "qta": "0.5",
+            "um": "mg",
+            "administrations": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "event": {
+      "eventId": "EVT-2024-02289",
+      "eventCode": "GSO_2024002289",
+      "patientId": "P_RAG_MED_004",
+      "uo": {
+        "description": "Medicina Generale",
+        "internalCode": "MED",
+        "regionalCode": "RAG-MED",
+        "facilityName": "Ospedale di Ragusa"
+      }
+    },
+    "therapy": [
+      {
+        "startedAt": "2024-02-11",
+        "endedAt": "2024-02-16",
+        "notes": "Terapia consigliata alla dimissione",
+        "prescribingDoctor": {
+          "id": "DOC_MED_001",
+          "firstName": "Giulia",
+          "lastName": "Russo"
+        },
+        "drugs": [
+          {
+            "id": "DRUG_MED_004_001",
+            "name": "Insulina basale",
+            "activeIngredient": "Insulina glargine",
+            "asNeeded": false,
+            "administrationRoute": "SOTTOCUTANEA",
+            "administrationRouteId": "4",
+            "administrationMethod": "SOTTOCUTANEA",
+            "administrationMethodId": "4",
+            "scheduledTimes": [],
+            "qta": "14",
+            "um": "UI",
+            "administrations": []
+          },
+          {
+            "id": "DRUG_MED_004_002",
+            "name": "Insulina rapida",
+            "activeIngredient": "Insulina aspart",
+            "asNeeded": false,
+            "administrationRoute": "SOTTOCUTANEA",
+            "administrationRouteId": "4",
+            "administrationMethod": "SOTTOCUTANEA",
+            "administrationMethodId": "4",
+            "scheduledTimes": [],
+            "qta": "secondo schema",
+            "um": "",
+            "administrations": []
+          },
+          {
+            "id": "DRUG_MED_004_003",
+            "name": "Metformina",
+            "activeIngredient": "Metformina",
+            "asNeeded": false,
+            "administrationRoute": "ORALE",
+            "administrationRouteId": "3",
+            "administrationMethod": "ORALE",
+            "administrationMethodId": "3",
+            "scheduledTimes": [],
+            "qta": "1000",
+            "um": "mg",
+            "administrations": []
+          },
+          {
+            "id": "DRUG_MED_004_004",
+            "name": "Ciprofloxacina",
+            "activeIngredient": "Ciprofloxacina",
+            "asNeeded": false,
+            "administrationRoute": "ORALE",
+            "administrationRouteId": "3",
+            "administrationMethod": "ORALE",
+            "administrationMethodId": "3",
+            "scheduledTimes": [],
+            "qta": "500",
+            "um": "mg",
+            "administrations": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "event": {
+      "eventId": "EVT-2024-06643",
+      "eventCode": "GSO_2024006643",
+      "patientId": "P_RAG_UTIC_004",
+      "uo": {
+        "description": "UTIC Ragusa",
+        "internalCode": "UTIC",
+        "regionalCode": "RAG-UTIC",
+        "facilityName": "Ospedale di Ragusa"
+      }
+    },
+    "therapy": [
+      {
+        "startedAt": "2024-08-01",
+        "endedAt": "2024-08-06",
+        "notes": "Terapia consigliata alla dimissione",
+        "prescribingDoctor": {
+          "id": "DOC_UTIC_001",
+          "firstName": "Paolo",
+          "lastName": "Verdi"
+        },
+        "drugs": [
+          {
+            "id": "DRUG_UTIC_004_001",
+            "name": "Bisoprololo",
+            "activeIngredient": "Bisoprololo",
+            "asNeeded": false,
+            "administrationRoute": "ORALE",
+            "administrationRouteId": "3",
+            "administrationMethod": "ORALE",
+            "administrationMethodId": "3",
+            "scheduledTimes": [],
+            "qta": "1.25",
+            "um": "mg",
+            "administrations": []
+          },
+          {
+            "id": "DRUG_UTIC_004_002",
+            "name": "Ramipril",
+            "activeIngredient": "Ramipril",
+            "asNeeded": false,
+            "administrationRoute": "ORALE",
+            "administrationRouteId": "3",
+            "administrationMethod": "ORALE",
+            "administrationMethodId": "3",
+            "scheduledTimes": [],
+            "qta": "2.5",
+            "um": "mg",
+            "administrations": []
           }
         ]
       }

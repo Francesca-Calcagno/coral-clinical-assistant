@@ -1,0 +1,59 @@
+REGIONE SICILIA
+AZIENDA SANITARIA PROVINCIALE RAGUSA
+OSPEDALE GIOVANNI PAOLO II
+Cardiologia Ragusa
+Direttore: DOTT. Nicosia Antonino
+
+Evento N: GSO_2024003398 Del 22/03/2024 Paziente: APRILE VINCENZO
+C.F.: PRLVCN53A30H163M Nato il: 30/01/1953 Nato a: RAGUSA
+Telefono: Indirizzo: via Vittoria 17, Ragusa ALLERGIE: nega
+
+Diario Medico
+Pagina 1 di 1
+
+Data 22/03/2024 07:30
+Descrizione
+Paziente iperteso, dislipidemico, diabetico tipo 2, fumatore attivo, con pregresso infarto miocardico 8 anni fa (angioplastica su coronaria destra), giunto in PS in condizioni critiche per dolore toracico intenso insorto un'ora prima, seguito da rapido deterioramento emodinamico.
+All'ingresso: paziente pallido, sudato, PA 75/45 mmHg, FC 118 bpm, SpO2 88% in O2 ad alti flussi. Rantoli crepitanti diffusi su tutto l'ambito polmonare.
+ECG: sopraslivellamento ST esteso in sede antero-settale-apicale.
+Diagnosi: infarto miocardico acuto esteso anteriore con shock cardiogeno.
+Si inizia infusione di Noradrenalina e Dobutamina, si esegue intubazione orotracheale per insufficienza respiratoria ipossiemica.
+Si esegue coronarografia urgente: occlusione trombotica del tratto prossimale dell'arteria discendente anteriore, malattia coronarica trivasale.
+Si esegue angioplastica primaria con impianto di stent medicato su discendente anteriore, flusso finale TIMI 2.
+Si posiziona contropulsatore aortico (IABP) per shock refrattario.
+Si ricovera in Cardiologia/UTIC per prosecuzione delle cure intensive.
+Note
+Informati i familiari delle gravissime condizioni cliniche.
+
+Data 22/03/2024 14:20
+Descrizione
+Persistono gravissime condizioni cliniche. Paziente sedato ed intubato, in shock cardiogeno refrattario nonostante supporto emodinamico massimale (Noradrenalina 0.6 mcg/kg/min, Dobutamina 10 mcg/kg/min) e contropulsazione aortica.
+PA 80/50 mmHg con supporto. Diuresi scarsa nonostante terapia diuretica.
+EGA: acidosi metabolica severa con iperlattacidemia (Lac 8.2 mmol/L).
+Ecoscopia: ventricolo sinistro severamente ipocinetico, FE stimata 15-20%.
+Note
+Discusso il caso con rianimatore, si mantiene supporto massimale.
+
+Data 23/03/2024 09:00
+Descrizione
+Condizioni cliniche estremamente critiche, invariate. Persiste shock cardiogeno refrattario a triplice supporto aminico.
+Comparsa di insufficienza renale acuta oligurica, creatinina in rapido incremento.
+Si discute collegialmente con rianimatore e cardiochirurgo la possibilità di assistenza meccanica al circolo; visto il quadro di danno multiorgano in rapida evoluzione, la famiglia viene informata della prognosi infausta.
+Note
+Prosegue supporto massimale in attesa di rivalutazione.
+
+Data 24/03/2024 08:15
+Descrizione
+Ulteriore peggioramento emodinamico, ipotensione refrattaria nonostante incremento del supporto aminico. Comparsa di aritmie ventricolari ripetitive.
+Diuresi assente. Acidosi metabolica in ulteriore peggioramento.
+Si comunica ai familiari l'aggravamento delle condizioni cliniche generali.
+Note
+Prosegue assistenza intensiva massimale.
+
+Data 25/03/2024 02:15
+Descrizione
+Alle ore 01:50 comparsa di arresto cardiocircolatorio in fibrillazione ventricolare refrattaria. Iniziata rianimazione cardiopolmonare secondo protocollo ACLS con defibrillazioni ripetute e somministrazione di farmaci vasoattivi, senza ripristino di attività elettrica e meccanica efficace.
+Alle ore 02:15, dopo 25 minuti di manovre rianimatorie senza risposta, si constata il decesso del paziente.
+Familiari presenti ed informati.
+Note
+Compilata documentazione di decesso.

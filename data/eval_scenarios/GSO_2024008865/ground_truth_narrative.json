@@ -1,0 +1,39 @@
+{
+  "eventCode": "GSO_2024008865",
+  "adt_status": "deceduto",
+  "discharge_or_end_date": "2024-11-02T04:10:00",
+  "notes": "Estensione del ground truth per la valutazione dell'estrazione da testo libero (RAG/estrazione numerica dalle note cliniche), distinta dal ground_truth.json principale che copre i campi sourced da JSON strutturato (diagnosi/terapia/fattori di rischio). Tutti i valori sono transcritti verbatim dalla nota clinica sintetica corrispondente in documents/clinical_notes_raw/eval_scenarios/.",
+  "performed_exams": {
+    "ecg": {
+      "documented": false
+    },
+    "echocardiogram": {
+      "documented": true,
+      "value": "dilatazione severa delle sezioni destre del cuore, setto interventricolare appiattito, segni indiretti fortemente suggestivi di embolia polmonare massiva",
+      "note_date": "2024-10-30T02:20:00"
+    }
+  },
+  "blood_tests": {
+    "hemoglobin": {
+      "documented": false
+    },
+    "pro_bnp": {
+      "documented": false
+    },
+    "creatinine": {
+      "documented": false
+    }
+  },
+  "key_facts": {
+    "reason_for_admission": [
+      "arresto cardiocircolatorio",
+      "embolia polmonare massiva",
+      "shock ostruttivo"
+    ],
+    "clinical_course": [
+      "trombolisi sistemica in emergenza",
+      "supporto emodinamico massimale",
+      "decesso nonostante rianimazione"
+    ]
+  }
+}

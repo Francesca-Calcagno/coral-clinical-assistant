@@ -1,0 +1,40 @@
+{
+  "eventCode": "GSO_2024003398",
+  "adt_status": "deceduto",
+  "discharge_or_end_date": "2024-03-25T02:15:00",
+  "notes": "Estensione del ground truth per la valutazione dell'estrazione da testo libero (RAG/estrazione numerica dalle note cliniche), distinta dal ground_truth.json principale che copre i campi sourced da JSON strutturato (diagnosi/terapia/fattori di rischio). Tutti i valori sono transcritti verbatim dalla nota clinica sintetica corrispondente in documents/clinical_notes_raw/eval_scenarios/.",
+  "performed_exams": {
+    "ecg": {
+      "documented": true,
+      "value": "sopraslivellamento ST esteso in sede antero-settale-apicale",
+      "note_date": "2024-03-22T07:30:00"
+    },
+    "echocardiogram": {
+      "documented": true,
+      "value": "ventricolo sinistro severamente ipocinetico, FE stimata 15-20%",
+      "note_date": "2024-03-22T14:20:00"
+    }
+  },
+  "blood_tests": {
+    "hemoglobin": {
+      "documented": false
+    },
+    "pro_bnp": {
+      "documented": false
+    },
+    "creatinine": {
+      "documented": false
+    }
+  },
+  "key_facts": {
+    "reason_for_admission": [
+      "shock cardiogeno",
+      "IMA esteso anteriore"
+    ],
+    "clinical_course": [
+      "angioplastica primaria su discendente anteriore",
+      "contropulsatore aortico (IABP)",
+      "decesso per arresto cardiocircolatorio refrattario"
+    ]
+  }
+}

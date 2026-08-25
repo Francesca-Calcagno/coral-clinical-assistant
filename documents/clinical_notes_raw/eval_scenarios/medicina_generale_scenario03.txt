@@ -1,0 +1,62 @@
+REGIONE SICILIA
+AZIENDA SANITARIA PROVINCIALE RAGUSA
+OSPEDALE GIOVANNI PAOLO II
+Medicina Generale
+Direttore: DOTT.SSA Russo Giulia
+
+Evento N: GSO_2023006654 Del 08/07/2023 Paziente: NASTASI GIUSEPPE
+C.F.: NTSGPP70M02H163B Nato il: 02/08/1970 Nato a: RAGUSA
+Telefono: Indirizzo: via Pergolesi 9, Ragusa ALLERGIE: nega
+
+Diario Medico
+Pagina 1 di 1
+
+Data 08/07/2023 16:45
+Descrizione
+Paziente giunto in PS per febbre elevata (TC 39.5 C) con brividi scuotenti, dolore lombare destro e disuria da 2 giorni.
+PA 105/65 mmHg, FC 102 bpm, SpO2 97% in aa.
+Manovra di Giordano positiva a destra. Addome trattabile.
+Esame urine: leucocituria e batteriuria significative. Esami ematici: leucocitosi neutrofila, creatinina 1.8 mg/dL (basale non nota, verosimile danno renale acuto).
+Diagnosi: pielonefrite acuta destra con danno renale acuto.
+Si eseguono urinocoltura ed emocolture. Si inizia idratazione ev e terapia antibiotica empirica con Piperacillina/Tazobactam 4.5 g x3/die ev.
+Si ricovera in Medicina Generale.
+Note
+Richiesta ecografia renale per esclusione di uropatia ostruttiva.
+
+Data 09/07/2023 09:00
+Descrizione
+Paziente febbrile (TC 38.1 C), lombalgia in lieve miglioramento.
+Ecografia renale: non dilatazione delle vie escretrici, non calcolosi, reni di dimensioni e struttura nella norma.
+Creatinina 1.5 mg/dL, in riduzione con l'idratazione.
+Note
+Prosegue terapia antibiotica ev ed idratazione.
+
+Data 10/07/2023 09:15
+Descrizione
+Sfebbrato dalle ultime 18 ore. Diuresi valida, dolore lombare in ulteriore miglioramento.
+Creatinina 1.1 mg/dL, in progressivo rientro verso la norma.
+Note
+Attesa esito urinocoltura.
+
+Data 11/07/2023 09:00
+Descrizione
+Paziente apiretico, asintomatico per dolore lombare. Urinocoltura positiva per Escherichia coli sensibile alla terapia in atto.
+Si prosegue terapia antibiotica mirata.
+Note
+Prosegue idratazione per os.
+
+Data 12/07/2023 09:30
+Descrizione
+Condizioni cliniche stabili, apiretico da 48 ore. Funzione renale rientrata nella norma (creatinina 0.9 mg/dL).
+Si programma switch a terapia antibiotica orale.
+Note
+Si programma dimissione per domani.
+
+Data 13/07/2023 09:30
+Descrizione
+Paziente in atto asintomatico, apiretico, emodinamicamente stabile.
+PA 122/78 mmHg, FC 76 bpm.
+Si dimette in buone condizioni cliniche generali con terapia domiciliare: Ciprofloxacina 500 mg 1 cpr x2/die per ulteriori 5 giorni.
+Indicato controllo delle urine e della funzione renale dal medico curante a fine terapia antibiotica.
+Note
+Consegnata lettera di dimissione.

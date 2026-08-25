@@ -1,0 +1,65 @@
+REGIONE SICILIA
+AZIENDA SANITARIA PROVINCIALE RAGUSA
+OSPEDALE GIOVANNI PAOLO II
+UTIC RAGUSA
+Direttore: DOTT. Nicosia Antonino
+
+Evento N: GSO_2024007754 Del 17/09/2024 Paziente: MODICA SALVATORE
+C.F.: MDCSVT63P23H163W Nato il: 23/09/1963 Nato a: RAGUSA
+Telefono: Indirizzo: via Pozzallo 14, Ragusa ALLERGIE: nega
+
+Diario Medico
+Pagina 1 di 1
+
+Data 17/09/2024 05:45
+Descrizione
+Paziente diabetico e dislipidemico, giunto in PS in ambulanza per dolore toracico oppressivo insorto un'ora prima associato a dispnea ingravescente.
+All'ingresso: ortopnea, rantoli crepitanti diffusi su tutto l'ambito polmonare, PA 165/95 mmHg, FC 115 bpm, SpO2 84% in aa.
+ECG: sottoslivellamento ST diffuso in sede antero-laterale ed inferiore.
+Troponina I marcatamente elevata (3200 ng/L).
+Diagnosi: infarto miocardico senza sopraslivellamento ST (NSTEMI) complicato da edema polmonare acuto.
+Si inizia ossigenoterapia ad alti flussi e successivamente ventilazione non invasiva (CPAP) con beneficio, terapia diuretica ev e nitrati.
+Si ricovera in UTIC.
+Note
+Programmata coronarografia in giornata.
+
+Data 17/09/2024 11:00
+Descrizione
+Eseguita coronarografia: malattia coronarica trivasale severa, non lesione singola trattabile con angioplastica per estensione e complessità delle stenosi.
+Si discute il caso con l'emodinamista: indicazione a rivascolarizzazione chirurgica (bypass aortocoronarico).
+Emodinamica ancora sostenuta da terapia diuretica e ventilazione non invasiva, in miglioramento.
+Note
+Richiesta consulenza cardiochirurgica.
+
+Data 18/09/2024 09:00
+Descrizione
+Paziente in miglioramento, svezzato parzialmente dalla CPAP con brevi periodi in ossigenoterapia standard ben tollerati.
+PA 130/80 mmHg, FC 88 bpm, SpO2 94% in O2 a 4 l/min.
+EO torace: crepitii basali in riduzione.
+Note
+Prosegue terapia diuretica e medica ottimizzata.
+
+Data 19/09/2024 09:15
+Descrizione
+Condizioni cliniche in ulteriore miglioramento, non più necessità di supporto ventilatorio non invasivo.
+Ecocardiogramma: ipocinesia diffusa lieve-moderata, FE 42%.
+Eseguita consulenza cardiochirurgica: confermata indicazione a bypass aortocoronarico, si pone indicazione a trasferimento presso struttura di Cardiochirurgia di riferimento.
+Note
+Contattato reparto accettante per trasferimento.
+
+Data 20/09/2024 09:00
+Descrizione
+Paziente stabile, asintomatico per angor e dispnea a riposo.
+PA 125/75 mmHg, FC 82 bpm, SpO2 96% in aa.
+Si completa la preparazione alla dimissione protetta verso la struttura cardiochirurgica.
+Note
+Documentazione clinica e referti di coronarografia predisposti per il trasferimento.
+
+Data 21/09/2024 08:00
+Descrizione
+Paziente in atto emodinamicamente stabile, asintomatico a riposo.
+PA 128/78 mmHg, FC 80 bpm, SpO2 97% in aa.
+Si trasferisce presso il reparto di Cardiochirurgia della struttura di riferimento per intervento di bypass aortocoronarico in elezione.
+Si allega documentazione clinica completa, referto coronarografico ed ecocardiografico.
+Note
+Trasporto in ambulanza medicalizzata.

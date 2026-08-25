@@ -88,5 +88,298 @@
         "value": "Si segnala insufficienza respiratoria cronica riacutizzata con necessita di ventilazione non invasiva e prosecuzione delle cure in area medica."
       }
     }
+  },
+  {
+    "eventCode": "GSO_2023001102",
+    "eventId": "EVT-2023-01102",
+    "patientId": "P_RAG_CARD_002",
+    "source": "mock_structured_data",
+    "mockData": true,
+    "sections": {
+      "risk_factors": {
+        "diabetes": "No",
+        "hypertension": "Si",
+        "dyslipidemia": "Si",
+        "smoking": "Ex fumatore",
+        "family_history_cvd": "Non documentata",
+        "obesity": "No",
+        "chronic_kidney_disease": "No",
+        "angina_or_previous_mi": "No",
+        "previous_ptca": "No",
+        "other_risk_factors": "Nessuno ulteriore documentato"
+      }
+    }
+  },
+  {
+    "eventCode": "GSO_2023002210",
+    "eventId": "EVT-2023-02210",
+    "patientId": "P_RAG_CARD_003",
+    "source": "mock_structured_data",
+    "mockData": true,
+    "sections": {
+      "risk_factors": {
+        "diabetes": "No",
+        "hypertension": "Si",
+        "dyslipidemia": "Non documentata",
+        "smoking": "Non documentato",
+        "family_history_cvd": "Non documentata",
+        "obesity": "Non documentata",
+        "chronic_kidney_disease": "No",
+        "atrial_fibrillation": "Si",
+        "recent_hf_admissions": "Si",
+        "angina_or_previous_mi": "No",
+        "previous_ptca": "No",
+        "other_risk_factors": "Nessuno ulteriore documentato"
+      }
+    }
+  },
+  {
+    "eventCode": "GSO_2023003321",
+    "eventId": "EVT-2023-03321",
+    "patientId": "P_RAG_UTIC_002",
+    "source": "mock_structured_data",
+    "mockData": true,
+    "sections": {
+      "risk_factors": {
+        "diabetes": "No",
+        "hypertension": "Si",
+        "dyslipidemia": "Si",
+        "smoking": "Fumatore attivo",
+        "family_history_cvd": "Non documentata",
+        "chronic_kidney_disease": "No",
+        "angina_or_previous_mi": "No",
+        "previous_ptca": "No",
+        "other_risk_factors": "Proposta consulenza per disassuefazione dal fumo"
+      }
+    }
+  },
+  {
+    "eventCode": "GSO_2023004433",
+    "eventId": "EVT-2023-04433",
+    "patientId": "P_RAG_CARD_004",
+    "source": "mock_structured_data",
+    "mockData": true,
+    "sections": {
+      "risk_factors": {
+        "diabetes": "No",
+        "hypertension": "Si",
+        "dyslipidemia": "Non documentata",
+        "smoking": "No",
+        "family_history_cvd": "Non documentata",
+        "obesity": "Si",
+        "chronic_kidney_disease": "No",
+        "atrial_fibrillation": "Si (nuova insorgenza)",
+        "recent_hf_admissions": "No",
+        "angina_or_previous_mi": "No",
+        "previous_ptca": "No",
+        "other_risk_factors": "Sovrappeso, in valutazione dietologica"
+      }
+    }
+  },
+  {
+    "eventCode": "GSO_2023005521",
+    "eventId": "EVT-2023-05521",
+    "patientId": "P_RAG_MED_002",
+    "source": "mock_structured_data",
+    "mockData": true,
+    "sections": {
+      "risk_factors": {
+        "diabetes": "No",
+        "hypertension": "Non documentata",
+        "dyslipidemia": "Non documentata",
+        "smoking": "Non documentato",
+        "family_history_cvd": "Non documentata",
+        "obesity": "Non documentata",
+        "chronic_kidney_disease": "No",
+        "copd": "No",
+        "other_risk_factors": "Nessuno rilevante documentato"
+      }
+    }
+  },
+  {
+    "eventCode": "GSO_2023006654",
+    "eventId": "EVT-2023-06654",
+    "patientId": "P_RAG_MED_003",
+    "source": "mock_structured_data",
+    "mockData": true,
+    "sections": {
+      "risk_factors": {
+        "diabetes": "No",
+        "hypertension": "Non documentata",
+        "dyslipidemia": "Non documentata",
+        "smoking": "Non documentato",
+        "chronic_kidney_disease": "No (danno renale acuto reversibile in corso di ricovero)",
+        "other_risk_factors": "Nessuno rilevante documentato"
+      }
+    }
+  },
+  {
+    "eventCode": "GSO_2023007765",
+    "eventId": "EVT-2023-07765",
+    "patientId": "P_RAG_UTIC_003",
+    "source": "mock_structured_data",
+    "mockData": true,
+    "sections": {
+      "risk_factors": {
+        "diabetes": "No",
+        "hypertension": "Non documentata",
+        "dyslipidemia": "Non documentata",
+        "smoking": "Non documentato",
+        "thyroid_disease": "No",
+        "other_risk_factors": "Nessun elemento per causa ischemica acuta o alterazione elettrolitica/tiroidea"
+      }
+    }
+  },
+  {
+    "eventCode": "GSO_2024001567",
+    "eventId": "EVT-2024-01567",
+    "patientId": "P_RAG_CARD_005",
+    "source": "mock_structured_data",
+    "mockData": true,
+    "sections": {
+      "risk_factors": {
+        "diabetes": "No",
+        "hypertension": "No",
+        "dyslipidemia": "No",
+        "smoking": "Non documentato",
+        "family_history_cvd": "Non documentata",
+        "obesity": "No",
+        "chronic_kidney_disease": "No",
+        "atrial_fibrillation": "No",
+        "recent_hf_admissions": "No",
+        "angina_or_previous_mi": "No",
+        "previous_ptca": "No",
+        "other_risk_factors": "Eziologia verosimilmente post-virale, in corso di accertamento"
+      }
+    }
+  },
+  {
+    "eventCode": "GSO_2024002289",
+    "eventId": "EVT-2024-02289",
+    "patientId": "P_RAG_MED_004",
+    "source": "mock_structured_data",
+    "mockData": true,
+    "sections": {
+      "risk_factors": {
+        "diabetes": "Si (tipo 2, gia' in terapia con ipoglicemizzanti orali)",
+        "hypertension": "Non documentata",
+        "dyslipidemia": "Non documentata",
+        "smoking": "Non documentato",
+        "obesity": "Non documentata",
+        "chronic_kidney_disease": "No",
+        "other_risk_factors": "Controllo glicemico domiciliare non ottimale"
+      }
+    }
+  },
+  {
+    "eventCode": "GSO_2024003398",
+    "eventId": "EVT-2024-03398",
+    "patientId": "P_RAG_CARD_006",
+    "source": "mock_structured_data",
+    "mockData": true,
+    "sections": {
+      "risk_factors": {
+        "diabetes": "Si (tipo 2)",
+        "hypertension": "Si",
+        "dyslipidemia": "Si",
+        "smoking": "Fumatore attivo",
+        "family_history_cvd": "Non documentata",
+        "obesity": "Si",
+        "chronic_kidney_disease": "No",
+        "atrial_fibrillation": "No",
+        "recent_hf_admissions": "No",
+        "angina_or_previous_mi": "Si (pregresso IMA 8 anni prima, PTCA su coronaria destra)",
+        "previous_ptca": "Si",
+        "other_risk_factors": "Malattia coronarica trivasale nota"
+      }
+    }
+  },
+  {
+    "eventCode": "GSO_2024004412",
+    "eventId": "EVT-2024-04412",
+    "patientId": "P_RAG_MED_005",
+    "source": "mock_structured_data",
+    "mockData": true,
+    "sections": {
+      "risk_factors": {
+        "diabetes": "No",
+        "hypertension": "Non documentata",
+        "dyslipidemia": "Non documentata",
+        "smoking": "Non documentato",
+        "chronic_kidney_disease": "No",
+        "other_risk_factors": "Cirrosi epatica di verosimile eziologia alcolica, Child-Pugh C"
+      }
+    }
+  },
+  {
+    "eventCode": "GSO_2024005530",
+    "eventId": "EVT-2024-05530",
+    "patientId": "P_RAG_MED_006",
+    "source": "mock_structured_data",
+    "mockData": true,
+    "sections": {
+      "risk_factors": {
+        "diabetes": "No",
+        "hypertension": "Non documentata",
+        "dyslipidemia": "Non documentata",
+        "smoking": "Non documentato",
+        "copd": "Si",
+        "other_risk_factors": "Eta' avanzata, broncopneumopatia cronica ostruttiva nota"
+      }
+    }
+  },
+  {
+    "eventCode": "GSO_2024006643",
+    "eventId": "EVT-2024-06643",
+    "patientId": "P_RAG_UTIC_004",
+    "source": "mock_structured_data",
+    "mockData": true,
+    "sections": {
+      "risk_factors": {
+        "diabetes": "No",
+        "hypertension": "No",
+        "dyslipidemia": "No",
+        "smoking": "Non documentato",
+        "angina_or_previous_mi": "No",
+        "previous_ptca": "No",
+        "other_risk_factors": "Episodio scatenato da grave stress emotivo (lutto familiare); coronarografia indenne da lesioni significative"
+      }
+    }
+  },
+  {
+    "eventCode": "GSO_2024007754",
+    "eventId": "EVT-2024-07754",
+    "patientId": "P_RAG_UTIC_005",
+    "source": "mock_structured_data",
+    "mockData": true,
+    "sections": {
+      "risk_factors": {
+        "diabetes": "Si",
+        "hypertension": "Non documentata",
+        "dyslipidemia": "Si",
+        "smoking": "Non documentato",
+        "chronic_kidney_disease": "No",
+        "angina_or_previous_mi": "No",
+        "previous_ptca": "No",
+        "other_risk_factors": "Malattia coronarica trivasale non trattabile con angioplastica, indicazione a rivascolarizzazione chirurgica"
+      }
+    }
+  },
+  {
+    "eventCode": "GSO_2024008865",
+    "eventId": "EVT-2024-08865",
+    "patientId": "P_RAG_UTIC_006",
+    "source": "mock_structured_data",
+    "mockData": true,
+    "sections": {
+      "risk_factors": {
+        "diabetes": "No",
+        "hypertension": "Non documentata",
+        "dyslipidemia": "Non documentata",
+        "smoking": "Non documentato",
+        "peripheral_artery_disease": "No",
+        "other_risk_factors": "Recente immobilizzazione (circa 3 settimane) per intervento ortopedico all'anca, principale fattore predisponente per tromboembolismo venoso"
+      }
+    }
   }
 ]

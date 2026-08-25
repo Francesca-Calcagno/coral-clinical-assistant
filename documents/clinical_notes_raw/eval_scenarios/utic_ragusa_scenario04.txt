@@ -1,0 +1,62 @@
+REGIONE SICILIA
+AZIENDA SANITARIA PROVINCIALE RAGUSA
+OSPEDALE GIOVANNI PAOLO II
+UTIC RAGUSA
+Direttore: DOTT. Nicosia Antonino
+
+Evento N: GSO_2024006643 Del 01/08/2024 Paziente: CHESSARI ANGELA
+C.F.: CSSNGL77E46H163R Nato il: 06/05/1977 Nato a: RAGUSA
+Telefono: Indirizzo: via Modica 40, Ragusa ALLERGIE: nega
+
+Diario Medico
+Pagina 1 di 1
+
+Data 01/08/2024 12:00
+Descrizione
+Paziente giunta in PS per dolore toracico intenso ad insorgenza improvvisa poco dopo aver ricevuto una notizia di grave lutto familiare, associato a dispnea.
+PA 155/90 mmHg, FC 105 bpm, SpO2 95% in aa.
+ECG: sopraslivellamento ST in sede antero-laterale.
+Troponina I elevata (850 ng/L).
+Si esegue coronarografia urgente: albero coronarico indenne da lesioni significative, non occlusioni.
+Ventricolografia: acinesia medio-apicale con ballooning apicale caratteristico, ipercinesia basale compensatoria.
+Diagnosi: cardiomiopatia da stress (sindrome di Takotsubo).
+Si ricovera in UTIC per monitoraggio.
+Note
+Monitoraggio telemetrico per rischio aritmico nella fase acuta.
+
+Data 02/08/2024 09:00
+Descrizione
+Paziente emodinamicamente stabile, persiste lieve dolore toracico residuo.
+PA 130/80 mmHg, FC 88 bpm.
+ECG: persistenza di alterazioni della ripolarizzazione in sede antero-laterale, in evoluzione.
+Note
+Si inizia terapia con Bisoprololo a basso dosaggio e Ramipril.
+
+Data 03/08/2024 09:15
+Descrizione
+Condizioni cliniche stabili, asintomatica per dolore toracico.
+Ecocardiogramma di controllo: persistente ballooning apicale con FE stimata 40%, in linea con il quadro di Takotsubo.
+Note
+Prosegue terapia medica di supporto.
+
+Data 04/08/2024 09:00
+Descrizione
+Paziente stabile, mobilizzata senza sintomi. Colloquio psicologico proposto vista la componente di stress emotivo scatenante.
+ECG in ulteriore miglioramento.
+Note
+Consulenza psicologica accettata dalla paziente.
+
+Data 05/08/2024 09:30
+Descrizione
+Paziente asintomatica, completamente mobilizzata. Ecoscopia di controllo: miglioramento della cinetica apicale rispetto al controllo precedente.
+Note
+Si programma dimissione con ecocardiogramma di controllo ambulatoriale a distanza.
+
+Data 06/08/2024 09:30
+Descrizione
+Paziente in atto asintomatica, eupnoica, emodinamicamente stabile.
+PA 120/75 mmHg, FC 72 bpm.
+Si dimette in buone condizioni cliniche generali con terapia domiciliare: Bisoprololo 1.25 mg 1 cpr/die, Ramipril 2.5 mg 1 cpr/die per le prossime settimane, fino a rivalutazione della funzione sistolica.
+Indicato controllo cardiologico ambulatoriale con ecocardiogramma a 4-6 settimane per verificare la normalizzazione della funzione ventricolare, attesa nella maggior parte dei casi di sindrome di Takotsubo.
+Note
+Consegnata lettera di dimissione ed indicazione al supporto psicologico ambulatoriale.

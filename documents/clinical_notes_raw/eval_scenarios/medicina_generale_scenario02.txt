@@ -1,0 +1,80 @@
+REGIONE SICILIA
+AZIENDA SANITARIA PROVINCIALE RAGUSA
+OSPEDALE GIOVANNI PAOLO II
+Medicina Generale
+Direttore: DOTT.SSA Russo Giulia
+
+Evento N: GSO_2023005521 Del 10/04/2023 Paziente: BLANDINO ROSARIA
+C.F.: BNDRSR62H54H163V Nato il: 14/06/1962 Nato a: RAGUSA
+Telefono: Indirizzo: via Archimede 21, Ragusa ALLERGIE: nega
+
+Diario Medico
+Pagina 1 di 1
+
+Data 10/04/2023 11:00
+Descrizione
+Paziente giunta in PS per febbre elevata (TC 39.2 C), tosse produttiva con espettorato purulento e dispnea ingravescente da 3 giorni.
+PA 100/60 mmHg, FC 108 bpm, SpO2 89% in aa, FR 26/min.
+EO torace: riduzione del murmure vescicolare ed ottusità alla base polmonare destra, rantoli crepitanti.
+Rx torace: addensamento parenchimale in sede basale destra compatibile con polmonite.
+Esami ematici: leucocitosi neutrofila (WBC 18.500), PCR 220 mg/L, procalcitonina 4.2 ng/mL.
+Diagnosi: polmonite acquisita in comunità con sepsi.
+Si inizia ossigenoterapia, idratazione ev e terapia antibiotica empirica con Ceftriaxone 2 g/die ev e Azitromicina 500 mg/die ev.
+Si ricovera in Medicina Generale.
+Note
+Richieste emocolture prima dell'inizio della terapia antibiotica.
+
+Data 11/04/2023 09:00
+Descrizione
+Paziente febbrile (TC 38.4 C), lievemente dispnoica in O2 terapia a 4 l/min.
+PA 105/65 mmHg, FC 98 bpm, SpO2 94% con O2.
+EO torace invariato rispetto all'ingresso.
+Esami ematici in miglioramento rispetto all'ingresso.
+Note
+Prosegue terapia antibiotica ev.
+
+Data 12/04/2023 09:15
+Descrizione
+Sfebbrata nelle ultime 12 ore. Dispnea in miglioramento, SpO2 96% con O2 a 2 l/min.
+EO torace: riduzione dei rantoli crepitanti alla base destra.
+Emocolture: negative a 48h.
+Note
+Si riduce progressivamente il supporto di ossigeno.
+
+Data 13/04/2023 09:00
+Descrizione
+Paziente apiretica, eupnoica in aria ambiente. Tollera la sospensione dell'ossigenoterapia.
+PCR in significativa riduzione (68 mg/L).
+Si prosegue terapia antibiotica ev per completare almeno 5 giorni di trattamento.
+Note
+Buona ripresa dell'appetito e della mobilizzazione.
+
+Data 14/04/2023 09:20
+Descrizione
+Condizioni cliniche stabili, apiretica da 48 ore. EO torace: persistono minimi crepitii basali destri in riscontro di risoluzione.
+Si programma switch da terapia antibiotica endovenosa a terapia orale.
+Note
+Prosegue mobilizzazione attiva.
+
+Data 15/04/2023 09:00
+Descrizione
+Paziente asintomatica, apiretica, buona tolleranza alla terapia orale (Amoxicillina/acido clavulanico 1g x2/die).
+Rx torace di controllo: significativa riduzione dell'addensamento parenchimale.
+Note
+Si programma dimissione nei prossimi giorni.
+
+Data 17/04/2023 09:30
+Descrizione
+Paziente completamente asintomatica, apiretica da 4 giorni, esami ematici in ulteriore miglioramento (PCR 15 mg/L, WBC nella norma).
+Si conferma indicazione a completare ciclo antibiotico orale a domicilio.
+Note
+Dimissione prevista per domani.
+
+Data 18/04/2023 10:00
+Descrizione
+Paziente in atto asintomatica, apiretica, eupnoica in aria ambiente, emodinamicamente stabile.
+PA 118/72 mmHg, FC 78 bpm, SpO2 98% in aa.
+Si dimette in buone condizioni cliniche generali con terapia domiciliare: Amoxicillina/acido clavulanico 1 g 1 cpr x2/die per ulteriori 3 giorni.
+Indicato controllo clinico dal medico curante a fine terapia antibiotica e Rx torace di controllo a distanza di 4-6 settimane per conferma della risoluzione radiologica.
+Note
+Consegnata lettera di dimissione.

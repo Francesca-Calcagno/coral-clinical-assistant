@@ -6,8 +6,12 @@
         "diagnosis": {
           "primary": "Infarto miocardico acuto",
           "primaryCode": "I21.9",
-          "secondary": ["Ipertensione essenziale"],
-          "secondaryCodes": ["I10"]
+          "secondary": [
+            "Ipertensione essenziale"
+          ],
+          "secondaryCodes": [
+            "I10"
+          ]
         },
         "surgeries": {
           "items": [
@@ -120,8 +124,12 @@
         "diagnosis": {
           "primary": "Carcinoma polmonare stadio IV",
           "primaryCode": "C34.9",
-          "secondary": ["Febbre in paziente oncologico"],
-          "secondaryCodes": ["R50.9"]
+          "secondary": [
+            "Febbre in paziente oncologico"
+          ],
+          "secondaryCodes": [
+            "R50.9"
+          ]
         },
         "surgeries": {
           "items": []
@@ -529,7 +537,7 @@
         "drg": {
           "code": "475",
           "description": "Diagnosi respiratorie con ventilazione assistita",
-          "weight": 2.10
+          "weight": 2.1
         },
         "sdo": {
           "number": "SDO-2022-04399",
@@ -630,6 +638,928 @@
         "surname": "Utic",
         "fiscalCode": "TCUGTN61A01H163Z",
         "birthDate": "1961-01-01",
+        "allergy": "nega"
+      }
+    },
+    "code": 200
+  },
+  {
+    "success": true,
+    "content": {
+      "event": {
+        "diagnosis": {
+          "primary": "Infarto miocardico acuto senza sopraslivellamento ST (NSTEMI)",
+          "primaryCode": "I21.4",
+          "secondary": [
+            "Ipertensione arteriosa",
+            "Dislipidemia"
+          ],
+          "secondaryCodes": [
+            "I10",
+            "E78.5"
+          ]
+        },
+        "surgeries": {
+          "items": [
+            {
+              "code": "00.66",
+              "description": "Angioplastica coronarica transluminale percutanea con impianto di stent medicato su coronaria destra",
+              "date": "2023-02-10"
+            }
+          ]
+        },
+        "drg": {
+          "code": "247",
+          "description": "Stent coronarico con infarto miocardico acuto",
+          "weight": 1.72
+        },
+        "sdo": {
+          "number": "SDO-2023-01102",
+          "status": "archived"
+        },
+        "adt": {
+          "status": "dimesso",
+          "room": "204",
+          "bed": "B",
+          "admissionType": "urgente"
+        },
+        "patientId": "P_RAG_CARD_002",
+        "eventType": "Ricovero",
+        "eventCode": "GSO_2023001102",
+        "eventId": "EVT-2023-01102",
+        "dateStart": "2023-02-10T08:40:00",
+        "dateArchived": "2023-02-16T09:45:00",
+        "uoDescription": "Cardiologia Ragusa",
+        "eventReason": "Dolore toracico con NSTEMI, sottoposto ad angioplastica coronarica con impianto di stent",
+        "uoCode": "CARD-RG",
+        "uoId": "UO-CARD-RAGUSA",
+        "regionalCode": "RG-CARD",
+        "namePresidio": "Presidio Ospedaliero Ragusa Demo",
+        "dateEnd": "2023-02-16T09:45:00"
+      },
+      "patient": {
+        "id": "PAT-RAG-CARD-002",
+        "internalId": "P_RAG_CARD_002",
+        "name": "Salvatore",
+        "surname": "Greco",
+        "fiscalCode": "GRCSLV57C12H163Q",
+        "birthDate": "1957-03-12",
+        "allergy": "nega"
+      }
+    },
+    "code": 200
+  },
+  {
+    "success": true,
+    "content": {
+      "event": {
+        "diagnosis": {
+          "primary": "Scompenso cardiaco cronico riacutizzato",
+          "primaryCode": "I50.9",
+          "secondary": [
+            "Fibrillazione atriale cronica",
+            "Ipertensione arteriosa"
+          ],
+          "secondaryCodes": [
+            "I48.9",
+            "I10"
+          ]
+        },
+        "surgeries": {
+          "items": []
+        },
+        "drg": {
+          "code": "127",
+          "description": "Insufficienza cardiaca e shock",
+          "weight": 1.09
+        },
+        "sdo": {
+          "number": "SDO-2023-02210",
+          "status": "archived"
+        },
+        "adt": {
+          "status": "dimesso",
+          "room": "208",
+          "bed": "A",
+          "admissionType": "ordinario"
+        },
+        "patientId": "P_RAG_CARD_003",
+        "eventType": "Ricovero",
+        "eventCode": "GSO_2023002210",
+        "eventId": "EVT-2023-02210",
+        "dateStart": "2023-03-05T09:15:00",
+        "dateArchived": "2023-03-12T11:00:00",
+        "uoDescription": "Cardiologia Ragusa",
+        "eventReason": "Scompenso cardiaco cronico riacutizzato in fibrillazione atriale cronica",
+        "uoCode": "CARD-RG",
+        "uoId": "UO-CARD-RAGUSA",
+        "regionalCode": "RG-CARD",
+        "namePresidio": "Presidio Ospedaliero Ragusa Demo",
+        "dateEnd": "2023-03-12T11:00:00"
+      },
+      "patient": {
+        "id": "PAT-RAG-CARD-003",
+        "internalId": "P_RAG_CARD_003",
+        "name": "Anna",
+        "surname": "Fiore",
+        "fiscalCode": "FRINNA68P45H163S",
+        "birthDate": "1968-09-05",
+        "allergy": "nega"
+      }
+    },
+    "code": 200
+  },
+  {
+    "success": true,
+    "content": {
+      "event": {
+        "diagnosis": {
+          "primary": "Fibrillazione atriale parossistica di nuova insorgenza",
+          "primaryCode": "I48.0",
+          "secondary": [
+            "Ipertensione arteriosa"
+          ],
+          "secondaryCodes": [
+            "I10"
+          ]
+        },
+        "surgeries": {
+          "items": [
+            {
+              "code": "99.62",
+              "description": "Cardioversione elettrica esterna sincronizzata",
+              "date": "2023-06-02"
+            }
+          ]
+        },
+        "drg": {
+          "code": "308",
+          "description": "Aritmia e alterazioni della conduzione cardiaca con CC",
+          "weight": 0.85
+        },
+        "sdo": {
+          "number": "SDO-2023-04433",
+          "status": "archived"
+        },
+        "adt": {
+          "status": "dimesso",
+          "room": "305",
+          "bed": "C",
+          "admissionType": "urgente"
+        },
+        "patientId": "P_RAG_CARD_004",
+        "eventType": "Ricovero",
+        "eventCode": "GSO_2023004433",
+        "eventId": "EVT-2023-04433",
+        "dateStart": "2023-06-02T14:00:00",
+        "dateArchived": "2023-06-07T10:30:00",
+        "uoDescription": "Cardiologia Ragusa",
+        "eventReason": "Fibrillazione atriale parossistica di nuova insorgenza, sottoposto a cardioversione elettrica",
+        "uoCode": "CARD-RG",
+        "uoId": "UO-CARD-RAGUSA",
+        "regionalCode": "RG-CARD",
+        "namePresidio": "Presidio Ospedaliero Ragusa Demo",
+        "dateEnd": "2023-06-07T10:30:00"
+      },
+      "patient": {
+        "id": "PAT-RAG-CARD-004",
+        "internalId": "P_RAG_CARD_004",
+        "name": "Michele",
+        "surname": "Puglisi",
+        "fiscalCode": "PGLMHL75S20H163D",
+        "birthDate": "1975-11-20",
+        "allergy": "nega"
+      }
+    },
+    "code": 200
+  },
+  {
+    "success": true,
+    "content": {
+      "event": {
+        "diagnosis": {
+          "primary": "Tamponamento cardiaco",
+          "primaryCode": "I31.4",
+          "secondary": [
+            "Pericardite acuta"
+          ],
+          "secondaryCodes": [
+            "I30.9"
+          ]
+        },
+        "surgeries": {
+          "items": [
+            {
+              "code": "37.0",
+              "description": "Pericardiocentesi urgente ecoguidata",
+              "date": "2024-01-15"
+            }
+          ]
+        },
+        "drg": {
+          "code": "124",
+          "description": "Malattie del pericardio",
+          "weight": 1.2
+        },
+        "sdo": {
+          "number": "SDO-2024-01567",
+          "status": "archived"
+        },
+        "adt": {
+          "status": "trasferito",
+          "room": "212",
+          "bed": "B",
+          "admissionType": "urgenza"
+        },
+        "patientId": "P_RAG_CARD_005",
+        "eventType": "Ricovero",
+        "eventCode": "GSO_2024001567",
+        "eventId": "EVT-2024-01567",
+        "dateStart": "2024-01-15T20:10:00",
+        "dateArchived": "2024-01-19T09:00:00",
+        "uoDescription": "Cardiologia Ragusa",
+        "eventReason": "Pericardite acuta con tamponamento cardiaco, sottoposta a pericardiocentesi urgente",
+        "uoCode": "CARD-RG",
+        "uoId": "UO-CARD-RAGUSA",
+        "regionalCode": "RG-CARD",
+        "namePresidio": "Presidio Ospedaliero Ragusa Demo",
+        "dateEnd": "2024-01-19T09:00:00"
+      },
+      "patient": {
+        "id": "PAT-RAG-CARD-005",
+        "internalId": "P_RAG_CARD_005",
+        "name": "Concetta",
+        "surname": "Bonanno",
+        "fiscalCode": "BNNCCT80D58H163L",
+        "birthDate": "1980-04-18",
+        "allergy": "nega"
+      }
+    },
+    "code": 200
+  },
+  {
+    "success": true,
+    "content": {
+      "event": {
+        "diagnosis": {
+          "primary": "Shock cardiogeno da infarto miocardico acuto esteso anteriore",
+          "primaryCode": "R57.0",
+          "secondary": [
+            "Infarto miocardico acuto esteso anteriore",
+            "Arresto cardiocircolatorio"
+          ],
+          "secondaryCodes": [
+            "I21.0",
+            "I46.9"
+          ]
+        },
+        "surgeries": {
+          "items": [
+            {
+              "code": "00.66",
+              "description": "Angioplastica coronarica primaria con impianto di stent su discendente anteriore",
+              "date": "2024-03-22"
+            }
+          ]
+        },
+        "drg": {
+          "code": "247",
+          "description": "Stent coronarico con infarto miocardico acuto",
+          "weight": 1.72
+        },
+        "sdo": {
+          "number": "SDO-2024-03398",
+          "status": "archived"
+        },
+        "adt": {
+          "status": "deceduto",
+          "room": "CARD-03",
+          "bed": "A",
+          "admissionType": "urgenza"
+        },
+        "patientId": "P_RAG_CARD_006",
+        "eventType": "Ricovero",
+        "eventCode": "GSO_2024003398",
+        "eventId": "EVT-2024-03398",
+        "dateStart": "2024-03-22T07:30:00",
+        "dateArchived": "2024-03-25T02:15:00",
+        "uoDescription": "Cardiologia Ragusa",
+        "eventReason": "Infarto miocardico acuto esteso anteriore con shock cardiogeno refrattario",
+        "uoCode": "CARD-RG",
+        "uoId": "UO-CARD-RAGUSA",
+        "regionalCode": "RG-CARD",
+        "namePresidio": "Presidio Ospedaliero Ragusa Demo",
+        "dateEnd": "2024-03-25T02:15:00"
+      },
+      "patient": {
+        "id": "PAT-RAG-CARD-006",
+        "internalId": "P_RAG_CARD_006",
+        "name": "Vincenzo",
+        "surname": "Aprile",
+        "fiscalCode": "PRLVCN53A30H163M",
+        "birthDate": "1953-01-30",
+        "allergy": "nega"
+      }
+    },
+    "code": 200
+  },
+  {
+    "success": true,
+    "content": {
+      "event": {
+        "diagnosis": {
+          "primary": "Polmonite acquisita in comunità con sepsi",
+          "primaryCode": "J18.9",
+          "secondary": [
+            "Insufficienza respiratoria acuta"
+          ],
+          "secondaryCodes": [
+            "J96.0"
+          ]
+        },
+        "surgeries": {
+          "items": []
+        },
+        "drg": {
+          "code": "089",
+          "description": "Polmonite semplice e pleurite eta' maggiore di 17 anni con CC",
+          "weight": 1.05
+        },
+        "sdo": {
+          "number": "SDO-2023-05521",
+          "status": "archived"
+        },
+        "adt": {
+          "status": "dimesso",
+          "room": "MED-05",
+          "bed": "B",
+          "admissionType": "urgente"
+        },
+        "patientId": "P_RAG_MED_002",
+        "eventType": "Ricovero",
+        "eventCode": "GSO_2023005521",
+        "eventId": "EVT-2023-05521",
+        "dateStart": "2023-04-10T11:00:00",
+        "dateArchived": "2023-04-18T10:00:00",
+        "uoDescription": "Medicina Generale",
+        "eventReason": "Polmonite acquisita in comunità con sepsi",
+        "uoCode": "MED-RG",
+        "uoId": "UO-MED-RAGUSA",
+        "regionalCode": "RG-MED",
+        "namePresidio": "Presidio Ospedaliero Ragusa Demo",
+        "dateEnd": "2023-04-18T10:00:00"
+      },
+      "patient": {
+        "id": "PAT-RAG-MED-002",
+        "internalId": "P_RAG_MED_002",
+        "name": "Rosaria",
+        "surname": "Blandino",
+        "fiscalCode": "BNDRSR62H54H163V",
+        "birthDate": "1962-06-14",
+        "allergy": "nega"
+      }
+    },
+    "code": 200
+  },
+  {
+    "success": true,
+    "content": {
+      "event": {
+        "diagnosis": {
+          "primary": "Pielonefrite acuta destra con danno renale acuto",
+          "primaryCode": "N10",
+          "secondary": [
+            "Sepsi da Escherichia coli"
+          ],
+          "secondaryCodes": [
+            "A41.5"
+          ]
+        },
+        "surgeries": {
+          "items": []
+        },
+        "drg": {
+          "code": "320",
+          "description": "Infezioni del rene e delle vie urinarie",
+          "weight": 0.95
+        },
+        "sdo": {
+          "number": "SDO-2023-06654",
+          "status": "archived"
+        },
+        "adt": {
+          "status": "dimesso",
+          "room": "MED-08",
+          "bed": "A",
+          "admissionType": "urgente"
+        },
+        "patientId": "P_RAG_MED_003",
+        "eventType": "Ricovero",
+        "eventCode": "GSO_2023006654",
+        "eventId": "EVT-2023-06654",
+        "dateStart": "2023-07-08T16:45:00",
+        "dateArchived": "2023-07-13T09:30:00",
+        "uoDescription": "Medicina Generale",
+        "eventReason": "Pielonefrite acuta destra con danno renale acuto",
+        "uoCode": "MED-RG",
+        "uoId": "UO-MED-RAGUSA",
+        "regionalCode": "RG-MED",
+        "namePresidio": "Presidio Ospedaliero Ragusa Demo",
+        "dateEnd": "2023-07-13T09:30:00"
+      },
+      "patient": {
+        "id": "PAT-RAG-MED-003",
+        "internalId": "P_RAG_MED_003",
+        "name": "Giuseppe",
+        "surname": "Nastasi",
+        "fiscalCode": "NTSGPP70M02H163B",
+        "birthDate": "1970-08-02",
+        "allergy": "nega"
+      }
+    },
+    "code": 200
+  },
+  {
+    "success": true,
+    "content": {
+      "event": {
+        "diagnosis": {
+          "primary": "Chetoacidosi diabetica",
+          "primaryCode": "E11.1",
+          "secondary": [
+            "Diabete mellito tipo 2 scompensato",
+            "Infezione delle vie urinarie"
+          ],
+          "secondaryCodes": [
+            "E11.9",
+            "N39.0"
+          ]
+        },
+        "surgeries": {
+          "items": []
+        },
+        "drg": {
+          "code": "420",
+          "description": "Diabete eta' maggiore di 35 anni",
+          "weight": 0.75
+        },
+        "sdo": {
+          "number": "SDO-2024-02289",
+          "status": "archived"
+        },
+        "adt": {
+          "status": "dimesso",
+          "room": "MED-02",
+          "bed": "C",
+          "admissionType": "urgenza"
+        },
+        "patientId": "P_RAG_MED_004",
+        "eventType": "Ricovero",
+        "eventCode": "GSO_2024002289",
+        "eventId": "EVT-2024-02289",
+        "dateStart": "2024-02-11T08:20:00",
+        "dateArchived": "2024-02-16T10:00:00",
+        "uoDescription": "Medicina Generale",
+        "eventReason": "Chetoacidosi diabetica precipitata da infezione delle vie urinarie",
+        "uoCode": "MED-RG",
+        "uoId": "UO-MED-RAGUSA",
+        "regionalCode": "RG-MED",
+        "namePresidio": "Presidio Ospedaliero Ragusa Demo",
+        "dateEnd": "2024-02-16T10:00:00"
+      },
+      "patient": {
+        "id": "PAT-RAG-MED-004",
+        "internalId": "P_RAG_MED_004",
+        "name": "Concetta",
+        "surname": "Randazzo",
+        "fiscalCode": "RDZCCT58T65H163F",
+        "birthDate": "1958-12-25",
+        "allergy": "nega"
+      }
+    },
+    "code": 200
+  },
+  {
+    "success": true,
+    "content": {
+      "event": {
+        "diagnosis": {
+          "primary": "Cirrosi epatica scompensata con encefalopatia epatica",
+          "primaryCode": "K72.9",
+          "secondary": [
+            "Ascite",
+            "Varici esofagee"
+          ],
+          "secondaryCodes": [
+            "R18",
+            "I85.9"
+          ]
+        },
+        "surgeries": {
+          "items": [
+            {
+              "code": "54.91",
+              "description": "Paracentesi evacuativa",
+              "date": "2024-05-03"
+            }
+          ]
+        },
+        "drg": {
+          "code": "441",
+          "description": "Malattie del fegato con CC",
+          "weight": 1.4
+        },
+        "sdo": {
+          "number": "SDO-2024-04412",
+          "status": "archived"
+        },
+        "adt": {
+          "status": "trasferito",
+          "room": "MED-11",
+          "bed": "A",
+          "admissionType": "ordinario"
+        },
+        "patientId": "P_RAG_MED_005",
+        "eventType": "Ricovero",
+        "eventCode": "GSO_2024004412",
+        "eventId": "EVT-2024-04412",
+        "dateStart": "2024-05-03T13:10:00",
+        "dateArchived": "2024-05-09T09:00:00",
+        "uoDescription": "Medicina Generale",
+        "eventReason": "Cirrosi epatica scompensata con encefalopatia epatica ed ascite refrattaria",
+        "uoCode": "MED-RG",
+        "uoId": "UO-MED-RAGUSA",
+        "regionalCode": "RG-MED",
+        "namePresidio": "Presidio Ospedaliero Ragusa Demo",
+        "dateEnd": "2024-05-09T09:00:00"
+      },
+      "patient": {
+        "id": "PAT-RAG-MED-005",
+        "internalId": "P_RAG_MED_005",
+        "name": "Antonino",
+        "surname": "Scollo",
+        "fiscalCode": "SLLNNN66B09H163G",
+        "birthDate": "1966-02-09",
+        "allergy": "nega"
+      }
+    },
+    "code": 200
+  },
+  {
+    "success": true,
+    "content": {
+      "event": {
+        "diagnosis": {
+          "primary": "Polmonite da COVID-19 con insufficienza respiratoria acuta",
+          "primaryCode": "U07.1",
+          "secondary": [
+            "Insufficienza respiratoria ipossiemica grave"
+          ],
+          "secondaryCodes": [
+            "J96.0"
+          ]
+        },
+        "surgeries": {
+          "items": []
+        },
+        "drg": {
+          "code": "475",
+          "description": "Diagnosi respiratorie con ventilazione assistita",
+          "weight": 2.1
+        },
+        "sdo": {
+          "number": "SDO-2024-05530",
+          "status": "archived"
+        },
+        "adt": {
+          "status": "deceduto",
+          "room": "MED-14",
+          "bed": "D",
+          "admissionType": "urgenza"
+        },
+        "patientId": "P_RAG_MED_006",
+        "eventType": "Ricovero",
+        "eventCode": "GSO_2024005530",
+        "eventId": "EVT-2024-05530",
+        "dateStart": "2024-06-20T09:00:00",
+        "dateArchived": "2024-06-27T03:40:00",
+        "uoDescription": "Medicina Generale",
+        "eventReason": "Polmonite da COVID-19 con insufficienza respiratoria acuta in paziente con BPCO nota",
+        "uoCode": "MED-RG",
+        "uoId": "UO-MED-RAGUSA",
+        "regionalCode": "RG-MED",
+        "namePresidio": "Presidio Ospedaliero Ragusa Demo",
+        "dateEnd": "2024-06-27T03:40:00"
+      },
+      "patient": {
+        "id": "PAT-RAG-MED-006",
+        "internalId": "P_RAG_MED_006",
+        "name": "Maria",
+        "surname": "Cassaro",
+        "fiscalCode": "CSRMRA49L57H163P",
+        "birthDate": "1949-07-17",
+        "allergy": "nega"
+      }
+    },
+    "code": 200
+  },
+  {
+    "success": true,
+    "content": {
+      "event": {
+        "diagnosis": {
+          "primary": "Infarto miocardico acuto con sopraslivellamento ST (STEMI inferiore)",
+          "primaryCode": "I21.1",
+          "secondary": [
+            "Ipertensione arteriosa",
+            "Dislipidemia"
+          ],
+          "secondaryCodes": [
+            "I10",
+            "E78.5"
+          ]
+        },
+        "surgeries": {
+          "items": [
+            {
+              "code": "00.66",
+              "description": "Angioplastica coronarica primaria con impianto di stent su coronaria destra",
+              "date": "2023-05-14"
+            }
+          ]
+        },
+        "drg": {
+          "code": "247",
+          "description": "Stent coronarico con infarto miocardico acuto",
+          "weight": 1.72
+        },
+        "sdo": {
+          "number": "SDO-2023-03321",
+          "status": "archived"
+        },
+        "adt": {
+          "status": "dimesso",
+          "room": "UTIC-03",
+          "bed": "A",
+          "admissionType": "urgenza"
+        },
+        "patientId": "P_RAG_UTIC_002",
+        "eventType": "Ricovero",
+        "eventCode": "GSO_2023003321",
+        "eventId": "EVT-2023-03321",
+        "dateStart": "2023-05-14T10:05:00",
+        "dateArchived": "2023-05-20T09:15:00",
+        "uoDescription": "UTIC Ragusa",
+        "eventReason": "Infarto miocardico acuto con sopraslivellamento ST, angioplastica primaria",
+        "uoCode": "UTIC-RG",
+        "uoId": "UO-UTIC-RAGUSA",
+        "regionalCode": "RG-UTIC",
+        "namePresidio": "Presidio Ospedaliero Ragusa Demo",
+        "dateEnd": "2023-05-20T09:15:00"
+      },
+      "patient": {
+        "id": "PAT-RAG-UTIC-002",
+        "internalId": "P_RAG_UTIC_002",
+        "name": "Francesco",
+        "surname": "Iurato",
+        "fiscalCode": "RTIFNC59R11H163Z",
+        "birthDate": "1959-10-11",
+        "allergy": "nega"
+      }
+    },
+    "code": 200
+  },
+  {
+    "success": true,
+    "content": {
+      "event": {
+        "diagnosis": {
+          "primary": "Blocco atrioventricolare completo",
+          "primaryCode": "I44.2",
+          "secondary": [
+            "Sincope"
+          ],
+          "secondaryCodes": [
+            "R55"
+          ]
+        },
+        "surgeries": {
+          "items": [
+            {
+              "code": "37.83",
+              "description": "Impianto di pacemaker permanente bicamerale",
+              "date": "2023-09-11"
+            }
+          ]
+        },
+        "drg": {
+          "code": "115",
+          "description": "Impianto di pacemaker permanente senza IMA insufficienza cardiaca o shock",
+          "weight": 1.8
+        },
+        "sdo": {
+          "number": "SDO-2023-07765",
+          "status": "archived"
+        },
+        "adt": {
+          "status": "dimesso",
+          "room": "UTIC-04",
+          "bed": "B",
+          "admissionType": "urgente"
+        },
+        "patientId": "P_RAG_UTIC_003",
+        "eventType": "Ricovero",
+        "eventCode": "GSO_2023007765",
+        "eventId": "EVT-2023-07765",
+        "dateStart": "2023-09-09T18:30:00",
+        "dateArchived": "2023-09-16T10:00:00",
+        "uoDescription": "UTIC Ragusa",
+        "eventReason": "Blocco atrioventricolare completo con sincope, impianto di pacemaker definitivo",
+        "uoCode": "UTIC-RG",
+        "uoId": "UO-UTIC-RAGUSA",
+        "regionalCode": "RG-UTIC",
+        "namePresidio": "Presidio Ospedaliero Ragusa Demo",
+        "dateEnd": "2023-09-16T10:00:00"
+      },
+      "patient": {
+        "id": "PAT-RAG-UTIC-003",
+        "internalId": "P_RAG_UTIC_003",
+        "name": "Giovanna",
+        "surname": "Distefano",
+        "fiscalCode": "DTFGNN54C68H163N",
+        "birthDate": "1954-03-28",
+        "allergy": "nega"
+      }
+    },
+    "code": 200
+  },
+  {
+    "success": true,
+    "content": {
+      "event": {
+        "diagnosis": {
+          "primary": "Cardiomiopatia da stress (sindrome di Takotsubo)",
+          "primaryCode": "I51.81",
+          "secondary": [],
+          "secondaryCodes": []
+        },
+        "surgeries": {
+          "items": []
+        },
+        "drg": {
+          "code": "143",
+          "description": "Dolore toracico",
+          "weight": 0.6
+        },
+        "sdo": {
+          "number": "SDO-2024-06643",
+          "status": "archived"
+        },
+        "adt": {
+          "status": "dimesso",
+          "room": "UTIC-01",
+          "bed": "A",
+          "admissionType": "urgente"
+        },
+        "patientId": "P_RAG_UTIC_004",
+        "eventType": "Ricovero",
+        "eventCode": "GSO_2024006643",
+        "eventId": "EVT-2024-06643",
+        "dateStart": "2024-08-01T12:00:00",
+        "dateArchived": "2024-08-06T09:30:00",
+        "uoDescription": "UTIC Ragusa",
+        "eventReason": "Dolore toracico con quadro coronarografico negativo compatibile con Takotsubo scatenato da stress emotivo",
+        "uoCode": "UTIC-RG",
+        "uoId": "UO-UTIC-RAGUSA",
+        "regionalCode": "RG-UTIC",
+        "namePresidio": "Presidio Ospedaliero Ragusa Demo",
+        "dateEnd": "2024-08-06T09:30:00"
+      },
+      "patient": {
+        "id": "PAT-RAG-UTIC-004",
+        "internalId": "P_RAG_UTIC_004",
+        "name": "Angela",
+        "surname": "Chessari",
+        "fiscalCode": "CSSNGL77E46H163R",
+        "birthDate": "1977-05-06",
+        "allergy": "nega"
+      }
+    },
+    "code": 200
+  },
+  {
+    "success": true,
+    "content": {
+      "event": {
+        "diagnosis": {
+          "primary": "Infarto miocardico senza sopraslivellamento ST (NSTEMI) complicato da edema polmonare acuto",
+          "primaryCode": "I21.4",
+          "secondary": [
+            "Edema polmonare acuto",
+            "Malattia coronarica trivasale"
+          ],
+          "secondaryCodes": [
+            "J81.0",
+            "I25.1"
+          ]
+        },
+        "surgeries": {
+          "items": []
+        },
+        "drg": {
+          "code": "127",
+          "description": "Insufficienza cardiaca e shock",
+          "weight": 1.35
+        },
+        "sdo": {
+          "number": "SDO-2024-07754",
+          "status": "archived"
+        },
+        "adt": {
+          "status": "trasferito",
+          "room": "UTIC-05",
+          "bed": "B",
+          "admissionType": "urgenza"
+        },
+        "patientId": "P_RAG_UTIC_005",
+        "eventType": "Ricovero",
+        "eventCode": "GSO_2024007754",
+        "eventId": "EVT-2024-07754",
+        "dateStart": "2024-09-17T05:45:00",
+        "dateArchived": "2024-09-21T08:00:00",
+        "uoDescription": "UTIC Ragusa",
+        "eventReason": "NSTEMI con edema polmonare acuto in malattia coronarica trivasale, indicazione a bypass aortocoronarico",
+        "uoCode": "UTIC-RG",
+        "uoId": "UO-UTIC-RAGUSA",
+        "regionalCode": "RG-UTIC",
+        "namePresidio": "Presidio Ospedaliero Ragusa Demo",
+        "dateEnd": "2024-09-21T08:00:00"
+      },
+      "patient": {
+        "id": "PAT-RAG-UTIC-005",
+        "internalId": "P_RAG_UTIC_005",
+        "name": "Salvatore",
+        "surname": "Modica",
+        "fiscalCode": "MDCSVT63P23H163W",
+        "birthDate": "1963-09-23",
+        "allergy": "nega"
+      }
+    },
+    "code": 200
+  },
+  {
+    "success": true,
+    "content": {
+      "event": {
+        "diagnosis": {
+          "primary": "Embolia polmonare massiva con arresto cardiocircolatorio",
+          "primaryCode": "I26.0",
+          "secondary": [
+            "Shock ostruttivo"
+          ],
+          "secondaryCodes": [
+            "R57.8"
+          ]
+        },
+        "surgeries": {
+          "items": []
+        },
+        "drg": {
+          "code": "078",
+          "description": "Embolia polmonare",
+          "weight": 1.6
+        },
+        "sdo": {
+          "number": "SDO-2024-08865",
+          "status": "archived"
+        },
+        "adt": {
+          "status": "deceduto",
+          "room": "UTIC-02",
+          "bed": "A",
+          "admissionType": "urgenza"
+        },
+        "patientId": "P_RAG_UTIC_006",
+        "eventType": "Ricovero",
+        "eventCode": "GSO_2024008865",
+        "eventId": "EVT-2024-08865",
+        "dateStart": "2024-10-30T02:20:00",
+        "dateArchived": "2024-11-02T04:10:00",
+        "uoDescription": "UTIC Ragusa",
+        "eventReason": "Embolia polmonare massiva con arresto cardiocircolatorio e shock ostruttivo refrattario",
+        "uoCode": "UTIC-RG",
+        "uoId": "UO-UTIC-RAGUSA",
+        "regionalCode": "RG-UTIC",
+        "namePresidio": "Presidio Ospedaliero Ragusa Demo",
+        "dateEnd": "2024-11-02T04:10:00"
+      },
+      "patient": {
+        "id": "PAT-RAG-UTIC-006",
+        "internalId": "P_RAG_UTIC_006",
+        "name": "Rosario",
+        "surname": "Terranova",
+        "fiscalCode": "TRNRSR57T01H163Y",
+        "birthDate": "1957-12-01",
         "allergy": "nega"
       }
     },

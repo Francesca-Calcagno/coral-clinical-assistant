@@ -1,0 +1,44 @@
+{
+  "eventCode": "GSO_2023002210",
+  "adt_status": "dimesso",
+  "discharge_or_end_date": "2023-03-12T11:00:00",
+  "notes": "Estensione del ground truth per la valutazione dell'estrazione da testo libero (RAG/estrazione numerica dalle note cliniche), distinta dal ground_truth.json principale che copre i campi sourced da JSON strutturato (diagnosi/terapia/fattori di rischio). Tutti i valori sono transcritti verbatim dalla nota clinica sintetica corrispondente in documents/clinical_notes_raw/eval_scenarios/.",
+  "performed_exams": {
+    "ecg": {
+      "documented": true,
+      "value": "fibrillazione atriale a fvm di 78 bpm, invariata",
+      "note_date": "2023-03-09T09:20:00"
+    },
+    "echocardiogram": {
+      "documented": true,
+      "value": "ventricolo sinistro dilatato, funzione sistolica globale ridotta (FE 35%), insufficienza mitralica moderata, atrio sinistro dilatato",
+      "note_date": "2023-03-07T09:30:00"
+    }
+  },
+  "blood_tests": {
+    "hemoglobin": {
+      "documented": false
+    },
+    "pro_bnp": {
+      "documented": true,
+      "value": "6800 pg/mL",
+      "note_date": "2023-03-05T09:15:00"
+    },
+    "creatinine": {
+      "documented": false
+    }
+  },
+  "key_facts": {
+    "reason_for_admission": [
+      "dispnea ingravescente",
+      "scompenso cardiaco riacutizzato",
+      "fibrillazione atriale cronica"
+    ],
+    "clinical_course": [
+      "terapia diuretica con furosemide",
+      "introduzione beta-bloccante e ACE-inibitore",
+      "miglioramento clinico progressivo"
+    ]
+  },
+  "last_relevant_note_date": "2023-03-12T11:00:00"
+}

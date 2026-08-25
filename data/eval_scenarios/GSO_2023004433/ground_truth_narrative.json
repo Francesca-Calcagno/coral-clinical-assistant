@@ -1,0 +1,41 @@
+{
+  "eventCode": "GSO_2023004433",
+  "adt_status": "dimesso",
+  "discharge_or_end_date": "2023-06-07T10:30:00",
+  "notes": "Estensione del ground truth per la valutazione dell'estrazione da testo libero (RAG/estrazione numerica dalle note cliniche), distinta dal ground_truth.json principale che copre i campi sourced da JSON strutturato (diagnosi/terapia/fattori di rischio). Tutti i valori sono transcritti verbatim dalla nota clinica sintetica corrispondente in documents/clinical_notes_raw/eval_scenarios/.",
+  "performed_exams": {
+    "ecg": {
+      "documented": true,
+      "value": "fibrillazione atriale ad elevata risposta ventricolare, di nuova insorgenza (esordio <48h riferito dal paziente)",
+      "note_date": "2023-06-02T14:00:00"
+    },
+    "echocardiogram": {
+      "documented": true,
+      "value": "non trombi in atrio sinistro, funzione sistolica conservata, non valvulopatie significative",
+      "note_date": "2023-06-02T14:00:00"
+    }
+  },
+  "blood_tests": {
+    "hemoglobin": {
+      "documented": false
+    },
+    "pro_bnp": {
+      "documented": false
+    },
+    "creatinine": {
+      "documented": false
+    }
+  },
+  "key_facts": {
+    "reason_for_admission": [
+      "cardiopalmo ad insorgenza improvvisa",
+      "fibrillazione atriale di nuova insorgenza"
+    ],
+    "clinical_course": [
+      "cardioversione elettrica sincronizzata",
+      "ripristino del ritmo sinusale",
+      "Holter senza recidive"
+    ]
+  },
+  "last_relevant_note_date": "2023-06-07T10:30:00"
+}

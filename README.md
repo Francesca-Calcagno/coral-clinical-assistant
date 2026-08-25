@@ -820,6 +820,65 @@ La configurazione supporta:
 
 Dal JWT vengono estratti, se presenti, identificativo medico, ruolo e token aziendale opzionale. La memoria conversazionale è isolata per coppia `(doctor_id, conversation_id)`.
 
+## Audit Logging
+
+Distinto dal logging di debug (modulo `logging`, usato ad esempio in
+`app.evaluator`, `app.services.discharge_service` e
+`app.rag.discharge_narrative_synthesizer`), il backend mantiene un audit
+log strutturato e persistente per le azioni clinicamente rilevanti, pensato
+per restare consultabile nel tempo (chi ha fatto cosa, quando, su quale
+paziente/evento, con quale esito) e non per il debug del processo in corso.
+
+Il meccanismo è implementato in `app/audit.py` tramite la funzione
+`audit_log(doctor_id, conversation_id, action_type, patient_id=None,
+event_id=None, outcome="success", detail=None)`.
+
+**Cosa registra.** Ogni chiamata scrive una riga JSON con i campi:
+
+- `timestamp` — istante UTC in formato ISO 8601;
+- `doctor_id` — identificativo del medico (dal JWT);
+- `conversation_id` — identificativo della conversazione;
+- `action_type` — tipo di azione (es. `run_query`, `mcp_tool:<nome_tool>`, `discharge_draft_generated`);
+- `patient_id` — identificativo paziente, quando disponibile;
+- `event_id` — identificativo evento, quando disponibile;
+- `outcome` — `"success"` o `"error"`;
+- `detail` — metadati strutturati aggiuntivi specifici dell'azione (mai testo libero, vedi sotto).
+
+**Dove persiste.** Le righe vengono accodate (append-only, JSON Lines) al
+file `logs/audit.jsonl` nella root del progetto; la cartella `logs/` viene
+creata automaticamente se non esiste.
+
+**Dove viene invocato nella pipeline:**
+
+- `app/pipeline.py`, funzione `run_query` — registra un evento
+  `run_query` per ogni richiesta gestita dalla pipeline: `outcome="error"`
+  se `_run_query` solleva un'eccezione, `outcome="success"` con
+  `detail={"iterations", "confidence", "tool_call_count"}` in caso contrario.
+  Questo è il punto d'ingresso comune sia per `POST /query` sia per
+  `GET /query/stream`.
+- `app/agent.py`, funzione `call_mcp_tool_with_audit` — invocata da
+  `app/pipeline.py` nel loop di esecuzione dei tool MCP, una volta per
+  ogni tool chiamato dal modello. Registra un evento `mcp_tool:<nome_tool>`
+  con `patient_id`/`event_id` (quando presenti negli argomenti normalizzati)
+  e `outcome` pari a `"error"` se la chiamata MCP solleva un'eccezione o se
+  il risultato ha `isError`, `"success"` altrimenti.
+- `app/services/discharge_service.py`, funzione
+  `handle_discharge_draft_request` — registra un evento
+  `discharge_draft_generated` dopo la generazione di una bozza di lettera
+  di dimissione, con `patient_id`, `event_id` e
+  `detail={"event_code", "department"}`.
+
+**Perché il testo libero della domanda non viene mai registrato.** `detail`
+deve contenere solo identificativi e metadati strutturati (`patient_id`,
+`event_id` e simili), mai la domanda (`question`) posta dal medico in linguaggio
+naturale. La scelta è motivata dalla privacy: `GET /query/stream` riceve
+`question` come parametro nella query string dell'URL (vedi sezione
+[API](#api)), quindi il testo della domanda può già finire in punti come
+log di webserver/proxy, cronologia del browser o strumenti di monitoring
+di rete — scriverlo anche nell'audit log ne moltiplicherebbe l'esposizione
+senza necessità, dato che gli identificativi strutturati sono sufficienti a
+ricostruire chi ha fatto cosa.
+
 ## Setup
 
 Requisiti:

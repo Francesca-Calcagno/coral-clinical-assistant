@@ -1,0 +1,82 @@
+REGIONE SICILIA
+AZIENDA SANITARIA PROVINCIALE RAGUSA
+OSPEDALE GIOVANNI PAOLO II
+Cardiologia Ragusa
+Direttore: DOTT. Nicosia Antonino
+
+Evento N: GSO_2023002210 Del 05/03/2023 Paziente: FIORE ANNA
+C.F.: FRINNA68P45H163S Nato il: 05/09/1968 Nato a: RAGUSA
+Telefono: Indirizzo: via Sicilia 8, Ragusa ALLERGIE: nega
+
+Diario Medico
+Pagina 1 di 1
+
+Data 05/03/2023 09:15
+Descrizione
+Paziente nota per fibrillazione atriale cronica ed ipertensione arteriosa, giunta in PS per dispnea ingravescente da 5 giorni, ortopnea, edemi declivi bilaterali ed incremento ponderale di circa 3 kg nell'ultima settimana.
+PA 145/85 mmHg, FC 96 bpm (FA), SpO2 91% in aa.
+EO torace: crepitii bibasali. Edemi improntabili fino alle ginocchia.
+Rx torace: congestione ilo-perilare bilaterale, versamento pleurico bilaterale di modesta entità.
+NT-proBNP 6800 pg/mL.
+Diagnosi: scompenso cardiaco cronico riacutizzato in fibrillazione atriale cronica.
+Si ricovera in Cardiologia. Si inizia Furosemide 20 mg ev x2/die e ossigenoterapia.
+Note
+Richiesto ecocardiogramma.
+
+Data 06/03/2023 09:00
+Descrizione
+Buona risposta diuretica, diuresi delle 24h 2400 cc, calo ponderale di 1.2 kg.
+Persiste dispnea da sforzo, eupnoica a riposo in O2 terapia a basso flusso.
+PA 130/80 mmHg, FC 88 bpm (FA). SpO2 95% con O2 2 l/min.
+EO torace: crepitii basali in riduzione.
+Note
+Prosegue furosemide ev.
+
+Data 07/03/2023 09:30
+Descrizione
+Eseguito ecocardiogramma: ventricolo sinistro dilatato, funzione sistolica globale ridotta (FE 35%), insufficienza mitralica moderata, atrio sinistro dilatato.
+Condizioni cliniche in miglioramento, eupnoica a riposo, lieve dispnea al minimo sforzo.
+Si introduce Bisoprololo 1.25 mg 1 cpr/die a basso dosaggio.
+Note
+Titolazione beta-bloccante secondo tolleranza.
+
+Data 08/03/2023 09:15
+Descrizione
+Paziente stabile, buona diuresi, calo ponderale progressivo (peso attuale -2.8 kg rispetto all'ingresso).
+Si converte terapia diuretica da endovenosa a orale (Furosemide 25 mg 1 cpr/die).
+Si introduce Ramipril 2.5 mg 1 cpr/die.
+PA 120/75 mmHg, FC 82 bpm (FA).
+Note
+Monitoraggio pressorio in fase di titolazione ACE-inibitore.
+
+Data 09/03/2023 09:20
+Descrizione
+Asintomatica a riposo, lieve dispnea al cammino prolungato. Non edemi declivi residui significativi.
+Potassiemia 3.3 mEq/L: si integra potassio per os.
+ECG: fibrillazione atriale a fvm di 78 bpm, invariata.
+Note
+Richiesta ematochimica di controllo per domani.
+
+Data 10/03/2023 09:10
+Descrizione
+Condizioni cliniche stabili. Si introduce Spironolattone 25 mg 1 cpr/die a completamento della terapia neuro-ormonale.
+Fornita educazione sanitaria su restrizione idrico-salina, controllo quotidiano del peso corporeo e riconoscimento precoce dei segni di riacutizzazione.
+Note
+Programmata dimissione per i prossimi 2 giorni.
+
+Data 11/03/2023 09:00
+Descrizione
+Paziente asintomatica, completamente mobilizzata, deambula autonomamente in reparto.
+PA 118/72 mmHg, FC 76 bpm (FA). Peso stabile rispetto al giorno precedente.
+Si conferma terapia di dimissione e si programma controllo cardiologico ambulatoriale.
+Note
+Dimissione prevista per domani mattina.
+
+Data 12/03/2023 11:00
+Descrizione
+Paziente in atto asintomatica, eupnoica a riposo ed al minimo sforzo, emodinamicamente stabile.
+PA 115/70 mmHg, FC 78 bpm (FA), SpO2 97% in aa. Non edemi declivi.
+Si dimette in buone condizioni cliniche generali con terapia domiciliare: Furosemide 25 mg 1 cpr/die, Bisoprololo 2.5 mg 1 cpr/die, Ramipril 2.5 mg 1 cpr/die, Spironolattone 25 mg 1 cpr/die.
+Indicato controllo cardiologico ambulatoriale entro 15 giorni con ematochimica di controllo (funzione renale ed elettroliti) ed ecocardiogramma di controllo a 3 mesi.
+Note
+Consegnata lettera di dimissione e schema di automonitoraggio del peso corporeo.
