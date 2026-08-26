@@ -1,0 +1,92 @@
+[
+  {
+    "eventCode": "GSO_2022003045",
+    "eventId": "EVT-2022-03045",
+    "patientId": "P_RAG_UTIC_001",
+    "source": "mock_structured_data",
+    "mockData": true,
+    "sections": {
+      "risk_factors": {
+        "diabetes": "No",
+        "diabetes_type": "Non applicabile",
+        "diabetes_treatment": "Non applicabile",
+        "hypertension": "Sì",
+        "anemia": "Sì",
+        "dyslipidemia": "Sì",
+        "smoking": "Ex fumatore",
+        "family_history_cvd": "Non documentata",
+        "chronic_kidney_disease": "No",
+        "copd": "No",
+        "thyroid_disease": "No",
+        "other_risk_factors": "Età e rischio cardiovascolare elevato",
+        "body_weight": "82 kg",
+        "atrial_fibrillation": "No",
+        "peripheral_artery_disease": "No",
+        "recent_hf_admissions": "No",
+        "angina_or_previous_mi": "Sì",
+        "previous_ptca": "No"
+      },
+      "cardiovascular_history": {
+        "value": "Ipertensione arteriosa e dislipidemia note. Nessuna pregressa PTCA documentata nei dati mock disponibili."
+      },
+      "comorbidities": {
+        "value": "Ipertensione arteriosa, dislipidemia e anemia lieve-moderata."
+      },
+      "blood_tests": {
+        "clearance_discharge": "Non applicabile: evento concluso con exitus",
+        "creatinine_discharge": "Non applicabile: evento concluso con exitus",
+        "hb": "10.8 g/dL",
+        "probnp_admission": "18500 pg/mL",
+        "probnp_discharge": "Non applicabile: evento concluso con exitus"
+      }
+    }
+  },
+  {
+    "eventCode": "GSO_2021008784",
+    "eventId": "EVT-2021-08784",
+    "patientId": "P_RAG_CARD_001",
+    "source": "mock_structured_data",
+    "mockData": true,
+    "sections": {
+      "clinical_relevant_data": {
+        "value": "Fibrillazione atriale, insufficienza mitralica severa, sepsi da Pseudomonas aeruginosa e necessità di monitoraggio cardiologico specialistico."
+      },
+      "dietary_advice": {
+        "value": "Dieta iposodica, controllo del peso corporeo, astensione dal fumo e adeguata idratazione salvo diversa indicazione medica."
+      },
+      "monitoring_indications": {
+        "value": "Monitorare pressione arteriosa, frequenza cardiaca, peso corporeo, dispnea, edemi declivi e comparsa di cardiopalmo."
+      },
+      "planned_controls": {
+        "value": "Controllo cardiologico ambulatoriale entro 30 giorni dalla dimissione; ecocardiogramma secondo indicazione specialistica."
+      },
+      "gp_notes": {
+        "value": "Si segnala decorso cardiologico complesso con fibrillazione atriale, insufficienza mitralica severa e complicanza infettiva trattata durante il ricovero."
+      }
+    }
+  },
+  {
+    "eventCode": "GSO_2022004399",
+    "eventId": "EVT-2022-04399",
+    "patientId": "P_RAG_MED_001",
+    "source": "mock_structured_data",
+    "mockData": true,
+    "sections": {
+      "clinical_relevant_data": {
+        "value": "Insufficienza respiratoria cronica riacutizzata, dipendenza da ventilazione non invasiva, anemia e compromissione neurologica."
+      },
+      "dietary_advice": {
+        "value": "Alimentazione frazionata e adeguata allo stato clinico; rivalutazione nutrizionale nel reparto di destinazione."
+      },
+      "monitoring_indications": {
+        "value": "Monitorare saturazione periferica, frequenza respiratoria, parametri emogasanalitici, stato neurologico, temperatura corporea e bilancio idrico."
+      },
+      "planned_controls": {
+        "value": "Controlli clinici, respiratori ed emogasanalitici da programmare presso il reparto di destinazione."
+      },
+      "gp_notes": {
+        "value": "Si segnala insufficienza respiratoria cronica riacutizzata con necessità di ventilazione non invasiva e prosecuzione delle cure in area medica."
+      }
+    }
+  }
+]
