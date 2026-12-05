@@ -1,10 +1,20 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from app.rag.loader import load_document_text
 from app.rag.structured_template_extractor import extract_structured_template_from_text
 
 
+MEDICINA_PDF = Path("documents/discharge_letters/medicina/Medicina_1.pdf")
+CARDIOLOGIA_PDF = Path("documents/discharge_letters/cardiologia/Cardiologia_1.pdf")
+
+
+@pytest.mark.skipif(
+    not MEDICINA_PDF.is_file(),
+    reason="Synthetic local Medicina PDF fixture is not tracked and is unavailable in this checkout.",
+)
 def test_medicina_example_extracts_monitoring_and_single_therapy_section():
     template = _extract("medicina", "documents/discharge_letters/medicina/Medicina_1.pdf")
     keys = _section_keys(template)
@@ -17,6 +27,10 @@ def test_medicina_example_extracts_monitoring_and_single_therapy_section():
     assert "aggiunge" not in keys
 
 
+@pytest.mark.skipif(
+    not CARDIOLOGIA_PDF.is_file(),
+    reason="Synthetic local Cardiologia PDF fixture is not tracked and is unavailable in this checkout.",
+)
 def test_cardiologia_example_extracts_monitoring_indications():
     template = _extract("cardiologia", "documents/discharge_letters/cardiologia/Cardiologia_1.pdf")
     section = _section_by_key(template, "monitoring_indications")
@@ -27,6 +41,10 @@ def test_cardiologia_example_extracts_monitoring_indications():
     assert section["fields"] == []
 
 
+@pytest.mark.skipif(
+    not MEDICINA_PDF.is_file(),
+    reason="Synthetic local Medicina PDF fixture is not tracked and is unavailable in this checkout.",
+)
 def test_medicina_therapy_content_does_not_create_sections_or_fields():
     template = _extract("medicina", "documents/discharge_letters/medicina/Medicina_1.pdf")
     section_keys = set(_section_keys(template))

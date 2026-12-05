@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Mock MCP server simulating a hospital patient management system"
 requires-python = ">=3.10"
 dependencies = [
-  "mcp[cli]>=1.2.0",
+  "mcp[cli]>=1.2.0,<2",
   "anthropic>=0.45.0",
   "fastapi>=0.110.0",
   "python-dotenv>=1.0.0",
