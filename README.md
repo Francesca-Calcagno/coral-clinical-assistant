@@ -26,6 +26,18 @@ flowchart LR
     RAG --> Notes[Mock clinical notes]
     Pipeline --> Reply[Answer or draft]
 ```
+## Evaluation
+
+Thesis results on 15 synthetic scenarios, with a hand-built ground truth and a single annotator:
+
+| Condition | Result |
+|---|---|
+| Recall@5, keyword → embedding retrieval | 27.8% → 78.4% |
+| Narrative fact coverage, keyword → embedding retrieval | 59.8% → 79.3% |
+| Narrative fact coverage, full context (no chunk selection) | 95.6% |
+| Unsupported sentences, full context | 0.6% |
+
+Embedding retrieval and full-context synthesis are experiments, not part of the application.
 
 ## Quick start
 
